@@ -1,3 +1,6 @@
+import {bound,pathValue,setText,sourceConcat,sourceAlias,sourceString} from './visual-source.mjs';
+import{rrMessage}from'./website-content.mjs';
+import { rrText, rrFormat, rrSetDocument, rrFacebook } from './website-content.mjs';
 import { h } from './dom.mjs';
 
 export function pickupLocation(business = {}) {
@@ -9,10 +12,10 @@ export function pickupLocation(business = {}) {
   const href = android ? 'geo:0,0?q=' + address
     : apple ? 'https://maps.apple.com/?daddr=' + address
       : 'https://www.google.com/maps/dir/?api=1&destination=' + address;
-  return h('section', { class: 'pickup-location', 'aria-label': 'Pickup Location' },
-    h('strong', {}, 'Pickup Location'),
+  return h('section', { class: 'pickup-location', 'aria-label': rrText("copy_7be1d3aa640f",'Pickup Location') },
+    h('strong', {}, rrText("copy_7be1d3aa640f",'Pickup Location')),
     h('address', {}, h('a', {
-      href, 'aria-label': 'Get directions to ' + location.name + ', ' + destination,
+      href, 'aria-label': rrFormat("copy_866556fdacce","Get directions to {value1}, {value2}",[location.name,destination]),
       ...(android ? {} : { target: '_blank', rel: 'noopener noreferrer' }),
-    }, location.name, h('br'), location.street, h('br'), location.city)));
+    }, bound(location,"name",location.name), h('br'), bound(location,"street",location.street), h('br'), bound(location,"city",location.city))));
 }

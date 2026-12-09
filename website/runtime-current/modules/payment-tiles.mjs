@@ -1,3 +1,6 @@
+import {bound,pathValue,setText,sourceConcat,sourceAlias,sourceString} from './visual-source.mjs';
+import{rrMessage}from'./website-content.mjs';
+import { rrText, rrFormat, rrSetDocument, rrFacebook } from './website-content.mjs';
 import qrcode from './vendor/qrcode-generator.mjs';
 import { paymentDestination, providers } from './commerce.mjs';
 import { h } from './dom.mjs';
@@ -21,7 +24,7 @@ export function savedPaymentOptions(order) {
     catch { return []; } // An invalid/unavailable destination never becomes a link.
   });
 }
-function qrImage(modules) {
+export function qrImage(modules) {
   const namespace = 'http://www.w3.org/2000/svg', size = modules.length + 8;
   const svg = document.createElementNS(namespace, 'svg');
   for (const [name, value] of Object.entries({ xmlns: namespace, viewBox: `0 0 ${size} ${size}`, width: 120, height: 120, class: 'payment-qr', 'aria-hidden': 'true', focusable: 'false', 'shape-rendering': 'crispEdges' })) svg.setAttribute(name, value);
@@ -33,8 +36,9 @@ function qrImage(modules) {
   svg.append(background, path); return svg;
 }
 export function paymentTiles(order, onChoose, disabled = false) {
-  return h('div', { class: 'payment-tiles' }, savedPaymentOptions(order).map(({ provider, label, url, modules }) =>
-    h('a', { class: 'payment-tile', href: url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open ' + label, 'aria-disabled': disabled,
+  return h('div', { class: 'payment-tiles' + (order.cashPickupEligible === true ? ' has-cash' : '') }, savedPaymentOptions(order).map(({ provider, label, url, modules }) =>
+    h('a', { class: 'payment-tile', href: url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': rrFormat("copy_87351a722760","Open {value1}",[label]), 'aria-disabled': disabled, 'data-selected':String(order.selectedPaymentMethod===provider),'aria-current':order.selectedPaymentMethod===provider?'true':undefined,
       onclick: event => { if (disabled) { event.preventDefault(); return; } onChoose(provider, event); } },
-    qrImage(modules), h('strong', {}, label), h('span', {}, 'Tap to open'))));
+    qrImage(modules), h('strong', {}, label))),
+    order.cashPickupEligible === true ? h('button', { type: 'button', class: 'payment-tile', 'aria-label': rrText("copy_1e1fa65fab5e",'Cash at Pickup'), disabled, 'aria-pressed': order.selectedPaymentMethod === 'cash_pickup', 'data-selected':String(order.selectedPaymentMethod==='cash_pickup'), onclick: event => onChoose('cash_pickup', event) }, h('strong', {}, rrText("copy_1e1fa65fab5e",'Cash at Pickup')), h('span', {}, order.selectedPaymentMethod==='cash_pickup'?'Selected':rrText("copy_7c37f8f6c2b3",'Pay when you pick up'))) : null);
 }

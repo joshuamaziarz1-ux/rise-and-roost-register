@@ -1,14 +1,21 @@
+import{createMyLibrary}from'./my-library.mjs';
+import{visualEditor}from'./visual-parent.mjs';
+import { contentCatalog, rrEffectiveCopy } from './website-content.mjs';
+import { POLICY_TITLE, POLICY } from './commerce.mjs';
+import { optimizeStudioPhoto, studioPhotoAccept } from './photo-optimizer.mjs?v=studio-upload-1';
 import { dollarsToCents, centsToDollars } from './credit-money.mjs';
 import { requestedPickupLabel, providers, defaultCalendar, paymentDestination, configuredPayments } from './commerce.mjs';
-import { h, button, field, request as apiRequest, notify } from './dom.mjs';
+import { h, button, field, notify } from './dom.mjs';
+import { studioRequest as apiRequest, authenticationRequired } from './studio-request.mjs';
 import { clone, money, pickupLabel, orderByLabel, customerTimestamp, customerTime, localInstant, isOrderingPickup } from './model.mjs';
 import { paymentLabels, fulfillmentLabels, notificationLabels } from './orders.mjs';
 import { studioHistory } from './studio-history.mjs';
 import { createHelpGuide } from './help.mjs';
 import { sellingMethod, inventoryMode } from './selling.mjs';
+import {rrDeadlineDocument,rrDeadlineSettings,rrProductDeadline,rrPickupOrderingOpen} from './ordering-deadlines.mjs';
 
 const primary = ['Home', 'Orders', 'Products', 'Calendar', 'More'];
-const secondary = ['Marketing', 'The Roost', 'Website Content', 'Customer Comments', 'Sales Reports', 'Settings'];
+const secondary = ['My Library', 'Marketing', 'The Roost', 'Website Content', 'Customer Comments', 'Sales Reports', 'Settings'];
 const id = () => crypto.randomUUID();
 const navigationIcon = kind => {
   const namespace = 'http://www.w3.org/2000/svg';
@@ -31,12 +38,26 @@ const csv = rows => rows.map(row => row.map(v => {
 
 export async function start(root, initial, newAccessKey) {
   if (!document.querySelector('link[data-management]')) document.head.append(h('link', { rel: 'stylesheet', href: '/management.css', 'data-management': true }));
-  if (!document.querySelector('link[rel=manifest]')) document.head.append(h('link', { rel: 'manifest', href: '/studio.webmanifest' }));
-  document.head.append(h('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }), h('meta', { name: 'apple-mobile-web-app-title', content: 'Website Studio' }), h('link', { rel: 'apple-touch-icon', href: '/assets/logo.webp' }));
+  // HTML supplies Studio icons before JavaScript. Repair older cached entry metadata too.
+  if (!document.querySelector('link[rel="manifest"][href="/manifests/studio.webmanifest"]')) {
+    document.querySelectorAll('link[rel="manifest"],link[rel="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]').forEach(node => node.remove());
+    for (const attrs of [{"rel": "icon", "href": "/icons/studio/favicon.ico", "sizes": "any", "data-rr-app": "studio"}, {"rel": "icon", "href": "/icons/studio/favicon-32.png", "sizes": "32x32", "type": "image/png", "data-rr-app": "studio"}, {"rel": "icon", "href": "/icons/studio/favicon-16.png", "sizes": "16x16", "type": "image/png", "data-rr-app": "studio"}, {"rel": "apple-touch-icon", "sizes": "152x152", "href": "/icons/studio/apple-touch-icon-152.png", "data-rr-app": "studio"}, {"rel": "apple-touch-icon", "sizes": "167x167", "href": "/icons/studio/apple-touch-icon-167.png", "data-rr-app": "studio"}, {"rel": "apple-touch-icon", "sizes": "180x180", "href": "/icons/studio/apple-touch-icon.png", "data-rr-app": "studio"}, {"rel": "manifest", "href": "/manifests/studio.webmanifest", "data-rr-app": "studio"}]) document.head.append(h('link', attrs));
+  }
+  for (const [name, content] of [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-title', 'Website Studio']]) {
+    const meta = document.head.querySelector('meta[name="' + name + '"]');
+    if (meta) meta.content = content; else document.head.append(h('meta', { name, content }));
+  }
+  if (!document.querySelector('style[data-product-order]')) document.head.append(h('style', { 'data-product-order': true }, "\n.ms-sidebar nav .ms-subnav{padding-left:32px;font-size:14px}.ms-order-actions{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.ms-rearrange .ms-note{max-width:760px}.ms-order-status{min-height:24px;font-size:14px;color:#405c49}.ms-order-section{margin-top:22px}.ms-order-section h2{font-size:21px;margin:0 0 10px}.ms-order-list{list-style:none;padding:0;margin:0;border:1px solid #d5dacd;border-radius:9px;overflow:hidden;background:#fffdf7}.ms-order-item{display:grid;grid-template-columns:36px 36px minmax(0,1fr) 52px 40px 40px;gap:10px;align-items:center;min-height:52px;padding:3px 10px;border-bottom:1px solid #e5e7dd}.ms-order-item:last-child{border-bottom:0}.ms-order-item img{width:36px;height:36px;object-fit:cover;border-radius:5px}.ms-order-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.ms-order-hidden{font-size:12px;color:#66705f}.ms-order-handle,.ms-order-arrow{display:flex;align-items:center;justify-content:center;min-height:40px;min-width:36px;padding:0;border:1px solid #d5dacd;border-radius:6px;background:#f7f7ef;color:#3e5948;font-size:22px}.ms-order-handle{cursor:grab;border-color:transparent;background:transparent;touch-action:pan-y}.ms-order-handle:active{cursor:grabbing}.ms-order-arrow:disabled{opacity:.35}.ms-order-over{box-shadow:inset 0 3px #66806b;background:#eef2e8}.ms-order-handle:focus-visible,.ms-order-arrow:focus-visible{outline:3px solid #789374;outline-offset:1px}@media(max-width:600px){.ms-order-item{grid-template-columns:28px 32px minmax(0,1fr) 44px 44px;gap:6px;padding:3px 6px;min-height:54px}.ms-order-item img{width:32px;height:32px}.ms-order-hidden{display:none}.ms-order-arrow{min-width:44px;min-height:44px}.ms-order-handle{min-width:28px}.ms-order-name{font-size:14px}.ms-order-actions .ms-primary{flex:1}.ms-order-section h2{font-size:20px}}\n"));
+  if (!document.querySelector('style[data-custom-categories]')) document.head.append(h('style', { 'data-custom-categories': true }, ".ms-rearrange .ms-order-item{grid-template-columns:36px 36px minmax(0,1fr) minmax(110px,170px) 40px 40px}.ms-order-name small{font-size:12px;color:#66705f}.ms-order-category{min-width:0;width:100%;font-size:13px;min-height:36px;padding:4px 6px;background:#fffdf7;border:1px solid #d5dacd;border-radius:5px}.ms-category-heading{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0}.ms-order-section .ms-category-heading h2{flex:1;min-width:0;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ms-category-heading .ms-order-arrow{flex:none;width:36px}.ms-category-text{font-size:13px;min-height:40px;padding:4px}.ms-category-empty{margin:0;padding:12px;font-size:14px;color:#66705f;border:1px dashed #c9d2c0;border-radius:6px}.ms-order-section.ms-order-over{box-shadow:inset 0 3px #66806b;border-radius:6px}.ms-category-text:disabled{opacity:.4}.ms-rearrange .ms-order-section{margin-top:20px}@media(max-width:600px){.ms-rearrange .ms-order-item{grid-template-columns:28px 32px minmax(0,1fr) 44px 44px;row-gap:2px;padding-top:4px;padding-bottom:6px}.ms-order-category{grid-row:2;grid-column:3/6;min-height:36px}.ms-product-up{grid-row:1;grid-column:4}.ms-product-down{grid-row:1;grid-column:5}.ms-category-heading{flex-wrap:wrap;gap:5px}.ms-order-section .ms-category-heading h2{flex-basis:calc(100% - 45px)}.ms-category-heading .ms-order-arrow,.ms-category-text{min-width:44px;min-height:44px}.ms-category-text{padding:4px 8px}}\n\n@media(max-width:600px){.ms-category-heading{display:grid;grid-template-columns:36px minmax(0,1fr) 58px 52px;gap:5px}.ms-order-section .ms-category-heading h2{grid-column:2/-1;grid-row:1;flex-basis:auto}.ms-category-heading>.ms-order-handle{grid-column:1;grid-row:1}.ms-category-heading>[data-category-action=up]{grid-column:1;grid-row:2}.ms-category-heading>[data-category-action=down]{grid-column:2;grid-row:2;width:44px}.ms-category-heading>.ms-category-text{grid-row:2}.ms-category-heading h2:only-child{grid-column:1/-1}}\n"));
+  if (!document.querySelector('style[data-flight-config]')) document.head.append(h('style', { 'data-flight-config': true }, ".ms-flight-config{border:1px solid #ccd5c5;border-radius:9px;padding:16px;margin:12px 0}.ms-flight-config legend{font-weight:600;color:#3e5946}.ms-flight-option{display:grid;grid-template-columns:minmax(150px,1fr) 100px 44px 44px 70px;gap:8px;align-items:end;margin:8px 0}.ms-flight-option .field{margin:0}.ms-flight-option button{min-height:44px;padding:4px}.ms-flight-option label{min-width:0}@media(max-width:600px){.ms-flight-option{grid-template-columns:1fr 44px 44px 70px}.ms-flight-option>.field:first-child{grid-column:1/-1}.ms-flight-option input{min-width:0}}"));
+  document.head.append(h('style', { 'data-flight-photos': true }, ".ms-flight-config{min-inline-size:0;min-width:0;max-width:100%;box-sizing:border-box}.ms-flight-name-photo{display:flex;gap:8px;align-items:end;min-width:0}.ms-flight-name-photo>.field{flex:1;min-width:0}.ms-flight-name-photo input{min-width:0}.ms-flight-photo-preview{width:52px;height:52px;object-fit:cover;border-radius:6px;flex:none}.ms-flight-photo-actions{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.ms-flight-photo-actions label{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;max-width:100%;box-sizing:border-box;font-size:13px}.ms-flight-photo-actions input{width:100%;min-width:0;max-width:100%}.ms-flight-photo-actions button{min-height:44px}@media(max-width:600px){.ms-flight-config .ms-two{grid-template-columns:minmax(0,1fr)}.ms-flight-config .field,.ms-flight-config input{min-width:0}.ms-flight-option{grid-template-columns:minmax(0,1fr) 44px 44px 70px}.ms-flight-name-photo{grid-column:1/-1}}"));
+  document.head.append(h('style', {}, ".ms-content-editor details{margin:16px 0;border-top:1px solid #d6ddcf;padding-top:14px}.ms-content-editor summary{font-size:18px;cursor:pointer;color:#3e5946}.ms-content-editor [data-content-field]{margin:16px 0}.ms-content-editor [hidden]{display:none!important}.ms-content-editor .ms-content-photo{display:block;max-width:240px;max-height:180px;object-fit:contain;margin:12px 0}.ms-content-editor input[type=file]{max-width:100%;display:block;margin:8px 0}.ms-content-preview{width:min(1100px,95vw);max-width:95vw;border:1px solid #becab5;border-radius:12px;background:#faf7f0}.ms-content-preview::backdrop{background:#152a1ab3}"));
+  document.head.append(h('style',{},".rr-visual-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:12px;background:#f8f6ee;position:sticky;top:0;z-index:4;border:1px solid #d2dacb;border-radius:8px}.rr-visual-toolbar [hidden]{display:none!important}.rr-visual-toolbar .field{margin:0;max-width:260px;flex:1 1 210px}.rr-visual-toolbar button{min-height:44px;font-size:13px;padding:8px 12px;border:1px solid #a8b59d;border-radius:6px;color:#314d3a;background:#fbf9f2}.rr-visual-toolbar button[aria-pressed=true]{background:#dfe8d9}.rr-visual-toolbar .ms-primary{background:#3e5946;color:white}.rr-context-panel{position:fixed;bottom:16px;right:16px;width:min(460px,calc(100vw - 32px));max-height:45vh;overflow:auto;box-sizing:border-box;z-index:1000;background:#faf8ef;border:2px solid #8b9c7c;border-radius:10px;padding:16px;box-shadow:0 -6px 20px #263f2d22}.rr-context-panel[hidden]{display:none}.rr-context-panel h3{margin:0 0 12px}.rr-context-panel textarea{width:100%;min-height:100px}.rr-context-panel button{min-height:44px;margin:6px}.rr-context-panel input[type=file]{display:block;max-width:100%;margin:10px 0}.rr-visual-viewport{background:#edece5;padding:8px;max-width:100%;overflow:auto}.rr-visual-editor{min-width:0}.rr-visual-editor iframe{display:block;flex:none;min-width:0}@media(max-width:600px){.rr-visual-toolbar{position:static}.rr-visual-toolbar button{flex:1 1 110px}.rr-visual-viewport{padding:0}.rr-context-panel{max-height:45dvh}}"));
   document.title = 'Rise & Roost Website Studio';
   let data = initial, view = 'Home', selection = '', filter = 'all', search = '', period = 'today', from = '', through = '';
   let emailDraft = null, marketingDraft = null, marketingProcessing = false;
   let editing = null, busy = false, pending = null, error = '', connected = navigator.onLine, checking = false, disposed = false, reauth = false;
+  let connectionEpoch = 0, connectionError = '';
   const bindings = new WeakMap();
   const workspace = initial.id, storageKey = 'rr-studio-draft:' + workspace;
   const pendingKey = 'rr-studio-pending:' + workspace;
@@ -58,7 +79,15 @@ export async function start(root, initial, newAccessKey) {
   const route = () => ({ view, selection, filter, search, editing });
   const homeRoute = () => ({ view: 'Home', selection: '', filter: 'all', search: '', editing: null });
   function canLeave() {
+    if(view==='My Library'&&libraryNode&&!libraryNode.canLeave())return false;
     if (busy || pending) return false;
+    if(deadlineDirty()&&!confirm('Leave Calendar? Unsaved ordering deadlines are kept in this tab.'))return false;
+    if(editing?.type==='content'&&editing.visualBusy){error='Please wait for the current photo or save to finish.';chrome();return false;}
+    if(editing?.type==='content'&&JSON.stringify(editing.values)===JSON.stringify(editing.original)){sessionStorage.removeItem(storageKey);navigation.forgetForm(editing);editing=null;return true;}
+    if (editing?.type === 'product-order') {
+      if (!confirm('Leave Rearrange Products? Your unsaved arrangement will be discarded.')) return false;
+      navigation.forgetForm(editing); editing = null; orderNotice = ''; return true;
+    }
     return !editing || confirm('Leave this form? The latest unfinished product, calendar, content, announcement or payment link form is kept in this tab until you save, cancel, or replace it with another form.');
   }
   function applyRoute(next) {
@@ -70,9 +99,9 @@ export async function start(root, initial, newAccessKey) {
   function go(next, selected = '', nextFilter = 'all') {
     navigation.navigate({ view: next, selection: selected, filter: nextFilter, search: '', editing: null });
   }
-  function edit(type, values) {
+  function edit(type, values, inPlace = false) {
     const form = { type, values: clone(values), original: clone(values), revision: data.revision, ledgerVersion: data.ledgerVersion, paymentsVersion: paymentsVersion() };
-    navigation.push({ ...route(), editing: form }); marked();
+    if(inPlace){editing=form;marked();render();}else{navigation.push({ ...route(), editing: form }); marked();}
   }
   const merge = (base, local, remote) => {
     if (JSON.stringify(base) === JSON.stringify(local)) return remote === undefined ? undefined : clone(remote);
@@ -89,7 +118,11 @@ export async function start(root, initial, newAccessKey) {
       const current = data.management.products.find(p => p.id === v.product.id);
       if (!current) { error = 'This product no longer exists. Save it as a new product instead.'; chrome(); return; }
       const remote = { ...v, product: { ...current, inventoryMode: current.inventoryMode || 'legacy', archived: !!current.archived, soldOut: !!current.soldOut, lowStockThreshold: current.lowStockThreshold ?? 3 }, dollars: (current.price / 100).toFixed(2), available: current.available };
-      e.values = merge(e.original || v, v, remote); e.original = clone(remote);
+      const originalIds = new Set((e.original?.categories || []).map(c => c.id));
+      const categories = clone(data.published.productCategories || []);
+      for (const c of v.categories || []) if (!originalIds.has(c.id) && !categories.some(remote => remote.id === c.id)) categories.push(clone(c));
+      remote.categories = clone(data.published.productCategories || []);
+      e.values = merge(e.original || v, v, remote); e.values.categories = categories; e.original = clone(remote);
     } else if (e.type === 'fresh-announcement') { const remote = { announcement: data.published.freshAnnouncement || '' }; e.values = merge(e.original || v, v, remote); e.original = clone(remote); } else if (e.type === 'content') { e.values = merge(e.original || v, v, data.draft); e.original = clone(data.draft); }
     else if (e.type === 'calendar') {
       const current = data.published.pickups.find(p => p.id === v.pickup.id);
@@ -111,70 +144,80 @@ export async function start(root, initial, newAccessKey) {
     navigation.forgetForm(editing); editing = null; pending = null; error = ''; if (discardDraft) sessionStorage.removeItem(storageKey); sessionStorage.removeItem(pendingKey); render();
   }
   async function refresh(rerender = true) {
-    if (checking || disposed) return;
+    if (checking || disposed || busy) return;
     checking = true;
-    const wasReauth = reauth;
+    const refreshEpoch = connectionEpoch;
     try {
       const q = new URLSearchParams({ period }); if (period === 'custom') { q.set('start', from); q.set('end', through); }
       const next = await request('/api/manage/snapshot?' + q);
-      if (next.id !== workspace) throw new Error('This response belongs to another workspace. Sign in to the correct saved website.');
+      if (refreshEpoch !== connectionEpoch || busy) return;
+      if (next.id !== workspace || !next.management) throw new Error('Studio did not confirm this workspace. Your unsaved changes are kept.');
       if (next.revision < data.revision || next.ledgerVersion < data.ledgerVersion) return;
       data = next; connected = true; reauth = false;
+      if (error === connectionError) error = '';
+      connectionError = '';
       if (pending && !busy) {
         const resolving = pending;
         const status = await request('/api/manage/operation?operationId=' + resolving.id);
         if (status.found && pending === resolving && !busy) {
-          data = await request('/api/manage/snapshot?' + q);
+          const confirmed = await request('/api/manage/snapshot?' + q);
+          if (refreshEpoch !== connectionEpoch || busy) return;
+          if (confirmed.id !== workspace || !confirmed.management) throw new Error('Studio did not confirm the saved workspace. Your unsaved changes are kept.');
+          data = confirmed;
           if (pending === resolving && !busy) {
-            pending = null; if (editing === resolving.form) { if (['product', 'calendar', 'content', 'payment-settings', 'fresh-announcement'].includes(editing?.type)) sessionStorage.removeItem(storageKey); navigation.forgetForm(editing); editing = null; }
+            pending = null; if (!resolving.keepForm && !status.result?.abandoned && editing === resolving.form && resolving.formFingerprint === JSON.stringify(editing?.values ?? null)) { if (['product', 'calendar', 'content', 'payment-settings', 'fresh-announcement'].includes(editing?.type)) sessionStorage.removeItem(storageKey); navigation.forgetForm(editing); editing = null; }
             error = ''; sessionStorage.removeItem(pendingKey); notify(status.result?.abandoned ? 'The previous request was canceled.' : 'The server confirms your previous save.');
           }
         }
       }
-      if (wasReauth || !root.querySelector('.management') || rerender && !editing && !root.querySelector('.ms-main input[type=search]:focus') && !(view === 'Settings/Email' && root.querySelector('.ms-main input:focus')) && !(view === 'Settings/Help' && root.querySelector('.ms-help')?.contains(document.activeElement))) render(); else chrome();
-    } catch (e) { connected = false; error = e.message; if (e.status === 401 || (initial.previewDirectAccess || initial.productionOwnerAccess) && [403, 503].includes(e.status)) { reauth = true; render(); } else chrome(); }
+      if (!root.querySelector('.management') || rerender && !editing && view!=='My Library' && !orderDrag && !root.querySelector('.ms-main input[type=search]:focus') && !(view === 'Settings/Email' && root.querySelector('.ms-main input:focus')) && !(view === 'Settings/Help' && root.querySelector('.ms-help')?.contains(document.activeElement))) render(); else chrome();
+    } catch (e) { if (refreshEpoch === connectionEpoch && !busy) { connectionFailure(e); chrome(); } }
     finally { checking = false; }
   }
+  function connectionFailure(problem) {
+    connected = false; reauth = authenticationRequired(problem);
+    error = problem.message; connectionError = error; marked();
+  }
+  const connectionLabel = () => reauth ? 'Sign-in required' : connected ? 'Connected' : 'Offline / reconnecting';
   function chrome() {
     const status = root.querySelector('#management-connection');
-    if (status) { status.textContent = connected ? 'Connected' : 'Offline / reconnecting'; status.classList.toggle('offline', !connected); }
+    if (status) { status.textContent = connectionLabel(); status.classList.toggle('offline', !connected); }
     const notice = root.querySelector('#management-error'); if (notice) { notice.textContent = error; notice.hidden = !error; }
-    const reopen = root.querySelector('#management-reopen'); if (reopen) reopen.hidden = connected;
+    const reopen = root.querySelector('#management-reopen'); if (reopen) { reopen.hidden = connected; reopen.textContent = reauth ? 'Sign in to Studio' : 'Reopen Studio'; }
+    const orderSave = root.querySelector('#save-product-order'); if (orderSave) orderSave.disabled = busy || !!pending || editing?.type !== 'product-order' || !!formChanged();
     const conflict = root.querySelector('#management-conflict'); if (conflict) conflict.hidden = !formChanged();
   }
   async function send(path, payload, { keepForm = false, successMessage = 'Saved.' } = {}) {
     if (busy) return;
+    if (reauth) { error = 'Sign in to Studio in another tab, then check connection. Your unsaved fields are kept.'; chrome(); return; }
     if (!navigator.onLine) { connected = false; error = 'You’re offline. Your fields are unsaved. Reconnect, then retry.'; chrome(); return; }
     const logical = JSON.stringify({ path, payload });
     if (pending && pending.logical !== logical) { error = 'Confirm the previous save before starting a different change. Use Check connection, then retry the same action.'; chrome(); return; }
-    pending ||= { id: id(), logical, form: editing }; try { sessionStorage.setItem(pendingKey, JSON.stringify({ id: pending.id })); } catch {} busy = true; error = ''; render();
+    pending ||= { id: id(), logical, form: editing, formFingerprint: JSON.stringify(editing?.values ?? null), keepForm }; marked(); try { sessionStorage.setItem(pendingKey, JSON.stringify({ id: pending.id, formFingerprint: pending.formFingerprint, keepForm: pending.keepForm })); } catch {} connectionEpoch++; busy = true; error = ''; render();
     try {
       const result = await request('/api/manage/' + path, { ...payload, operationId: pending.id });
       if (!result.management || result.id !== workspace || result.result === undefined && result.duplicate !== true) throw new Error('The server did not confirm this save. Your fields are kept; check the connection before retrying.');
       data = result;
       pending = null; sessionStorage.removeItem(pendingKey); if (!keepForm) { if (['product', 'calendar', 'content', 'payment-settings', 'fresh-announcement'].includes(editing?.type)) sessionStorage.removeItem(storageKey); navigation.forgetForm(editing); editing = null; }
-      connected = true; notify(successMessage); return result;
+      connected = true; reauth = false; connectionError = ''; notify(successMessage); return result;
     } catch (e) {
-      error = e.message; if (e.status && e.status < 500 && !(initial.previewDirectAccess && e.status === 403)) { pending = null; sessionStorage.removeItem(pendingKey); }
-      if (initial.previewDirectAccess && [403, 503].includes(e.status)) reauth = true;
+      error = e.message; if (authenticationRequired(e) || e.status >= 400 && e.status < 500 && ![408, 429].includes(e.status)) { pending = null; sessionStorage.removeItem(pendingKey); }
+      reauth = authenticationRequired(e); if (reauth) marked();
       if (!e.status || e.status >= 500) error += ' The result is unconfirmed. Check connection or retry this same action; it will not be applied twice.';
-      connected = !!e.status && e.status < 500;
+      connected = !reauth && !e.invalidResponse && !!e.status && e.status < 500;
+      if (!connected) connectionError = error;
     } finally { busy = false; render(); }
   }
   async function upload(file, onDone) {
-    if (!file) return;
-    busy = true; error = ''; render();
+    if (!file || busy) return;
+    busy = true; error = ''; contentUploadStatus = 'Preparing your photo… Your original file is unchanged.'; render();
     try {
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 12000000) throw new Error('Choose a JPG, PNG, or WebP photo under 12 MB.');
-      const image = await createImageBitmap(file);
-      if (image.width * image.height > 40000000) { image.close(); throw new Error('Choose a smaller photo.'); }
-      const scale = Math.min(1, 1600 / Math.max(image.width, image.height)), canvas = document.createElement('canvas');
-      canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale);
-      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height); image.close();
-      const encoded = canvas.toDataURL('image/webp', .84), [header, encodedData] = encoded.split(',');
-      const photo = await request('/api/upload', { mime: header.match(/data:([^;]+)/)[1], data: encodedData });
-      onDone(photo.src); marked(); notify('Photo uploaded. Save the form to use it.');
-    } catch (e) { error = e.message; } finally { busy = false; render(); }
+      const optimized = await optimizeStudioPhoto(file);
+      contentUploadStatus = 'Uploading optimized photo…'; render();
+      const photo = await request('/api/upload', { mime: optimized.mime, data: optimized.data });
+      if (typeof photo?.src !== 'string' || !/^\/api\/assets\/[a-f0-9]{48}$/.test(photo.src)) throw new Error('The server did not confirm the new photo. Your existing photo is unchanged.');
+      onDone(photo.src); marked(); contentUploadStatus = 'Photo uploaded. Save draft to keep it, then Preview or Publish changes to update the website.'; notify(contentUploadStatus);
+    } catch (e) { if (authenticationRequired(e)) connectionFailure(e); error = e.message + ' Your existing photo is unchanged.'; contentUploadStatus = ''; } finally { busy = false; render(); }
   }
   function actions(save, label = 'Save') {
     return h('div', { class: 'ms-form-actions' }, h('button', { type: 'submit', class: 'ms-primary', disabled: busy }, busy ? 'Saving…' : label), button('Cancel', cancel, { class: 'ms-secondary', disabled: busy }));
@@ -215,6 +258,15 @@ export async function start(root, initial, newAccessKey) {
         !Object.values(a).some(Boolean) ? empty('You’re all caught up.') : ![['payments', 'payments'], ['orders', 'newOrders'], ['stock', 'lowStock'], ['pickups', 'upcoming'], ['comments', 'comments']].some(([key, count]) => pref[key] && a[count]) ? empty('Your summary cards show current activity. Attention alerts are off in Settings.') : null),
       pickupReminder(), menu('Pickup Schedule Changes', 'Calendar/Changes'), freshAnnouncementPanel(), menu('Open the pickup calendar & production lists', 'Calendar'));
   }
+  function deletedOrders() {
+    return h('div', {}, h('h1', {}, 'Deleted Orders'), button('Back to active orders', () => go('Orders'), { class: 'ms-secondary' }),
+      h('p', {}, 'Payment and audit history are preserved. Restore an order before making changes.'),
+      (data.deletedOrders || []).length ? data.deletedOrders.map(o => panel(o.orderNumber,
+        h('p', {}, 'Deleted ' + stamp(o.deletedAt)), h('p', {}, o.customer?.name || 'Guest customer'),
+        h('p', {}, 'Total: ' + money(o.total) + ' · ' + (paymentLabels[o.paymentStatus] || o.paymentStatus)),
+        button('Restore ' + o.orderNumber, () => send('order-restore', { id: o.id, orderVersion: o.version }), { class: 'ms-secondary', disabled: busy }),
+        h('details', {}, h('summary', {}, 'Order history'), (o.audit || []).map(e => h('p', {}, e.action + ' · ' + stamp(e.at)))))) : empty('No deleted orders.'));
+  }
   function orders() {
     if (selection && !/^\d{4}-\d{2}-\d{2}$/.test(selection)) return orderDetail(data.orders.find(o => o.id === selection));
     const day = data.management.today.range.start;
@@ -235,6 +287,9 @@ export async function start(root, initial, newAccessKey) {
     };
     const selected = data.orders.filter(matches);
     return h('div', {}, h('div', { class: 'ms-heading' }, h('h1', {}, 'Orders'), button('Export orders', exportOrders, { class: 'ms-secondary' })),
+      button('Deleted Orders', () => go('Deleted Orders'), { class: 'ms-text' }),
+      data.management.pendingCheckouts?.length?h('details',{class:'ms-panel'},h('summary',{},'Pending checkout reservations ('+data.management.pendingCheckouts.length+')'),h('p',{},'These are not orders and no order confirmation has been sent. Check payment records before releasing capacity.'),data.management.pendingCheckouts.map(c=>h('div',{class:'ms-panel'},h('strong',{},c.reference),h('p',{},c.customer.name+' · '+(c.method==='cash_pickup'?'Cash at Pickup':providers[c.method])+' · '+money(c.amount)),h('p',{},pickupLabel(c.pickup)),h('p',{},c.paymentSubmittedAt?'Customer reports payment sent; not verified.':c.externalStartedAt?'Payment app opened; submission not confirmed.':'Payment not started.'),button('Release unpaid reservation',()=>{if(confirm('Independently check payment records first. Confirm NO payment was received for '+c.reference+'. This releases pickup capacity without creating an order.'))void send('checkout-release',{ledgerVersion:data.ledgerVersion,checkoutId:c.id,checkoutVersion:c.version,confirmedUnpaid:true});},{class:'ms-secondary'})))):null,
+
       field('Search orders or customers', search, value => { search = value; renderList(); }, { type: 'search' }),
       h('div', { class: 'ms-chips' }, [['all', 'Active'], ['pending', 'New'], ['preparing', 'Preparing'], ['ready', 'Ready for Pickup'], ['attention', 'Needs Attention'], ['unverified', 'Awaiting Verification'], ['history', 'History']].map(([value, label]) => button(label, () => { filter = value; render(); }, { 'aria-pressed': value === filter }))),
       h('div', { id: 'ms-order-list' }, orderCards(selected)));
@@ -261,10 +316,11 @@ export async function start(root, initial, newAccessKey) {
   function orderDetail(o) {
     if (!o) return empty('This order is not available.');
     return h('div', {},
+      button('Delete Order', () => edit('order-delete-first', { orderId: o.id, orderVersion: o.version, orderNumber: o.orderNumber, paid: !!(o.paymentVerifiedAt || o.paidReceipt || o.paymentReportedAt || o.verifications?.some(v => !v.voidedAt)) }), { class: 'ms-secondary', disabled: busy }),
       h('div', { class: 'ms-heading' }, h('h1', {}, o.orderNumber), pill(fulfillmentLabels[o.status])),
       o.pickupChange ? panel('Pickup schedule change',h('p',{},o.pickupChange.message),h('p',{},o.pickupChange.replacement?pickupLabel(o.pickupChange.replacement):'Awaiting makeup date'),h('p',{},o.pickupChange.acknowledgement?.response||'Not responded'),button('Review schedule changes',()=>go('Calendar/Changes'),{class:'ms-secondary'}),h('details',{},h('summary',{},'Earlier pickup notices and responses'),(o.pickupChangeHistory||[]).map(c=>h('p',{},'Notice '+c.version+' · '+(c.replacement?pickupLabel(c.replacement):'Date To Be Announced')+' · '+c.message+' · '+(c.acknowledgement?.response||'No response'))))) : null,
       attentionPills(o),
-      panel('Payment', h('h3', {}, o.customer?.name || 'Guest customer'), o.selectedPaymentMethod === 'cash_pickup' ? h('p', {}, 'Cash Due: ' + money(o.paymentVerifiedAt || o.status === 'canceled' || o.resolution ? 0 : o.total)) : null, h('strong', {}, (o.selectedPaymentMethod === 'cash_pickup' ? 'Cash amount: ' : 'Remaining payment: ') + money(o.total)), o.creditApplied ? h('p', {}, 'Order subtotal: ' + money(o.subtotal) + ' · Return credit: ' + money(o.creditApplied) + ' (' + o.returnCredit.status + ')') : null, pill(paymentLabels[o.paymentStatus] || 'Awaiting Payment'), h('p', {}, 'Selected method: ' + (o.selectedPaymentMethod === 'cash_pickup' ? 'Cash at Pickup' : providers[o.selectedPaymentMethod] || providers[o.verification?.method] || o.verification?.method || 'Not chosen yet')),
+      panel('Payment', h('h3', {}, o.customer?.name || 'Guest customer'), o.checkoutReference?h('p',{},'Payment reference: '+o.checkoutReference):null, o.selectedPaymentMethod === 'cash_pickup' ? h('p', {}, 'Cash Due: ' + money(o.paymentVerifiedAt || o.status === 'canceled' || o.resolution ? 0 : o.total)) : null, h('strong', {}, (o.selectedPaymentMethod === 'cash_pickup' ? 'Cash amount: ' : 'Remaining payment: ') + money(o.total)), o.creditApplied ? h('p', {}, 'Order subtotal: ' + money(o.subtotal) + ' · Return credit: ' + money(o.creditApplied) + ' (' + o.returnCredit.status + ')') : null, pill(paymentLabels[o.paymentStatus] || 'Awaiting Payment'), h('p', {}, 'Selected method: ' + (o.selectedPaymentMethod === 'cash_pickup' ? 'Cash at Pickup' : providers[o.selectedPaymentMethod] || providers[o.verification?.method] || o.verification?.method || 'Not chosen yet')),
         o.total > 0 && !o.paymentVerifiedAt && o.status !== 'canceled' && !o.resolution ? o.selectedPaymentMethod === 'cash_pickup' ? button('Mark Cash Received', () => edit('cash-received', { orderId: o.id, orderVersion: o.version, amount: o.total, confirmed: false }), { class: 'ms-primary' }) : button('Verify payment', () => edit('payment', { orderId: o.id, orderVersion: o.version, method: o.selectedPaymentMethod || 'paypal', evidence: '', independentlyVerified: false }), { class: 'ms-primary' }) : null,
         o.paymentVerifiedAt ? h('p', {}, 'Verified ' + stamp(o.paymentVerifiedAt)) : null,
         o.paymentVerifiedAt ? button('Correct a mistaken verification', () => edit('payment-correction', { orderId: o.id, orderVersion: o.version, reason: '', independentlyChecked: false }), { class: 'ms-text' }) : null,
@@ -311,9 +367,118 @@ export async function start(root, initial, newAccessKey) {
     if (!confirm(hidden ? 'Hide ' + p.name + ' from the website? Existing orders, product details and photos will be kept.' : 'Show ' + p.name + ' on the website again? Its selling method and saved quantities will apply.')) return;
     return send('product-visibility', { id: p.id, hidden, confirmed: true, revision: data.revision, ledgerVersion: data.ledgerVersion }, { successMessage: hidden ? 'Product hidden. Existing orders are kept.' : 'Product is visible again.' });
   }
+  let orderDrag = null, orderNotice = '';
+  const cleanCategoryName = name => name.trim().replace(/\s+/g, ' ');
+  const categoryKey = name => cleanCategoryName(name).normalize('NFKC').toLocaleLowerCase('en-US');
+  function categoryName(categories, current = null) {
+    const answer = prompt(current ? 'Rename category' : 'New category name', current?.name || '');
+    if (answer === null) return null;
+    const name = cleanCategoryName(answer);
+    if (!name || name.length > 100) { notify('Enter a category name of 1 to 100 characters.', true); return null; }
+    if (categories.some(c => c.id !== current?.id && categoryKey(c.name) === categoryKey(name))) { notify('That category already exists. Capitalization and extra spaces do not make a new category.', true); return null; }
+    return { id: current?.id || 'category-' + id(), name };
+  }
+  const savedArrangement = () => {
+    const categories = clone(data.published.productCategories || []), known = new Set(categories.map(c => c.id));
+    return { categories, products: data.management.products.map(p => ({ id: p.id, categoryId: known.has(p.categoryId) ? p.categoryId : '' })) };
+  };
+  function changeArrangement(change, message, focusSelector) {
+    if (busy || pending || formChanged()) return;
+    const values = clone(editing?.type === 'product-order' ? editing.values : savedArrangement());
+    if (change(values) === false) return;
+    orderNotice = message + ' Save Arrangement to publish.';
+    if (!editing) {
+      navigation.push({ ...route(), editing: { type: 'product-order', values, original: savedArrangement(), revision: data.revision, ledgerVersion: data.ledgerVersion } });
+    } else { editing.values = values; render(); }
+    if (focusSelector) root.querySelector(focusSelector)?.focus({ preventScroll: true });
+  }
+  const productFocus = (id, action = 'handle') => '[data-order-id="' + CSS.escape(id) + '"] [data-order-action="' + action + '"]';
+  const categoryFocus = (id, action = 'handle') => '[data-category-id="' + CSS.escape(id) + '"] > .ms-category-heading [data-category-action="' + action + '"]';
+  function moveProduct(productId, categoryId, targetId = null, after = false, focusAction = 'handle') {
+    if (productId === targetId) return;
+    changeArrangement(values => {
+      const index = values.products.findIndex(p => p.id === productId);
+      if (index < 0 || categoryId && !values.categories.some(c => c.id === categoryId)) return false;
+      const [product] = values.products.splice(index, 1); product.categoryId = categoryId;
+      const target = targetId ? values.products.findIndex(p => p.id === targetId && p.categoryId === categoryId) : -1;
+      if (target >= 0) values.products.splice(target + (after ? 1 : 0), 0, product);
+      else values.products.push(product);
+    }, 'Product moved.', productFocus(productId, focusAction));
+  }
+  function moveCategory(categoryId, targetId, after = false, focusAction = 'handle') {
+    if (categoryId === targetId) return;
+    changeArrangement(values => {
+      const index = values.categories.findIndex(c => c.id === categoryId);
+      if (index < 0 || !values.categories.some(c => c.id === targetId)) return false;
+      const [category] = values.categories.splice(index, 1), target = values.categories.findIndex(c => c.id === targetId);
+      values.categories.splice(target + (after ? 1 : 0), 0, category);
+    }, 'Category moved.', categoryFocus(categoryId, focusAction));
+  }
+  function rearrangeProducts() {
+    const draft = editing?.type === 'product-order' ? editing : null, arrangement = draft ? draft.values : savedArrangement();
+    const products = new Map(data.management.products.map(p => [p.id, p]));
+    const blocked = busy || !!pending || !!formChanged();
+    const productStep = (item, delta, action) => {
+      const peers = arrangement.products.filter(p => p.categoryId === item.categoryId), target = peers[peers.findIndex(p => p.id === item.id) + delta];
+      if (target) moveProduct(item.id, item.categoryId, target.id, delta > 0, action);
+    };
+    const categoryStep = (category, delta, action) => {
+      const target = arrangement.categories[arrangement.categories.findIndex(c => c.id === category.id) + delta];
+      if (target) moveCategory(category.id, target.id, delta > 0, action);
+    };
+    const reload = () => { if (!draft || confirm('Discard your unsaved arrangement and reload the saved arrangement?')) { orderNotice = ''; void cancel(); } };
+    const clearDrag = () => { orderDrag = null; root.querySelectorAll('.ms-order-over').forEach(node => node.classList.remove('ms-order-over')); };
+    const startDrag = (event, kind, id) => { if (blocked) { event.preventDefault(); return; } orderDrag = { kind, id }; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', kind + ':' + id); };
+    const sections = [...arrangement.categories, { id: '', name: 'Products without a category' }];
+    return h('section', { class: 'ms-rearrange' },
+      h('div', { class: 'ms-heading' }, h('h1', {}, 'Rearrange Products')),
+      h('p', { class: 'ms-note' }, 'Drag category handles to arrange categories. Drag products within or between categories, or use the arrows and Category menus. Hidden products keep their place. Changes go live only when you save.'),
+      h('div', { class: 'ms-order-actions' },
+        button(busy ? 'Saving…' : 'Save Arrangement', () => send('product-arrangement', { categories: draft.values.categories, products: draft.values.products, revision: draft.revision, ledgerVersion: draft.ledgerVersion }, { successMessage: 'Arrangement saved.' }), { id: 'save-product-order', class: 'ms-primary', disabled: !draft || blocked }),
+        button('+ Add Category', () => { const category = categoryName(arrangement.categories); if (category) changeArrangement(values => values.categories.push(category), 'Category added.', categoryFocus(category.id)); }, { class: 'ms-secondary', disabled: blocked }),
+        button('Discard changes', reload, { class: 'ms-secondary', disabled: !draft || busy || !!pending })),
+      h('div', { id: 'management-conflict', class: 'ms-warning', hidden: !formChanged() }, h('p', {}, 'Products or orders changed while you were arranging. Reload the saved arrangement before trying again.'), button('Reload saved arrangement', reload, { class: 'ms-secondary', disabled: busy || !!pending })),
+      h('p', { class: 'ms-order-status', role: 'status', 'aria-live': 'polite' }, draft ? orderNotice || 'Unsaved arrangement.' : 'Showing the saved arrangement.'),
+      !arrangement.categories.length ? h('p', { class: 'ms-note' }, 'No custom categories yet. Add only the categories you want. Previous category text is kept with each product.') : null,
+      sections.map((category, categoryIndex) => {
+        const peers = arrangement.products.filter(p => p.categoryId === category.id && products.has(p.id));
+        return h('section', { class: 'ms-order-section', 'data-category-id': category.id, 'aria-label': category.name,
+          ondragover: event => { if (!blocked && orderDrag && (orderDrag.kind === 'product' || category.id)) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; event.currentTarget.classList.add('ms-order-over'); } },
+          ondragleave: event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.classList.remove('ms-order-over'); },
+          ondrop: event => { event.preventDefault(); const dragged = orderDrag, header = event.currentTarget.querySelector('.ms-category-heading').getBoundingClientRect(); clearDrag(); if (blocked || !dragged) return; if (dragged.kind === 'product') moveProduct(dragged.id, category.id); else if (category.id) moveCategory(dragged.id, category.id, event.clientY > header.top + header.height / 2); }
+        },
+          h('div', { class: 'ms-category-heading' },
+            category.id ? button('⠿', () => {}, { class: 'ms-order-handle', 'data-category-action': 'handle', draggable: blocked ? 'false' : 'true', disabled: blocked, 'aria-label': 'Drag category ' + category.name + '. Use Alt plus Up or Down to move.', ondragstart: event => startDrag(event, 'category', category.id), ondragend: clearDrag, onkeydown: event => { if (event.altKey && ['ArrowUp', 'ArrowDown'].includes(event.key)) { event.preventDefault(); categoryStep(category, event.key === 'ArrowUp' ? -1 : 1, 'handle'); } } }) : null,
+            h('h2', { title: category.name }, category.name),
+            category.id ? [
+              button('↑', () => categoryStep(category, -1, 'up'), { class: 'ms-order-arrow', 'data-category-action': 'up', 'aria-label': 'Move category ' + category.name + ' up', disabled: blocked || categoryIndex === 0 }),
+              button('↓', () => categoryStep(category, 1, 'down'), { class: 'ms-order-arrow', 'data-category-action': 'down', 'aria-label': 'Move category ' + category.name + ' down', disabled: blocked || categoryIndex === arrangement.categories.length - 1 }),
+              button('Rename', () => { const renamed = categoryName(arrangement.categories, category); if (renamed) changeArrangement(values => { values.categories[values.categories.findIndex(c => c.id === category.id)] = renamed; }, 'Category renamed.', categoryFocus(category.id)); }, { class: 'ms-text ms-category-text', 'aria-label': 'Rename category ' + category.name, disabled: blocked }),
+              button('Delete', () => { if (!peers.length && confirm('Delete the empty category “' + category.name + '”? Products are kept.')) changeArrangement(values => { values.categories = values.categories.filter(c => c.id !== category.id); }, 'Empty category removed.'); }, { class: 'ms-text ms-category-text', 'aria-label': 'Delete category ' + category.name, disabled: blocked || peers.length > 0, title: peers.length ? 'Move all products out before deleting this category, including hidden products.' : 'Delete empty category' })
+            ] : null),
+          h('ol', { class: 'ms-order-list' }, peers.map((item, index) => {
+            const p = products.get(item.id);
+            return h('li', { class: 'ms-order-item', 'data-order-id': item.id,
+              ondragover: event => { if (!blocked && orderDrag?.kind === 'product') { event.stopPropagation(); event.preventDefault(); event.dataTransfer.dropEffect = 'move'; event.currentTarget.classList.add('ms-order-over'); } },
+              ondragleave: event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.classList.remove('ms-order-over'); },
+              ondrop: event => { if (orderDrag?.kind !== 'product') return; event.preventDefault(); event.stopPropagation(); const moving = orderDrag.id, box = event.currentTarget.getBoundingClientRect(); clearDrag(); if (!blocked) moveProduct(moving, category.id, item.id, event.clientY > box.top + box.height / 2); }
+            },
+              button('⠿', () => {}, { class: 'ms-order-handle', 'data-order-action': 'handle', draggable: blocked ? 'false' : 'true', disabled: blocked, 'aria-label': 'Drag ' + p.name + '. Use Alt plus Up or Down to move.', ondragstart: event => startDrag(event, 'product', item.id), ondragend: clearDrag, onkeydown: event => { if (event.altKey && ['ArrowUp', 'ArrowDown'].includes(event.key)) { event.preventDefault(); productStep(item, event.key === 'ArrowUp' ? -1 : 1, 'handle'); } } }),
+              h('img', { src: p.images[0]?.src || '/assets/bread.svg', alt: '', draggable: 'false', width: 36, height: 36 }),
+              h('span', { class: 'ms-order-name', title: p.name + (hiddenProduct(p) ? ' · Hidden' : '') }, p.name, hiddenProduct(p) ? h('small', {}, ' · Hidden') : null),
+              h('select', { class: 'ms-order-category', 'data-order-action': 'category', 'aria-label': 'Category for ' + p.name, disabled: blocked, onchange: event => moveProduct(item.id, event.target.value, null, false, 'category') },
+                [h('option', { value: '', selected: item.categoryId === '' }, 'No category'), ...arrangement.categories.map(c => h('option', { value: c.id, selected: item.categoryId === c.id }, c.name))]),
+              button('↑', () => productStep(item, -1, 'up'), { class: 'ms-order-arrow ms-product-up', 'data-order-action': 'up', 'aria-label': 'Move ' + p.name + ' up', disabled: blocked || index === 0 }),
+              button('↓', () => productStep(item, 1, 'down'), { class: 'ms-order-arrow ms-product-down', 'data-order-action': 'down', 'aria-label': 'Move ' + p.name + ' down', disabled: blocked || index === peers.length - 1 })
+            );
+          })), !peers.length ? h('p', { class: 'ms-category-empty' }, category.id ? 'No products. Drop a product here or choose this category in its menu.' : 'No unassigned products.') : null);
+      })
+    );
+  }
+
   function products() {
     const products = data.management.products.filter(p => (filter === 'hidden' ? hiddenProduct(p) : !hiddenProduct(p)) && (filter !== 'low' || inventoryMode(p) !== 'production' && p.available <= (p.lowStockThreshold ?? 3)));
-    return h('div', {}, h('div', { class: 'ms-heading' }, h('h1', {}, 'Products'), button('Add product', () => editProduct(), { class: 'ms-primary' })),
+    return h('div', {}, h('div', { class: 'ms-heading' }, h('h1', {}, 'Products'), button('Rearrange', () => go('Products/Rearrange'), { class: 'ms-secondary' }), button('Add product', () => editProduct(), { class: 'ms-primary' })),
       h('div', { class: 'ms-chips' }, button('Active', () => { filter = 'all'; render(); }, { 'aria-pressed': filter === 'all' }), button('Low stock', () => { filter = 'low'; render(); }, { 'aria-pressed': filter === 'low' }), button('Hidden', () => { filter = 'hidden'; render(); }, { 'aria-pressed': filter === 'hidden' })),
       h('div', { class: 'ms-product-grid' }, products.map(p => h('article', { class: 'ms-panel ms-product' },
         h('img', { src: p.images[0]?.src, alt: p.images[0]?.alt || p.name }),
@@ -322,12 +487,29 @@ export async function start(root, initial, newAccessKey) {
         h('div', { class: 'ms-actions' }, button('Edit product', () => editProduct(p), { class: 'ms-primary' }), button('Duplicate', () => editProduct(p, true), { class: 'ms-secondary' }), button(hiddenProduct(p) ? 'Show Product' : 'Hide Product', () => setProductVisibility(p, !hiddenProduct(p)), { class: 'ms-secondary', disabled: busy }))))), !products.length ? empty('No products in this view.') : null,
       freshAnnouncementPanel());
   }
+  function flightConfiguration(p) {
+    const c = p.assortment; c.maxPerFlavor ??= 3;
+    const move = (index, delta) => { const target = index + delta; if (target < 0 || target >= c.options.length) return; [c.options[index], c.options[target]] = [c.options[target], c.options[index]]; marked(); render(); root.querySelector('[data-flight-option="' + CSS.escape(c.options[target].id) + '"] input')?.focus(); };
+    return h('fieldset', { class: 'ms-flight-config' }, h('legend', {}, 'Customizable flight / assortment'),
+      f('Total items per flight', c, 'requiredCount', { type: 'number', min: 1, max: 50, required: true }),
+      f('Maximum items per flavor', c, 'maxPerFlavor', { type: 'number', min: 1, max: c.requiredCount, required: true }),
+      h('div', { class: 'ms-two' }, f('Selection label (singular)', c, 'unitSingular', { required: true, maxlength: 30 }), f('Selection label (plural)', c, 'unitPlural', { required: true, maxlength: 30 })),
+      h('p', { class: 'ms-note' }, 'Photos are optional. Flavor order also sets thumbnail order. Availability is counted in complete flights. Disabled flavors stay saved for future menus. Existing orders keep the names and quantities originally purchased.'),
+      c.options.map((option, index) => h('div', { class: 'ms-flight-option', 'data-flight-option': option.id },
+        h('div', { class: 'ms-flight-name-photo' }, option.photo?.src ? h('img', { class: 'ms-flight-photo-preview', src: option.photo.src, alt: 'Photo for ' + (option.name || 'flavor ' + (index + 1)) }) : null, h('div', { style: { flex: '1', minWidth: '0' } }, f('Flavor ' + (index + 1), option, 'name', { required: true, maxlength: 80 }), f('Ingredients for flavor ' + (index + 1) + ' (optional)', option, 'ingredients', { type: 'textarea', maxlength: 6000 }))), check('Available', option, 'enabled'),
+        button('↑', () => move(index, -1), { class: 'ms-secondary', 'aria-label': 'Move flavor ' + (index + 1) + ' up', disabled: index === 0 }),
+        button('↓', () => move(index, 1), { class: 'ms-secondary', 'aria-label': 'Move flavor ' + (index + 1) + ' down', disabled: index === c.options.length - 1 }),
+        button('Remove', () => { c.options.splice(index, 1); marked(); render(); }, { class: 'ms-text', 'aria-label': 'Remove flavor ' + (index + 1), disabled: busy }),
+        h('div', { class: 'ms-flight-photo-actions' }, h('label', { class: 'ms-secondary' }, option.photo?.src ? 'Replace flavor photo' : 'Add flavor photo (optional)', h('input', { type: 'file', accept: studioPhotoAccept, 'aria-label': 'Photo for flavor ' + (index + 1), disabled: busy, onchange: event => upload(event.target.files[0], src => { option.photo = { src }; }) })), option.photo?.src ? button('Remove photo', () => { delete option.photo; marked(); render(); }, { class: 'ms-text', 'aria-label': 'Remove photo for flavor ' + (index + 1), disabled: busy }) : null))),
+      button('+ Add flavor', () => { if (c.options.length >= 40) return; c.options.push({ id: 'flavor-' + id(), name: '', enabled: true }); marked(); render(); root.querySelector('.ms-flight-option:last-of-type input')?.focus(); }, { class: 'ms-secondary', disabled: c.options.length >= 40 }));
+  }
+
   function editProduct(product, duplicate = false) {
     const p = product ? clone(product) : { id: 'product-' + id(), name: '', description: '', price: 0, stock: 10, capacity: 10, category: '', channel: 'preorder', active: true, images: [{ src: '/assets/bread.svg', alt: '', x: 50, y: 50 }], variants: [{ id: 'standard', name: 'Standard', extra: 0 }], inventoryMode: 'physical', sellingMethod: 'online' };
     if (duplicate) { p.id = 'product-' + id(); p.name += ' copy'; p.archived = false; p.active = true; }
     p.archived = !!p.archived; p.soldOut = !!p.soldOut; p.lowStockThreshold ??= 3;
     p.inventoryMode ||= 'legacy';
-    edit('product', { product: p, dollars: (p.price / 100).toFixed(2), available: duplicate ? 0 : product?.available ?? p.stock });
+    edit('product', { categories: clone(data.published.productCategories || []), product: p, dollars: (p.price / 100).toFixed(2), available: duplicate ? 0 : product?.available ?? p.stock });
   }
   function clockField(label, object, key) {
     const [hour, minute] = String(object[key] || '15:00').split(':').map(Number);
@@ -340,6 +522,10 @@ export async function start(root, initial, newAccessKey) {
   }
   function pickupOrders(p) { return data.orders.filter(o => o.pickupId === p.id || o.pickup?.id === p.id || o.originalPickup?.id === p.id); }
   const futurePickup = p => localInstant(p.date, p.end) > Date.parse(data.now);
+  async function deletePickup(p) {
+    if(!confirm('Delete this pickup? You can restore unused dates from Deleted Pickup Days. If orders or payment holds use it, it will close to new orders and keep all existing pickup arrangements.'))return;
+    return send('pickup-delete',{id:p.id,confirm:true,revision:data.revision,ledgerVersion:data.ledgerVersion});
+  }
   async function removePickup(p) {
     const count = data.orders.filter(o => (o.originalPickup || o.pickup).date === p.date).length;
     if (!confirm(count ? 'Remove this pickup from new ordering? ' + count + ' existing order' + (count === 1 ? '' : 's') + ' will keep the original pickup details. Contact each customer through Orders if a new arrangement is needed.' : 'Skip this pickup date? It will close to new orders. Other weeks continue automatically.')) return;
@@ -372,28 +558,45 @@ export async function start(root, initial, newAccessKey) {
           h('details',{},h('summary',{},'Schedule-change history'),event.revisions.map(r=>h('p',{},'Notice '+r.version+' · '+stamp(r.at)+' · '+(r.replacement?pickupLabel(r.replacement):'Date To Be Announced')+' · '+r.message))));
       }));
   }
+  let deadlineDraft=null;
+  const deadlinePolicy=()=>rrDeadlineSettings({management:{settings:data.management.settings}});
+  const deadlineDirty=()=>deadlineDraft&&JSON.stringify(deadlineDraft)!==JSON.stringify(deadlinePolicy());
+  function orderingDeadlines(){
+    const policy=deadlineDraft||deadlinePolicy();
+    const update=(kind,key,value)=>{deadlineDraft ||= clone(policy);deadlineDraft[kind][key]=value;};
+    const controls=(kind,title)=>{
+      const p=policy[kind],hour=Number(p.time.slice(0,2)),minute=p.time.slice(3),period=hour>=12?'PM':'AM';
+      let clock={hour:String(hour%12||12),minute,period};
+      const setClock=(key,value)=>{clock[key]=value;update(kind,'time',String(Number(clock.hour)%12+(clock.period==='PM'?12:0)).padStart(2,'0')+':'+clock.minute);};
+      return h('div',{},h('h3',{},title),field('Preparation days',String(p.days),v=>update(kind,'days',Number(v)),{choices:Array.from({length:15},(_,i)=>({value:String(i),label:i+' calendar day'+(i===1?'':'s')+' before pickup'})),disabled:busy||!!pending}),h('div',{class:'ms-row','aria-label':title+' ordering cutoff time'},field('Cutoff hour',clock.hour,v=>setClock('hour',v),{choices:Array.from({length:12},(_,i)=>String(i+1)),disabled:busy||!!pending}),field('Cutoff minute',minute,v=>setClock('minute',v),{choices:Array.from({length:60},(_,i)=>String(i).padStart(2,'0')),disabled:busy||!!pending}),field('AM / PM',period,v=>setClock('period',v),{choices:['AM','PM'],disabled:busy||!!pending})));
+    };
+    return panel('Ordering Deadlines',h('style',{},'.rr-deadline-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.rr-deadline-controls>div,.rr-deadline-controls .field{min-width:0}.rr-deadline-controls .ms-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rr-deadline-controls select{min-width:0;width:100%}@media(max-width:700px){.rr-deadline-controls{grid-template-columns:minmax(0,1fr)}}'),h('p',{class:'ms-note'},'Auburn, Indiana time, including daylight saving time. Mixed baskets use the earliest deadline. At daylight saving clock changes, cutoffs use the next valid local time.'),h('div',{class:'rr-deadline-controls'},controls('bread','Sourdough bread'),controls('other','Cookies, cinnamon rolls and all other preorder products')),button('Save ordering deadlines',async()=>{const current=deadlineDraft||deadlinePolicy();const saved=await send('ordering-deadlines',{policy:{bread:current.bread,other:current.other},deadlinesVersion:current.version,ledgerVersion:data.ledgerVersion},{successMessage:'Ordering deadlines saved.'});if(saved){deadlineDraft=null;render();}},{class:'ms-primary',disabled:busy}),deadlineDraft&&policy.version!==deadlinePolicy().version?h('p',{role:'alert'},'Deadlines changed on another device. Your edits are kept. Reload the saved deadlines before editing again.'):null,deadlineDraft?button('Reload saved deadlines',()=>{if(confirm('Discard these unsaved deadline changes and load saved deadlines?')){deadlineDraft=null;render();}},{class:'ms-secondary',disabled:busy||!!pending}):null);
+  }
   function calendar() {
+    data.published=rrDeadlineDocument(data.published,{management:{settings:data.management.settings}});
     const date = selection || data.management.today.range.start, list = data.management.pickups.slice().sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
     const upcoming = list.filter(p => futurePickup(p) && isOrderingPickup(p));
     const olderRecords = list.filter(p => futurePickup(p) && !isOrderingPickup(p));
     const orders = data.orders.filter(o => o.pickup.date === date && !o.resolution && !['canceled', 'picked-up'].includes(o.status));
-    const totals = new Map(); for (const o of orders) for (const l of o.lines) { const k = l.productId + ':' + l.variantId; const v = totals.get(k) || { name: l.name, variant: l.variant, qty: 0 }; v.qty += l.qty; totals.set(k, v); }
+    const totals = new Map(); for (const o of orders) for (const l of o.lines) { const k = l.productId + ':' + l.variantId + (l.assortment ? ':' + l.variant : ''); const v = totals.get(k) || { name: l.name, variant: l.variant, qty: 0 }; v.qty += l.qty; totals.set(k, v); }
     const card = p => {
       const associated = pickupOrders(p), future = futurePickup(p);
-      return h('article', { class: 'ms-panel' }, h('div', { class: 'ms-row' }, h('strong', {}, pickupLabel(p)), pill(!future ? 'Past pickup' : p.closed || data.management.pickupClosedDates?.[p.date] ? 'Closed to new orders' : !isOrderingPickup(p) ? 'Legacy date — existing orders only' : localInstant(p.cutoffDate, p.cutoffTime) <= Date.parse(data.now) ? 'Ordering deadline passed' : data.management.pickupVisibility?.[p.date] === false ? 'Hidden at checkout' : data.management.pickupBooking?.weeks.find(w=>w.start<=p.date && w.end>=p.date)?.status !== 'approved' ? 'Week awaiting approval' : p.event || 'Open')), h('p', {}, 'Order by ' + orderByLabel(p)), h('p', {}, p.capacity + ' order limit'),
+      return h('article', { class: 'ms-panel' }, h('div', { class: 'ms-row' }, h('strong', {}, pickupLabel(p)), pill(!future ? 'Past pickup' : p.closed || data.management.pickupClosedDates?.[p.date] ? 'Closed to new orders' : !isOrderingPickup(p) ? 'Legacy date — existing orders only' : !rrPickupOrderingOpen(p,data.published,Date.parse(data.now)) ? 'Ordering deadline passed' : data.management.pickupVisibility?.[p.date] === false ? 'Hidden at checkout' : data.management.pickupBooking?.weeks.find(w=>w.start<=p.date && w.end>=p.date)?.status !== 'approved' ? 'Week awaiting approval' : p.event || 'Open')), h('p', {}, 'Sourdough bread: ' + orderByLabel({...p,...rrProductDeadline(p,{name:'Sourdough bread'},data.published)}) + ' · Cookies and other preorders: ' + orderByLabel({...p,...rrProductDeadline(p,{name:'Cookies'},data.published)})), h('p', {}, p.capacity + ' order limit'),
         p.event ? h('p', {}, p.event) : null,
         future ? h('p',{}, 'Show at Checkout: ', button(data.management.pickupVisibility?.[p.date] === false ? 'No' : 'Yes',()=>send('pickup-visibility',{date:p.date,visible:data.management.pickupVisibility?.[p.date]===false,ledgerVersion:data.ledgerVersion}),{class:'ms-secondary',disabled:busy}), data.management.pickupClosedDates?.[p.date] ? ' · Closed by schedule change' : ' · Requires an approved week') : null,
         associated.length ? h('p', { class: 'ms-note' }, associated.length + ' scheduled order' + (associated.length === 1 ? '' : 's') + '. Saved customer commitments are kept.') : null,
-        h('div', { class: 'ms-actions' }, future ? button('Edit pickup', () => editPickup(p), { class: 'ms-secondary' }) : null, button('Copy', () => editPickup(p, true), { class: 'ms-secondary' }), future && (!p.closed || !associated.length) ? button('Skip / close date', () => removePickup(p), { class: 'ms-secondary', disabled: busy }) : null, button('Pickup & baking lists', () => go('Calendar', p.date), { class: 'ms-secondary' })),
+        h('div', { class: 'ms-actions' }, future ? button('Edit pickup', () => editPickup(p), { class: 'ms-secondary' }) : null, button('Copy', () => editPickup(p, true), { class: 'ms-secondary' }), button('Delete', () => deletePickup(p), {class:'ms-secondary',disabled:busy}), future && (!p.closed || !associated.length) ? button('Skip / close date', () => removePickup(p), { class: 'ms-secondary', disabled: busy }) : null, button('Pickup & baking lists', () => go('Calendar', p.date), { class: 'ms-secondary' })),
         associated.length ? h('details', {}, h('summary', {}, 'View scheduled orders'), associated.map(o => button([h('strong', {}, o.orderNumber), h('span', {}, o.customer?.name || 'Guest customer'), h('span', {}, pickupArrangement(o)), pill(fulfillmentLabels[o.status])], () => go('Orders', o.id), { class: 'ms-menu' }))) : null);
     };
-    return h('div', {}, h('div', { class: 'ms-heading' }, h('h1', {}, 'Calendar'), button('Add special pickup', () => editPickup(), { class: 'ms-primary' })),
-      h('p', { class: 'ms-note' }, 'Wednesday, Thursday and Friday repeat automatically. Customer booking requires an approved week. Order by noon two calendar days before pickup, Indiana time.'),
+    return h('div', {}, h('div', { class: 'ms-heading' }, h('h1', {}, 'Calendar'), button('Add Pickup Day', () => editPickup(), { class: 'ms-primary' })),
+      h('p', { class: 'ms-note' }, 'Wednesday, Thursday and Friday repeat automatically. Customer booking requires an approved week. Manage pickup dates and ordering deadlines below.'),
+      orderingDeadlines(),
       h('div', {class:'ms-actions'}, button('Review Upcoming Weeks',()=>go('Calendar/Weeks'),{class:'ms-primary'}), button('Pickup Schedule Changes',()=>go('Calendar/Changes'),{class:'ms-secondary'})),
       h('div', { class: 'ms-actions' },
         button(data.published.orderingPaused ? 'Resume ordering' : 'Pause new ordering', () => { if (confirm(data.published.orderingPaused ? 'Resume new website orders?' : 'Pause new website orders? Existing confirmed orders will stay intact.')) send('calendar', { revision: data.revision, ledgerVersion: data.ledgerVersion, pickups: data.published.pickups, paused: !data.published.orderingPaused, confirmExistingOrders: true }); }, { class: 'ms-secondary' })),
       data.published.orderingPaused ? h('p', { role: 'status', class: 'ms-warning' }, 'New ordering is paused. Existing orders are protected.') : null,
       h('div', { class: 'ms-calendar-list', role: 'region', 'aria-label': 'Upcoming pickup dates' }, upcoming.map(card)), !upcoming.length ? empty('No future pickup dates. Add a pickup when you’re ready.') : null,
+      h('details', {class:'ms-panel'}, h('summary', {}, 'Deleted Pickup Days'), (data.management.deletedPickupDays || []).map(record=>h('div', {class:'ms-audit'}, h('strong', {}, pickupLabel(record.pickup)), button('Restore', ()=>send('pickup-restore',{id:record.pickup.id,revision:data.revision,ledgerVersion:data.ledgerVersion}), {class:'ms-secondary',disabled:busy}))), !(data.management.deletedPickupDays || []).length ? h('p', {}, 'No deleted pickup days.') : null),
       olderRecords.length ? h('details', { class: 'ms-panel' }, h('summary', {}, 'Older pickup records'),
         h('p', { class: 'ms-note' }, 'These older dates are excluded from customer ordering. Records and any existing customer commitments are kept for reference.'), olderRecords.map(card)) : null,
       list.some(p => !futurePickup(p)) ? h('details', { class: 'ms-panel' }, h('summary', {}, 'Past pickup dates'), list.filter(p => !futurePickup(p)).map(card)) : null,
@@ -409,7 +612,7 @@ export async function start(root, initial, newAccessKey) {
     const p = pickup ? clone(pickup) : { id: 'pickup-' + id(), date: defaultDay, ...clone(data.management.pickupSchedule), closed: false, productionLimits: {} };
     if (copy) { p.id = 'pickup-' + id(); p.closed = false; }
     p.event ||= ''; p.productionLimits ||= {};
-    edit('calendar', { pickup: p, existing: !!pickup && !copy, confirmExistingOrders: false });
+    edit('calendar', { pickup: p, existing: !!pickup && !copy, visible:data.management.pickupVisibility?.[p.date]!==false, confirmExistingOrders: false });
   }
   function members() {
     const members = data.management.members.filter(m => [m.profile.name, m.profile.email, m.profile.phone].join(' ').toLowerCase().includes(search.toLowerCase()));
@@ -467,21 +670,18 @@ export async function start(root, initial, newAccessKey) {
       panel('How totals work', h('p', {}, 'Verified payments use the date an owner checked an independent payment record. Order value uses the order date. Voided verification records are excluded from verified payments; correction totals are disclosed separately and never deducted twice. Refunds use the date the external refund was recorded. Cancellation does not automatically issue or record a refund. Net verified receipts subtract recorded refunds. Returning customers counts identified Roost members; guest identities are not guessed. Roadside Register sales are excluded.'),
         button('Export sales report', () => download('rise-roost-sales.csv', csv([['Range start', 'Range end', 'Verified cents', 'Refund cents', 'Net verified cents', 'Order value cents', 'Orders'], [r.range.start, r.range.end, r.verifiedSales, r.refunds, r.netVerifiedReceipts, r.orderValue, r.ordersPlaced]]), 'text/csv'), { class: 'ms-primary' }), button('Export orders', exportOrders, { class: 'ms-secondary' })));
   }
+  let libraryNode=null;
+  function library(){if(!libraryNode)libraryNode=createMyLibrary({request});else libraryNode.refresh();return libraryNode;}
   function content() {
-    return h('div', {}, h('h1', {}, 'Website Content'), h('p', {}, 'Edit wording and photos. The approved customer layout, navigation structure, and visual styling are locked.'),
-      button('Edit website content', () => edit('content', clone(data.draft)), { class: 'ms-primary' }),
-      panel('Draft & publishing', h('p', {}, !data.hasContentDraft ? 'Your saved content is published.' : 'There is a saved content draft to review.'),
-        button('Preview saved draft', async () => {
-          try { const r = await request('/api/preview', { revision: data.revision }); root.querySelector('#ms-content-preview')?.replaceChildren(h('iframe', { src: r.path, title: 'Saved website content preview' })); }
-          catch (e) { error = e.message; chrome(); }
-        }, { class: 'ms-secondary' }), button('Publish website content', () => { if (confirm(data.productionOwnerAccess ? 'Publish this saved wording and photo draft? Products and pickup schedules keep their latest live values.' : 'Publish this saved wording and photo draft to the isolated preview website? Products and pickup schedules keep their latest live values.')) send('publish', { revision: data.revision }); }, { class: 'ms-primary' }), h('div', { id: 'ms-content-preview' })),
-      panel('Revision history', data.versions.map(v => h('div', { class: 'ms-audit' }, h('strong', {}, v.label), h('span', {}, stamp(v.at)), button('Restore wording & images', () => { if (confirm('Restore wording and images from this revision? Current products, stock, prices, and pickup schedules will stay intact.')) send('restore-content', { revision: data.revision, versionId: v.id }); }, { class: 'ms-secondary' })))));
+    queueMicrotask(()=>{if(!editing&&view==='Website Content')edit('content',clone(data.draft),true);});
+    return h('div',{},h('h1',{},'Website Content'),h('p',{role:'status'},'Opening your website editor…'));
   }
   function settings() {
     let code = '';
+    let facebookUrl = data.published.business.facebookUrl || 'https://www.facebook.com/share/19KVTp3sPG/?mibextid=wwXIfr';
     const business = data.management.settings || { calendar: defaultCalendar(), payments: {} };
     const preferences = clone(data.management.notifications.preferences);
-    return h('div', {}, h('h1', {}, 'Settings'), menu('Payments', 'Settings/Payments'), menu('Studio Help Guide', 'Settings/Help'), menu('Customer Email', 'Settings/Email'),
+    return h('div', {}, h('h1', {}, 'Settings'), menu('Payments', 'Settings/Payments'), menu('Studio Help Guide', 'Settings/Help'), menu('Customer Email', 'Settings/Email'), panel('Facebook', field('Facebook Page URL', facebookUrl, value => facebookUrl = value, {type:'url',maxlength:2048}), button('Save Facebook link', () => send('facebook-settings', {revision:data.revision,url:facebookUrl}, {successMessage:'Facebook link saved. All website Facebook links now use this address.'}), {class:'ms-primary',disabled:busy})),
       data.productionOwnerAccess ? panel('Owner access', h('p', {}, 'Signed in as ' + data.owner + '.'), h('p', {}, 'Use your own Cloudflare Access sign-in on each device. Contact the other owner or account administrator for account recovery.'), h('p', {}, 'Session ends ' + stamp(data.sessionExpiresAt) + '.')) : data.previewPinAccess ? panel('Studio access', h('p', {}, 'This device is remembered for up to 30 days. Use Lock Studio whenever you want the PIN required again on this device.'), h('p', {}, 'This shared testing PIN is temporary. Individual owner accounts can replace it before launch.')) : data.previewDirectAccess ? panel('Testing access', h('p', {}, 'Cloudflare Access remembers this browser. No separate Studio sign-in is needed.'), h('p', {}, 'Approved tester: ' + data.previewTesterEmail), h('p', {}, 'Testing session ends ' + stamp(data.previewAccessExpiresAt) + '. Re-verification is needed after expiry, logout, or clearing cookies.'), h('a', { href: '/cdn-cgi/access/logout', class: 'ms-secondary' }, 'Sign out of testing access')) : panel('Owner access', h('p', {}, 'Current sign-in: secure workspace access. Individual Descope owner accounts are not connected yet. The existing authentication has not been replaced.'), h('p', {}, 'Both owner accounts must be tested and approved before activation. Do not share private access keys in chat.'),
         h('a', { href: data.studioPath, class: 'ms-secondary' }, 'Studio link for this saved website'),
         field('Connection code from your other device', code, v => code = v, { maxlength: 20, autocomplete: 'off' }), button('Review device connection', async () => {
@@ -491,12 +691,10 @@ export async function start(root, initial, newAccessKey) {
       panel('Business days', h('p', {}, 'Set business weekdays and closures for pickup deadlines. Existing orders keep their recorded deadlines.'), button('Edit business days', () => edit('business-settings', { calendar: clone(business.calendar || defaultCalendar()), closuresText: (business.calendar?.closures || []).join('\n') }), { class: 'ms-primary' })),
       panel('Backup & data protection', h('p', {}, 'Download an owner-only business backup containing website revisions, orders, members, comments, and photos. It excludes sign-in credentials and recovery secrets. Keep downloads private.'),
         button('Download business backup', async () => { try { const backup = await request('/api/manage/export'); download('rise-roost-business-backup.json', JSON.stringify(backup)); notify('Business backup downloaded.'); } catch (e) { error = e.message; chrome(); } }, { class: 'ms-primary' }),
-        h('p', { class: 'ms-note' }, 'Saved records are never removed automatically. Cloudflare D1 recovery remains available through the hosting account.')), 
+        h('p', { class: 'ms-note' }, 'Saved records are never removed automatically.')), 
       panel('Notifications', h('p', {}, 'Choose which in-app alerts appear in Needs Your Attention. Customer email has its own section in Settings. Save failures always remain visible.'),
         [['orders', 'New orders'], ['payments', 'Awaiting payment verification'], ['stock', 'Low stock'], ['pickups', 'Upcoming pickups'], ['comments', 'New comments'], ['errors', 'System alerts']].map(([key, label]) => check(label, preferences, key)),
         button('Save alert preferences', () => send('notifications', { preferences }), { class: 'ms-primary' })),
-      panel('Install on iPhone', h('p', {}, 'In Safari, open Share → Add to Home Screen. Private business data is fetched securely while online and is not stored in an offline service-worker cache.')),
-      panel('Audit history', data.management.audit.slice(0, 60).map(a => h('div', { class: 'ms-audit' }, h('strong', {}, a.action || a.kind), h('span', {}, stamp(a.at)), h('small', {}, a.actor?.name || 'Owner')))),
       data.productionOwnerAccess ? h('a', { href: '/cdn-cgi/access/logout', class: 'ms-secondary' }, 'Sign out') : !data.previewDirectAccess ? button('Sign out', async () => { if (editing && !confirm('Sign out and discard the unsaved form?')) return; try { await request('/api/logout', {}); disposed = true; sessionStorage.removeItem(storageKey); location.reload(); } catch (e) { error = e.message; chrome(); } }, { class: 'ms-secondary' }) : null);
   }
   function emailSettings() {
@@ -528,8 +726,8 @@ export async function start(root, initial, newAccessKey) {
   function payments() {
     const saved = data.management.settings?.payments || {}, active = configuredPayments(data.management.settings);
     return h('div', {}, h('h1', {}, 'Payments'),
-      panel('Cash at Pickup', h('label', { class: 'field' }, h('input', { type: 'checkbox', role: 'switch', 'aria-label': 'Allow Cash at Pickup for Roost Members', checked: data.management.settings?.cashPickupEnabled === true, disabled: busy, onchange: event => send('cash-settings', { enabled: event.target.checked, ledgerVersion: data.ledgerVersion }) }), 'Allow Cash at Pickup for Roost Members'), h('p', {}, 'Members qualify automatically unless restricted. Each member may have one unresolved cash order. Existing cash orders remain manageable when disabled. This does not activate online ordering.')),
-      panel('Customer ordering', h('p', { role: 'status' }, data.productionOwnerAccess && (!data.checkoutEnabled || data.published.orderingPaused) ? 'Ordering remains paused. Payment links can be prepared before launch approval.' : Object.keys(active).length ? 'Ready — an enabled payment link has an owner-confirmed test.' : data.management.settings?.cashPickupEnabled === true ? 'Cash at Pickup is enabled for eligible members. Guests need an enabled, tested payment link.' : 'Ordering paused — save, enable and test at least one payment link.'), h('p', {}, 'Studio stays available while payment links are being set up. Payments are always verified manually by Danielle.')),
+      panel('Cash at Pickup', h('label', { class: 'field' }, h('input', { type: 'checkbox', role: 'switch', 'aria-label': 'Allow Cash at Pickup', checked: data.management.settings?.cashPickupEnabled === true, disabled: busy, onchange: event => send('cash-settings', { enabled: event.target.checked, ledgerVersion: data.ledgerVersion }) }), 'Allow Cash at Pickup'), h('p', {}, 'Guests can select cash through their private order link. Member cash restrictions and the one-unresolved-cash-order limit still apply. Existing cash orders remain manageable when disabled. This does not activate online ordering.')),
+      panel('Customer ordering', h('p', { role: 'status' }, data.productionOwnerAccess && (!data.checkoutEnabled || data.published.orderingPaused) ? 'Ordering remains paused. Payment links can be prepared before launch approval.' : Object.keys(active).length ? 'Ready — an enabled payment link has an owner-confirmed test.' : data.management.settings?.cashPickupEnabled === true ? 'Cash at Pickup is enabled. Customers choose it securely on their saved order.' : 'Ordering paused — save, enable and test at least one payment link.'), h('p', {}, 'Studio stays available while payment links are being set up. Payments are always verified manually by Danielle.')),
       Object.entries(providers).map(([provider,label]) => {
         const p = saved[provider] || {}, ready = !!active[provider], test = p.pendingTest;
         return panel(label, pill(!p.url ? 'Not configured' : !p.enabled ? 'Disabled' : ready ? 'Ready' : 'Test required'),
@@ -547,6 +745,22 @@ export async function start(root, initial, newAccessKey) {
   }
   function editForm() {
     const e = editing, v = e.values;
+    if (e.type === 'order-delete-first' || e.type === 'order-delete-final') {
+      const final = e.type === 'order-delete-final';
+      return form(final ? 'Final confirmation: Delete Order ' + v.orderNumber + '? This will remove the order from your active order list.' : 'Are you sure you want to delete Order ' + v.orderNumber + '?', [
+        v.paid ? h('p', { class: 'ms-warning' }, 'This order has a recorded payment. Deleting it does not issue a refund. Payment and audit history will be preserved.') : null,
+        h('p', {}, 'This is a soft deletion. The order can be restored from Deleted Orders.')
+      ], async () => {
+        if (!final) {
+          const response = await send('order-delete-prepare', { id: v.orderId, orderVersion: v.orderVersion, confirmed: true }, { keepForm: true });
+          if (response) edit('order-delete-final', { ...v, confirmationToken: response.result.confirmationToken });
+        } else {
+          const response = await send('order-delete', { id: v.orderId, orderVersion: v.orderVersion, confirmationToken: v.confirmationToken, confirmed: true, paymentAcknowledged: v.paid });
+          if (response) go('Orders');
+        }
+      }, final ? 'Yes, Delete Order' : 'Continue');
+    }
+
     if (['pickup-change','pickup-change-update'].includes(e.type)) {
       const review=()=>send(e.type,{date:v.date,eventId:v.eventId,eventVersion:v.eventVersion,orderIds:v.orders.map(o=>o.id),mode:v.mode,replacementDate:v.replacementDate,start:v.start,end:v.end,message:v.message,reason:v.reason,confirmed:v.confirmed,ledgerVersion:e.ledgerVersion});
       return form('Review Pickup Schedule Change', [h('p',{},'Original date: '+v.date+' · '+v.orderCount+' affected orders · '+v.customerCount+' customers'),h('p',{},v.openForBookings?'Original date currently allows new bookings.':'Original date is not currently open for new bookings.'),v.orders.map(o=>h('p',{},o.orderNumber+' · '+(o.customer?.name||'Guest')+' · '+fulfillmentLabels[o.status]+' · '+pickupArrangement(o))),v.manualReview?.length?h('p',{class:'ms-warning'},v.manualReview.length+' orders have existing communications or disputes requiring manual review.'):null,
@@ -575,10 +789,14 @@ export async function start(root, initial, newAccessKey) {
       e.type === 'credit-adjust' ? [f('Correction direction', v, 'direction', { choices: [{ value: 'add', label: 'Add credit' }, { value: 'subtract', label: 'Reduce credit' }] }), f('Correction amount ($)', v, 'dollars', { inputmode: 'decimal', required: true })] : null,
       f('Recorded reason', v, 'reason', { required: true, minlength: 5, maxlength: 500 }), check('I reviewed the records and confirm this correction', v, 'confirmed')
     ], () => send(e.type, { memberId: v.memberId, transactionId: v.transactionId, id: v.orderId, orderVersion: v.orderVersion, ...(e.type === 'credit-adjust' ? { delta: dollarsToCents(v.dollars) * (v.direction === 'subtract' ? -1 : 1) } : {}), reason: v.reason, confirmed: v.confirmed, ledgerVersion: e.ledgerVersion }), 'Confirm correction');
+    if (e.type === 'product-order') return rearrangeProducts();
     if (e.type === 'product') {
       const p = v.product, method = sellingMethod(p), dualLimits = inventoryMode(p) === 'legacy';
+      v.categories ||= clone(data.published.productCategories || []);
+      const setType = value => { p.productType = value; if (value === 'assortment') p.assortment ||= { requiredCount: 6, maxPerFlavor: 3, unitSingular: 'cookie', unitPlural: 'cookies', options: [] }; marked(); render(); };
       const setMethod = value => { p.sellingMethod = value; p.inventoryMode = value === 'preorder' ? 'production' : 'physical'; p.channel = value === 'in-store' ? 'store' : 'preorder'; p.soldOut = false; marked(); render(); };
-      return form(p.name ? 'Edit product' : 'Add product', [f('Product name', p, 'name', { required: true, maxlength: 120 }), f('Price ($)', v, 'dollars', { type: 'number', min: 0, max: 10000, step: '.01', required: true }),
+      return form(p.name ? 'Edit product' : 'Add product', [f('Product name', p, 'name', { required: true, maxlength: 120 }), field('Product Type', p.productType || 'standard', setType, { choices: [{ value: 'standard', label: 'Standard Product' }, { value: 'assortment', label: 'Flight' }] }), f('Price ($)', v, 'dollars', { type: 'number', min: 0, max: 10000, step: '.01', required: true }),
+        p.productType === 'assortment' ? flightConfiguration(p) : null,
         field('Selling method', method, setMethod, { choices: Object.entries(methodLabels).map(([value, label]) => ({ value, label })) }),
         method === 'preorder' ? f(dualLimits ? 'How many can I make per pickup?' : 'How many can I make?', p, 'capacity', { type: 'number', min: 0, max: 10000 }) : null,
         method !== 'preorder' || dualLimits ? f(method === 'in-store' ? 'How many are in the store?' : dualLimits ? 'How many are available in total?' : 'How many are available?', v, 'available', { type: 'number', min: 0, max: 10000 }) : null,
@@ -588,12 +806,19 @@ export async function start(root, initial, newAccessKey) {
           !data.management.pickups.some(p => futurePickup(p) && isOrderingPickup(p) && !p.closed && localInstant(p.cutoffDate, p.cutoffTime) > Date.parse(data.now)) ? h('p', {}, 'No open pickup dates. Review closures and capacity in Calendar.') : null,
           h('p', {}, 'Pickup dates repeat automatically. Use Calendar for closures, special dates and quantity limits.'), button('Open pickup calendar', () => go('Calendar'), { class: 'ms-secondary' })) : null,
         hiddenProduct(p) ? h('p', { class: 'ms-warning' }, 'This product is hidden. Save changes, then use Show Product to display it again.') : null,
-        p.images.map((photo, index) => h('div', { class: 'ms-photo' }, h('img', { src: photo.src, alt: photo.alt || p.name }), f('Photo description ' + (index + 1), photo, 'alt'), h('label', { class: 'ms-secondary' }, 'Replace photo', h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', disabled: busy, onchange: event => upload(event.target.files[0], src => photo.src = src) })))),
-        f('Description', p, 'description', { type: 'textarea', maxlength: 6000 }), f('Category', p, 'category', { maxlength: 100 }),
+        p.images.map((photo, index) => h('div', { class: 'ms-photo' }, h('img', { src: photo.src, alt: photo.alt || p.name }), f('Photo description ' + (index + 1), photo, 'alt'), h('label', { class: 'ms-secondary' }, 'Replace photo', h('input', { type: 'file', accept: studioPhotoAccept, disabled: busy, onchange: event => upload(event.target.files[0], src => photo.src = src) })))),
+        f('Description', p, 'description', { type: 'textarea', maxlength: 6000 }),
+        f('Ingredients (optional)', p, 'ingredients', { type: 'textarea', maxlength: 6000 }),
+        f('Category', p, 'categoryId', { choices: [{ value: '', label: 'No category' }, ...v.categories.map(c => ({ value: c.id, label: c.name }))] }),
+        button('+ Add Category', () => { const category = categoryName(v.categories); if (category) { v.categories.push(category); p.categoryId = category.id; marked(); render(); } }, { class: 'ms-secondary', disabled: busy }),
+        p.category ? h('p', { class: 'ms-note' }, 'Previous category text (retained): ' + p.category) : null,
+        h('p', { class: 'ms-note' }, 'New categories save with this product. Rename, remove or arrange categories in Products → Rearrange.'),
         method !== 'preorder' ? f('Low-stock warning at', p, 'lowStockThreshold', { type: 'number', min: 0, max: 10000 }) : null,
-        h('h3', {}, 'Varieties'), p.variants.map((variant, i) => h('div', { class: 'ms-two' }, f('Variety ' + (i + 1), variant, 'name', { required: true }), field('Additional price ' + (i + 1) + ' ($)', (variant.extra / 100).toFixed(2), value => { variant.extra = price(value); marked(); }, { type: 'number', min: 0, max: 10000, step: '.01' }))),
-        button('Add variety', () => { p.variants.push({ id: 'variety-' + id(), name: '', extra: 0 }); marked(); render(); }, { class: 'ms-secondary' }),
-      ], () => { p.price = price(v.dollars); p.soldOut = false; return send('product', { revision: e.revision, ledgerVersion: e.ledgerVersion, product: p, available: method === 'preorder' && !dualLimits ? undefined : v.available, confirmArchive: p.archived }); }, 'Save product live');
+        p.productType !== 'assortment' ? [
+        h('h3', {}, 'Varieties'), p.variants.map((variant, i) => h('div', { class: 'ms-two' }, f('Variety ' + (i + 1), variant, 'name', { required: true }), field('Additional price ' + (i + 1) + ' ($)', (variant.extra / 100).toFixed(2), value => { variant.extra = price(value); marked(); }, { type: 'number', min: 0, max: 10000, step: '.01' }), h('div', { style: { gridColumn: '1 / -1' } }, f('Ingredients for variety ' + (i + 1) + ' (optional)', variant, 'ingredients', { type: 'textarea', maxlength: 6000 })))),
+        button('Add variety', () => { p.variants.push({ id: 'variety-' + id(), name: '', extra: 0 }); marked(); render(); }, { class: 'ms-secondary' })
+        ] : null,
+      ], () => { p.price = price(v.dollars); const availabilityEdited = v.available !== e.original.available || p.capacity !== e.original.product.capacity || sellingMethod(p) !== sellingMethod(e.original.product); p.soldOut = availabilityEdited ? false : !!e.original.product.soldOut; return send('product', { revision: e.revision, ledgerVersion: e.ledgerVersion, productCategories: v.categories, product: p, available: method === 'preorder' && !dualLimits ? undefined : v.available, confirmArchive: p.archived }); }, 'Save product live');
     }
     if (e.type === 'fresh-announcement') return form('Fresh at The Roost!', [
       f('Daily announcement', v, 'announcement', { type: 'textarea', maxlength: 240, placeholder: 'Fresh cookies available today!' }),
@@ -603,10 +828,10 @@ export async function start(root, initial, newAccessKey) {
     if (e.type === 'calendar') {
       const p = v.pickup, associated = pickupOrders(p); p.dailyCapacity ??= p.capacity;
       return form('Pickup date', [associated.length ? h('div', { class: 'ms-warning', role: 'note' }, h('strong', {}, associated.length + ' existing order' + (associated.length === 1 ? '' : 's') + ' use this pickup.'), h('p', {}, 'Changes apply to new orders. Existing orders keep their original pickup details and pickup deadline. If the date or time changes, the original pickup closes to new orders and a new date is created. Contact customers through Orders to approve any new arrangement.'), associated.map(o => h('p', {}, o.orderNumber + ' · ' + (o.customer?.name || 'Guest customer') + ' · ' + pickupArrangement(o)))) : null,
-        f('Pickup date', p, 'date', { type: 'date', min: data.management.today.range.start, required: true, disabled: v.existing }), clockField('Pickup start', p, 'start'), clockField('Pickup end', p, 'end'), h('p', { class: 'ms-note' }, 'Ordering closes automatically at noon two calendar days before this pickup, Indiana time.'), f('Pickup window order limit', p, 'capacity', { type: 'number', min: 0, max: 10000 }), f('Daily combined order limit', p, 'dailyCapacity', { type: 'number', min: 0, max: 10000 }), f('Special event name (optional)', p, 'event', { maxlength: 120 }), check('Close this pickup to new orders', p, 'closed'),
+        f('Pickup date', p, 'date', { type: 'date', min: data.management.today.range.start, required: true, disabled: v.existing }), clockField('Pickup start', p, 'start'), clockField('Pickup end', p, 'end'), h('p', { class: 'ms-note' }, 'Ordering follows the Ordering Deadlines settings in Calendar, in Indiana time.'), f('Pickup window order limit', p, 'capacity', { type: 'number', min: 0, max: 10000 }), f('Daily combined order limit', p, 'dailyCapacity', { type: 'number', min: 0, max: 10000 }), f('Special event name (optional)', p, 'event', { maxlength: 120 }), check('Show at Checkout (requires an approved week)', v, 'visible'), check('Close this pickup to new orders', p, 'closed'),
         h('h3', {}, 'How many can I make for this date?'), data.published.products.filter(p => !hiddenProduct(p) && sellingMethod(p) === 'preorder').map(product => field(product.name + ' units', p.productionLimits[product.id] ?? product.capacity, value => { p.productionLimits[product.id] = +value; marked(); }, { type: 'number', min: 0, max: 10000 })),
         associated.length ? check('I understand existing orders keep their original pickup details', v, 'confirmExistingOrders') : null,
-      ], () => send('calendar-date', { revision: e.revision, ledgerVersion: e.ledgerVersion, pickup: p, confirmExistingOrders: v.confirmExistingOrders }), 'Save pickup live');
+      ], () => send('calendar-date', { revision: e.revision, ledgerVersion: e.ledgerVersion, pickup: p, visible:v.visible, confirmExistingOrders: v.confirmExistingOrders }), 'Save pickup live');
     }
     if (e.type === 'payment') return form('Verify payment', [h('p', {}, 'Open your payment account and check the customer name and full order total. Confirm below only after you have received the payment.'), f('Payment method', v, 'method', { choices: [...Object.entries(providers).map(([value,label]) => ({ value,label })), { value: 'external_record', label: 'Historical independent record' }] }), f('Transaction reference (optional)', v, 'evidence', { maxlength: 500 }), check('I checked an independent record for the full payment', v, 'independentlyVerified')], () => send('verify-payment', { id: v.orderId, orderVersion: v.orderVersion, method: v.method, evidence: v.evidence, independentlyVerified: v.independentlyVerified }), 'Confirm Verify Payment');
     if (e.type === 'refund') return form('Record an external refund', [h('p', {}, 'Record a refund only after checking that it happened outside this website. This does not send money or change Square.'), f('Refund amount ($)', v, 'amount', { type: 'number', min: '.01', max: 10000, step: '.01', required: true }), f('Independent refund reference', v, 'evidence', { required: true, minlength: 5, maxlength: 500 }), f('Refund reason', v, 'reason', { required: true, maxlength: 500 }), check('I independently verified this refund', v, 'independentlyVerified')], () => send('refund', { id: v.orderId, orderVersion: v.orderVersion, amount: price(v.amount), evidence: v.evidence, reason: v.reason, independentlyVerified: v.independentlyVerified }), 'Record refund');
@@ -628,15 +853,18 @@ export async function start(root, initial, newAccessKey) {
     if (e.type === 'content') return contentForm(e);
     return empty('Choose an existing form.');
   }
-  function contentForm(e) {
-    const doc = e.values; doc.business.pickupAddress ||= { name: 'Rise & Roost', street: '3431 County Rd. 60', city: 'Auburn, IN 46706' };
-    return form('Website wording & photos', [f('Announcement', doc.ui, 'announcement', { maxlength: 500 }), f('Welcome / footer message', doc.ui, 'footer', { maxlength: 1000 }), f('Public contact email', doc.business, 'email', { type: 'email', maxlength: 254 }), f('Business hours wording', doc.business, 'hours', { maxlength: 1000 }),
-      f('Pickup business name', doc.business.pickupAddress, 'name', { maxlength: 120 }), f('Pickup street address', doc.business.pickupAddress, 'street', { maxlength: 200 }), f('Pickup city, state, ZIP', doc.business.pickupAddress, 'city', { maxlength: 200 }), f('Payment instructions', doc.business, 'paymentInstructions', { type: 'textarea', maxlength: 3000 }),
-      doc.pages.map(page => h('details', {}, h('summary', {}, page.title), page.sections.filter(s => !['products'].includes(s.type)).map(section => h('section', { class: 'ms-content-section' }, f(page.title + ' · heading', section, 'title', { maxlength: 1000 }), f(page.title + ' · message', section, 'body', { type: 'textarea', maxlength: 6000 }),
-        section.image ? h('img', { src: section.image, alt: section.alt || '', class: 'ms-content-photo' }) : null,
-        ['hero', 'split', 'gallery', 'cards'].includes(section.type) ? h('label', { class: 'ms-secondary' }, 'Replace content image', h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', disabled: busy, onchange: event => upload(event.target.files[0], src => section.image = src) })) : null,
-        (section.items || []).map((item, i) => h('div', {}, f('Item ' + (i + 1) + ' heading', item, 'title'), f('Item ' + (i + 1) + ' message', item, 'body', { type: 'textarea' }))))))),
-    ], () => send('content', { revision: e.revision, document: doc }), 'Save content draft');
+  let contentUploadStatus='';
+  function contentForm(e){
+    if(e.visualNode)return e.visualNode;e.visualBusy=false;
+    const container=h('div',{},h('h1',{},'Website Content'),h('p',{role:'status'},'Opening the actual website…'));Object.defineProperty(e,'visualNode',{value:container,writable:true,configurable:true,enumerable:false});
+    void(async()=>{try{const preview=await request('/api/preview',{revision:e.revision});const source=await request('/api/preview/'+preview.path.split('/').at(-1));const site=await request('/api/site');
+      const editor=visualEditor({draft:e.values,published:data.published,revision:e.revision,previewPath:preview.path,visibility:data.management.settings.websiteVisibility||{ourStory:false,version:0},onVisibilityChange:async(ourStory,visibilityVersion)=>{const result=await send('website-visibility',{ourStory,visibilityVersion},{keepForm:true,successMessage:'Our Story visibility saved. Story content is unchanged.'});if(!result)throw new Error(error||'Visibility save was not confirmed.');e.revision=result.revision;e.ledgerVersion=result.ledgerVersion;return result.management.settings.websiteVisibility;},settings:{...source.visualSettings,notificationsEnabled:site.notificationsEnabled,paymentDestinations:site.paymentDestinations},
+        onDirty:(doc,dirty,working)=>{e.values=doc;e.visualBusy=working;marked();},onNotice:(message,problem)=>{if(problem){error=message;chrome();}else notify(message);},
+        onSave:async(document,revision)=>{const result=await send('content',{revision,document,visualProductContent:true},{keepForm:true,successMessage:'Website draft saved.'});if(result){e.revision=result.revision;e.ledgerVersion=result.ledgerVersion;e.original=clone(result.draft);}else throw Object.assign(new Error(error||'The server did not confirm the save. Your draft is kept.'),{unconfirmed:!!pending});return result;},
+        onPublish:async revision=>{const result=await send('publish',{revision,visualProductContent:true},{keepForm:true,successMessage:'Website content published.'});if(result){e.revision=result.revision;e.ledgerVersion=result.ledgerVersion;e.original=clone(result.draft);}else throw Object.assign(new Error(error||'The server did not confirm the save. Your draft is kept.'),{unconfirmed:!!pending});return result;},
+        onUpload:async(file,progress)=>{progress('Optimizing your photo… Your original file is unchanged.');const optimized=await optimizeStudioPhoto(file);progress('Uploading optimized photo…');const photo=await request('/api/upload',{mime:optimized.mime,data:optimized.data});if(typeof photo?.src!=='string'||!/^\/api\/assets\/[a-f0-9]{48}$/.test(photo.src))throw new Error('The server did not confirm this photo.');return photo.src;}
+      });container.replaceChildren(editor);
+    }catch(problem){container.replaceChildren(h('p',{role:'alert'},problem.message),button('Retry website editor',()=>{e.visualNode=null;render();},{class:'ms-secondary'}));}})();return container;
   }
   async function lockStudio() {
     if (busy) return;
@@ -695,28 +923,29 @@ export async function start(root, initial, newAccessKey) {
       panel('Sender details',h('form',{onsubmit:e=>{e.preventDefault();send('marketing-settings',{ledgerVersion:data.ledgerVersion,address:e.currentTarget.elements.address.value});}},h('label',{class:'field'},'Physical mailing address',h('textarea',{name:'address',maxlength:500},m.address || '')),h('button',{type:'submit',class:'ms-primary',disabled:busy},'Save address')),h('p',{},'Use the accurate physical mailing address required in every marketing email.')));
   }
   function render() {
-    if (reauth) { root.replaceChildren(h('main', { class: 'ms-loading' }, h('h1', {}, initial.previewPinAccess ? 'Studio is locked' : initial.previewDirectAccess ? 'Testing access needs verification' : 'Sign-in required'), h('p', {}, initial.previewPinAccess ? 'Enter your owner PIN in another tab, then check the connection here. Your unsaved form is kept here.' : initial.previewDirectAccess ? 'Reopen Studio in another tab to verify your Cloudflare Access session. Your unsaved form is kept here.' : 'Your unsaved form is kept in this tab. Sign in to this exact website in a new tab, then check the connection.'), h('a', { href: initial.studioPath, target: '_blank', rel: 'noopener' }, initial.previewPinAccess ? 'Unlock Studio' : initial.previewDirectAccess ? 'Reopen Website Studio' : 'Sign in to this website'), button('Check connection', () => refresh()))); return; }
     if (!data.management) { root.replaceChildren(h('main', { class: 'ms-loading' }, 'Opening Rise & Roost Website Studio…')); return; }
-    const page = editing ? editForm() : view === 'Marketing' ? marketing() : view === 'Home' ? home() : view === 'Orders' ? orders() : view === 'Products' ? products() : view === 'Calendar/Weeks' ? pickupWeeks() : view === 'Calendar/Changes' ? scheduleChanges() : view === 'Calendar' ? calendar() : view === 'The Roost/Return Credits' ? returnCredits() : view === 'The Roost' ? members() : view === 'Website Content' ? content() : view === 'Customer Comments' ? comments() : view === 'Sales Reports' ? reports() : view === 'Settings/Email' ? emailSettings() : view === 'Settings/Help' ? helpGuide() : view === 'Settings/Payments' ? payments() : view === 'Settings' ? settings() : h('div', {}, h('h1', {}, 'More'), secondary.map(label => menu(label, label)));
+    const page = editing ? editForm() : view === 'My Library' ? library() : view === 'Marketing' ? marketing() : view === 'Home' ? home() : view === 'Deleted Orders' ? deletedOrders() : view === 'Orders' ? orders() : view === 'Products' ? products() : view === 'Products/Rearrange' ? rearrangeProducts() : view === 'Calendar/Weeks' ? pickupWeeks() : view === 'Calendar/Changes' ? scheduleChanges() : view === 'Calendar' ? calendar() : view === 'The Roost/Return Credits' ? returnCredits() : view === 'The Roost' ? members() : view === 'Website Content' ? content() : view === 'Customer Comments' ? comments() : view === 'Sales Reports' ? reports() : view === 'Settings/Email' ? emailSettings() : view === 'Settings/Help' ? helpGuide() : view === 'Settings/Payments' ? payments() : view === 'Settings' ? settings() : h('div', {}, h('h1', {}, 'More'), secondary.map(label => menu(label, label)));
     root.replaceChildren(h('div', { class: 'management' },
       h('aside', { class: 'ms-sidebar' }, h('a', { href: initial.studioPath, class: 'ms-brand' }, h('img', { src: '/assets/logo.webp', alt: 'Rise & Roost' }), h('span', {}, 'Rise & Roost', h('small', {}, 'Website Studio'))),
-        h('nav', { 'aria-label': 'Studio navigation' }, primary.filter(v => v !== 'More').map(label => button(label, () => go(label), { 'aria-current': view === label || label === 'Settings' && view.startsWith('Settings/') ? 'page' : undefined })), h('details', { open: true }, h('summary', {}, 'More'), secondary.map(label => button(label, () => go(label), { 'aria-current': view === label || label === 'Settings' && view.startsWith('Settings/') ? 'page' : undefined })))), h('a', { href: initial.publishedPath, target: '_blank', rel: 'noopener', class: 'ms-secondary' }, 'View website')),
+        h('nav', { 'aria-label': 'Studio navigation' }, primary.filter(v => v !== 'More').flatMap(label => [button(label, () => go(label), { 'aria-current': view === label ? 'page' : undefined }), label === 'Products' ? button('↳ Rearrange', () => go('Products/Rearrange'), { class: 'ms-subnav', 'aria-label': 'Rearrange products', 'aria-current': view === 'Products/Rearrange' ? 'page' : undefined }) : null]), h('details', { open: true }, h('summary', {}, 'More'), secondary.map(label => button(label, () => go(label), { 'aria-current': view === label || label === 'Settings' && view.startsWith('Settings/') ? 'page' : undefined })))), h('a', { href: initial.publishedPath, target: '_blank', rel: 'noopener', class: 'ms-secondary' }, 'View website')),
       h('div', { class: 'ms-workspace' }, h('header', { class: 'ms-top' }, view === 'Home' && !editing ? null : h('nav', { class: 'ms-history', 'aria-label': 'Studio history' }, button([navigationIcon('home'), h('span', {}, 'Home')], () => go('Home'), { class: 'ms-history-button ms-history-home' }), button([navigationIcon('back'), h('span', {}, 'Back')], () => navigation.back(), { class: 'ms-history-button ms-history-back' })), h('div', { class: 'ms-mobile-brand' }, h('img', { src: '/assets/logo.webp', alt: '' }), h('strong', {}, 'Rise & Roost', h('small', {}, 'Website Studio'))),
-        h('span', { id: 'management-connection', role: 'status', class: connected ? '' : 'offline' }, connected ? 'Connected' : 'Offline / reconnecting'), button('Check connection', () => refresh(), { class: 'ms-text' }), initial.previewPinAccess ? button('Lock Studio', lockStudio, { class: 'ms-text' }) : null, initial.previewDirectAccess || initial.productionOwnerAccess ? h('a', { id: 'management-reopen', href: initial.studioPath, target: '_blank', rel: 'noopener', class: 'ms-text', hidden: connected }, 'Reopen Studio') : null, pending && !busy ? button('Resolve previous save', cancel, { class: 'ms-text' }) : null),
+        h('span', { id: 'management-connection', role: 'status', class: connected ? '' : 'offline' }, connectionLabel()), button('Check connection', () => refresh(), { class: 'ms-text' }), initial.previewPinAccess ? button('Lock Studio', lockStudio, { class: 'ms-text' }) : null, initial.previewDirectAccess || initial.productionOwnerAccess ? h('a', { id: 'management-reopen', href: initial.studioPath, target: '_blank', rel: 'noopener', class: 'ms-text', hidden: connected }, reauth ? 'Sign in to Studio' : 'Reopen Studio') : null, pending && !busy ? button('Resolve previous save', cancel, { class: 'ms-text' }) : null),
         h('div', { id: 'management-error', role: 'alert', class: 'ms-error', hidden: !error }, error),
         h('main', { id: 'main-content', class: 'ms-main' }, credentials(), page)),
       h('nav', { class: 'ms-bottom', 'aria-label': 'Primary Studio navigation' }, primary.map(label => button(label, () => go(label), { 'aria-current': view === label || label === 'More' && (secondary.includes(view) || view.startsWith('Settings/')) ? 'page' : undefined })))));
     if (busy) for (const control of root.querySelectorAll('button,input,select,textarea')) control.disabled = true;
   }
-  window.addEventListener('beforeunload', event => { if (editing || pending) { event.preventDefault(); event.returnValue = ''; } });
+  window.addEventListener('beforeunload', event => { if (deadlineDirty() || pending || editing && (editing.type!=='content' || editing.visualBusy || JSON.stringify(editing.values)!==JSON.stringify(editing.original))) { event.preventDefault(); event.returnValue = ''; } });
   window.addEventListener('offline', () => { connected = false; error = 'You’re offline. Changes stay unsaved until the server confirms them.'; chrome(); });
   window.addEventListener('online', () => refresh());
+  window.addEventListener('pageshow', () => refresh());
+  window.addEventListener('pagehide', marked);
   window.addEventListener('focus', () => refresh());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
-  try { const target = decodeURIComponent(location.hash.slice(1)); if ([...primary, ...secondary, 'Settings/Payments', 'Settings/Help', 'Settings/Email', 'The Roost/Return Credits'].includes(target)) view = target; } catch {}
+  try { const target = decodeURIComponent(location.hash.slice(1)); if ([...primary, ...secondary, 'Products/Rearrange', 'Settings/Payments', 'Settings/Help', 'Settings/Email', 'The Roost/Return Credits', 'Deleted Orders'].includes(target)) view = target; } catch {}
   try { const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null'); if (saved?.type && ['product', 'calendar', 'content', 'payment-settings', 'fresh-announcement'].includes(saved.type)) { editing = saved; view = { product: 'Products', calendar: 'Calendar', content: 'Website Content', 'payment-settings': 'Settings/Payments', 'fresh-announcement': 'Products' }[saved.type]; } } catch {}
-  try { const saved = JSON.parse(sessionStorage.getItem(pendingKey) || 'null'); if (/^[a-f0-9-]{32,48}$/.test(saved?.id || '')) pending = { id: saved.id, form: editing }; } catch {}
-  navigation = studioHistory({ workspace, path: initial.studioPath, read: route, apply: applyRoute, canLeave, home: homeRoute, views: [...primary, ...secondary, 'Settings/Payments', 'Settings/Help', 'Settings/Email', 'The Roost/Return Credits'] });
+  try { const saved = JSON.parse(sessionStorage.getItem(pendingKey) || 'null'); if (/^[a-f0-9-]{32,48}$/.test(saved?.id || '')) pending = { id: saved.id, form: editing, formFingerprint: saved.formFingerprint, keepForm: saved.keepForm === true }; } catch {}
+  navigation = studioHistory({ workspace, path: initial.studioPath, read: route, apply: applyRoute, canLeave, home: homeRoute, views: [...primary, ...secondary, 'Products/Rearrange', 'Settings/Payments', 'Settings/Help', 'Settings/Email', 'The Roost/Return Credits', 'Deleted Orders'] });
   render(); await refresh();
   setInterval(() => { if (!document.hidden && !busy && !disposed) void refresh(); }, 5000);
 }

@@ -15,3 +15,9 @@
   .paid-receipt { border: 0; padding: 0; break-inside: avoid; }
   .site-root { background: white; color: black; }
 }
+
+.payment-tiles.has-cash { grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: 1fr; }
+button.payment-tile { font: inherit; width: 100%; }
+@media(max-width:600px) { .payment-tiles.has-cash { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+.payment-tile[data-selected="true"]{border-color:#284d39;box-shadow:inset 0 0 0 2px #284d39;background:#e7eddf}

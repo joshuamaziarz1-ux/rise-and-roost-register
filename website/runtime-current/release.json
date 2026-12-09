@@ -1,0 +1,11 @@
+{
+  "worker": 97,
+  "versionId": "e9e90aba-9538-41a9-8c88-d18bd0114685",
+  "deploymentId": "071d082e-aefa-4d7b-898d-04cc20bfe38c",
+  "sha256": "8ffc32d882c3f4a1c117b6cfd4233462f18b6311e1f31eb3ae003b32131fd0eb",
+  "bytes": 3065655,
+  "baselineSource": "Cloudflare active production version readback",
+  "parentSourceBranch": "feature/roost-coordinated-release",
+  "parentSourceCommit": "431f0ffae1a88ba5fd96f03025f18d9292c9ddb1",
+  "productionDeploymentAuthorized": false
+}

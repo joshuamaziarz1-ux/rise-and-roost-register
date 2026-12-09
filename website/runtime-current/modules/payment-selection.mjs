@@ -1,0 +1,48 @@
+import {bound,pathValue,setText,sourceConcat,sourceAlias,sourceString} from './visual-source.mjs';
+import{rrMessage}from'./website-content.mjs';
+import { rrText, rrFormat, rrSetDocument, rrFacebook } from './website-content.mjs';
+import { h, button } from './dom.mjs';
+import { money } from './model.mjs';
+import { providers } from './commerce.mjs';
+import { privateOrderUrl } from './order-confirmation.mjs';
+import { paymentTiles } from './payment-tiles.mjs?v=combined-20261110';
+
+export function paymentSelection(order, onChoose, busy = false, error = "") {
+  if (!document.querySelector('link[href="/tracking.css?v=combined-20261110"]')) document.head.append(h('link', { rel: 'stylesheet', href: '/tracking.css?v=combined-20261110' }));
+  if (order.deletedAt) return null;
+  if (order.paymentVerifiedAt || order.paidReceipt || ["verified","refunded","partially_refunded"].includes(order.paymentStatus)) return h('section', { class: 'sub-card', 'aria-label': rrText("copy_35fcd45318c2",'Payment status') },
+    h('h2', {}, rrText("copy_8e8450cd5fd7",'Paid')), h('p', {}, rrText("copy_6a611a2fbd2f",'Danielle confirmed your payment. No further payment is due.')));
+  if(order.checkoutReference&&(order.paymentOpenedAt||order.paymentReportedAt||order.paymentStatus==='reported'))return h('section',{class:'sub-card','aria-label':'Payment status'},h('h2',{},'Payment pending verification'),h('p',{role:'status'},order.paymentReportedAt||order.paymentStatus==='reported'?'You reported payment. Awaiting Danielle’s verification. Do not send another payment.':'Your previous payment session may already have started. Check your payment app before paying again.'),
+    !order.paymentReportedAt&&order.paymentStatus!=='reported'?button('I confirmed no payment was sent',async()=>{if(!confirm('Check your payment app first. Continue only if you independently confirmed NO payment was sent. Reopen payment options?'))return;try{await savePaymentChoice(order,order.selectedPaymentMethod,{confirmUnpaid:true});location.assign(privateOrderUrl(order,location.origin));}catch(e){alert(e.message);}}):null);
+  if (order.total === 0) return h('p', {}, 'No payment is required for this order.');
+  if (order.status === 'canceled' || order.resolution) return null;
+  const cash = order.selectedPaymentMethod === 'cash_pickup';
+  return h('section', { class: 'sub-card', 'aria-label': rrText("copy_d5ad0c86ad70",'Payment options') },
+    h('h2', { style: { fontSize: '1.5rem' } }, rrText("copy_1088a623c603",'Choose how to pay')), h('strong', {}, rrFormat("copy_017eeef5f573","Amount due: {value1}",[money(order.total)])),
+    h('p', {role:'status','aria-live':'polite','data-payment-feedback':true}, busy ? 'Saving payment choice…' : cash ? 'Cash at Pickup selected. Please pay when you pick up your order.' :
+      order.selectedPaymentMethod ? providers[order.selectedPaymentMethod] + ' selected. Awaiting payment verification.' : 'Unpaid — choose a payment method.'),
+    error ? h('p',{role:'alert',class:'deadline','data-payment-error':true},error) : null,
+    paymentTiles(order, onChoose, busy),
+    !cash ? h('p',{class:'small-note'},'For app payments, use '+order.orderNumber+' as your payment note.') : null);
+}
+
+export function revealPaymentFeedback(root){
+  const node=root.querySelector('[data-payment-error]')||root.querySelector('[role="alert"]')||root.querySelector('[data-payment-feedback]');
+  if(!node)return;const rect=node.getBoundingClientRect(),header=root.querySelector('.site-header')?.getBoundingClientRect();
+  if(rect.top<(header?.bottom||0)||rect.bottom>innerHeight)node.scrollIntoView({block:'center',behavior:'auto'});
+}
+
+// A private order key authorizes only this order; never retry a write automatically.
+export async function savePaymentChoice(order,method,{timeoutMs=15000,confirmUnpaid=false}={}){
+  const url=new URL(privateOrderUrl(order,location.origin));
+  const controller=new AbortController();let timer;
+  const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{reject(new Error('The request timed out. Reconnect and check View & Manage Order before retrying.'));controller.abort();},timeoutMs);});
+  const work=async()=>{
+    const response=await fetch(url.pathname.replace('/orders/','/api/order-tracking/')+'/payment-method',{method:'POST',cache:'no-store',credentials:'same-origin',keepalive:true,signal:controller.signal,headers:{Authorization:'Bearer '+new URLSearchParams(url.hash.slice(1)).get('access'),'Content-Type':'application/json'},body:JSON.stringify({method,...confirmUnpaid?{confirmUnpaid:true}:{}})});
+    const next=await response.json().catch(()=>{throw new Error('The server did not confirm your payment choice. Please retry.');});
+    if(!response.ok||next?.error)throw new Error(next?.error||'Unable to save your payment choice.');
+    if(next?.id!==order.id||!Number.isSafeInteger(next.version)||next.version<(order.version||1)||next.selectedPaymentMethod!==method||method==='cash_pickup'&&next.paymentStatus!=='awaiting_cash')throw new Error('The server did not confirm the selected payment method. Please check your order and retry.');
+    return next;
+  };
+  try{return await Promise.race([work(),deadline]);}finally{clearTimeout(timer);}
+}

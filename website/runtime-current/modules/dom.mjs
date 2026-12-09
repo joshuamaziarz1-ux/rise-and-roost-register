@@ -1,3 +1,6 @@
+import{rrMessage}from'./website-content.mjs';
+import {bindNode,visualPreview,previewFetch,setText,isTagged} from './visual-source.mjs';
+if(visualPreview)window.fetch=previewFetch(window.fetch.bind(window));
 export function h(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
@@ -14,23 +17,26 @@ export function h(tag, attrs = {}, ...children) {
       node[key] = value;
     else node.setAttribute(key, value === true ? "" : value);
   }
+  for (const [key,value] of Object.entries(attrs)) if(["src","placeholder"].includes(key))bindNode(node,value,key);
   for (const child of children.flat(Infinity))
-    if (child !== undefined && child !== null && child !== false)
-      node.append(
-        child instanceof Node ? child : document.createTextNode(String(child)),
-      );
+    if (child !== undefined && child !== null && child !== false) {
+      const element=child instanceof Node ? child : document.createTextNode(String(child));if(!(child instanceof Node))bindNode(element,child);node.append(element);
+    }
   return node;
 }
 export const button = (label, action, attrs = {}) =>
   h("button", { type: "button", onclick: action, ...attrs }, label);
 export function notify(message, error = false) {
   const box = document.querySelector("#notice");
-  box.textContent = message;
+  setText(box,rrMessage(message));
   box.className = error ? "error visible" : "visible";
   clearTimeout(notify.timer);
   notify.timer = setTimeout(() => (box.className = ""), error ? 12000 : 5000);
 }
 export async function request(path, data, { workspaceId } = {}) {
+  if (path.startsWith('/studio/api/') || path === '/api/studio-info' && typeof location !== 'undefined' && location.pathname.startsWith('/studio')) {
+    return (await import('./studio-request.mjs')).studioRequest(path, data, { workspaceId });
+  }
   const headers = workspaceId ? { "X-RR-Workspace": workspaceId } : {};
   const response = await fetch(
     path,

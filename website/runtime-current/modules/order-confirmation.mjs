@@ -1,3 +1,7 @@
+import {bound,pathValue,setText,sourceConcat,sourceAlias,sourceString} from './visual-source.mjs';
+import{rrMessage}from'./website-content.mjs';
+import { rrText, rrFormat, rrSetDocument, rrFacebook, rrPolicy } from './website-content.mjs';
+import { POLICY_TITLE, POLICY } from './commerce.mjs?v=no-refund-20261109';
 import { h, button, guard, notify } from './dom.mjs';
 import { money, pickupLabel, customerTimestamp } from './model.mjs';
 import { paymentLabels, fulfillmentLabels } from './orders.mjs';
@@ -24,6 +28,7 @@ export function confirmationText(order, origin, savedAt = new Date()) {
     '', 'YOUR PRIVATE ORDER LINK', privateOrderUrl(order, origin),
     'Keep this link private. It provides access to your order and messages.',
     'Signed-in orders are also available under My Orders in The Roost.',
+    '', rrPolicy(undefined,order).title, ...rrPolicy(undefined,order).paragraphs, 'Store policies: ' + new URL('/terms#order-policy', origin).href,
     '', 'Saved: ' + savedAt.toISOString(), 'This is a saved snapshot. Open your private order link for the latest status.'
   ].join('\n');
 }
@@ -42,13 +47,20 @@ export function confirmationTools(order) {
     window.addEventListener('afterprint', cleanup, { once: true });
     try { window.print(); } catch (e) { cleanup(); throw e; }
   };
-  return h('section', { class: 'confirmation-tools', 'aria-label': 'Save your order confirmation' },
-    h('h2', {}, 'Keep your confirmation'),
-    h('p', {}, 'Save your order number and private link so you can find this order again. Keep the link private.'),
-    h('label', { class: 'field' }, 'Private order link', h('input', { type: 'text', readonly: true, value: url, 'aria-label': 'Private order link', onfocus: e => e.currentTarget.select() })),
+  return h('section', { class: 'confirmation-tools', 'aria-label': rrText("copy_190f44265bbf",'Save your order confirmation') },
+    h('h2', {}, rrText("copy_c8517903d03b",'Keep your confirmation')),
+    h('p', {}, h('a', { href: '/terms#order-policy' }, rrText("copy_170ec63a60e2",'Sales, cancellation & pickup policy (including no-refund terms)'))),
+    h('p', {}, rrText("copy_8d993e5f3fe6",'Save your order number and private link so you can find this order again. Keep the link private.')),
+    h('label', { class: 'field' }, rrText("copy_36b2bcc2eb9a",'Private order link'), h('input', { type: 'text', readonly: true, value: url, 'aria-label': rrText("copy_36b2bcc2eb9a",'Private order link'), onfocus: e => e.currentTarget.select() })),
     h('div', { class: 'confirmation-actions' },
-      button('Save Confirmation', guard(download), { class: 'secondary-button' }),
-      button('Print / Save as PDF', guard(print), { class: 'secondary-button' }),
-      button('Copy Order Link', guard(async () => { if (!navigator.clipboard?.writeText) throw new Error('Select the private link above to copy it.'); await navigator.clipboard.writeText(url); notify('Private order link copied. Keep it safe.'); }), { class: 'text-button' })),
+      button(rrText("copy_0cf77c78774b",'Save Confirmation'), guard(download), { class: 'secondary-button' }),
+      button(rrText("copy_979c889aa5cc",'Print / Save as PDF'), guard(print), { class: 'secondary-button' }),
+      button(rrText("copy_e65c52054838",'Copy Order Link'), guard(async () => { if (!navigator.clipboard?.writeText) throw new Error('Select the private link above to copy it.'); await navigator.clipboard.writeText(url); notify(rrText("copy_0225082d4e0d",'Private order link copied. Keep it safe.')); }), { class: 'text-button' })),
     h('section', { class: 'order-confirmation-print', 'aria-hidden': 'true' }, h('pre', {}, text)));
+}
+
+export function confirmationEmailStatus(order){
+ const notification=order.notifications?.find(n=>n.event==='received');
+ const messages={queued:'Email confirmation queued.',sending:'Email confirmation is being submitted.',retry:'Email confirmation will retry.',accepted:'Email confirmation accepted by the email service; delivery is not confirmed.',delivered:'Email confirmation delivered.',failed:'Email confirmation could not be sent. View & Manage Order for updates.',quota_paused:'Email confirmation is temporarily paused. View & Manage Order for updates.',bounced:'Email confirmation could not be delivered. View & Manage Order for updates.',invalid:'Email confirmation could not be sent to the provided address.',suppressed:'Email confirmation is not scheduled.',expired:'Email submission was not confirmed. View & Manage Order for updates.'};
+ return notification?messages[notification.status]||'Email confirmation status is unavailable. View & Manage Order for updates.':'Email confirmation is not queued. View & Manage Order for updates.';
 }
