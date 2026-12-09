@@ -2,6 +2,7 @@ import {bound,pathValue,setText,sourceConcat,sourceAlias,sourceString} from './v
 import{rrMessage}from'./website-content.mjs';
 import { rrText, rrFormat, rrSetDocument, rrFacebook, rrPolicy } from './website-content.mjs';
 import { pickupRequest } from './pickup-request.mjs';
+import {scheduledPickups,splitPickups} from './scheduled-pickups.mjs';
 
 import { pickupNotice } from './pickup-notice.mjs';
 import { requestedPickupLabel, POLICY_TITLE, POLICY } from './commerce.mjs?v=no-refund-20261109';
@@ -17,7 +18,7 @@ export async function start(root, preview = null) {
   const endpoint = match && `/api/order-tracking/${match[1]}/${match[2]}`;
   let order, busy = false, error = "", refreshed = "", refreshSequence = 0, appliedSequence = 0;
   let doc = seed();
-  const emptyDraft = () => ({ body: '', topic: 'pickup', requestedDate: '', requestedTime: '', website: '' });
+  const emptyDraft = () => ({ body: '', topic: 'pickup', pickupGroupId:'', requestedDate: '', requestedTime: '', website: '' });
   let messaging = false, draft = emptyDraft(), messageId = crypto.randomUUID(), pendingMessage = null, recoveryUnavailable = false;
   // Bind ephemeral recovery to this exact order capability; never store the key.
   const capabilityHash = key ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))].map(v => v.toString(16).padStart(2,'0')).join('') : '';
@@ -172,6 +173,7 @@ export async function start(root, preview = null) {
         h('p', { id: 'contact-recovery-note', hidden: !recoveryUnavailable }, rrText("copy_3a2b753df991",'This browser could not keep your draft through refresh. Leave this tab open until your message is confirmed.')),
         field(rrText("copy_cb78482b923c",'What can Danielle help with?'), draft.topic, v => changeDraft('topic',v), { id: 'contact-topic', choices: [{ value: 'pickup', label: 'Pickup delay or more time' }, { value: 'order', label: 'Order question' }], disabled: busy || !!pendingMessage }),
         field(rrText("copy_140ae1cba5c8",'Your message'), draft.body, v => changeDraft('body',v), { id: 'contact-message', type: 'textarea', required: true, minlength: 3, maxlength: 2000, disabled: busy || !!pendingMessage }),
+        splitPickups(order)&&draft.topic==='pickup'?field('Scheduled pickup',draft.pickupGroupId,v=>changeDraft('pickupGroupId',v),{choices:[{value:'',label:'Choose a pickup'},...order.pickupGroups.map(g=>({value:g.id,label:pickupLabel(g.pickup)}))],required:true,disabled:busy||!!pendingMessage}):null,
         field(rrText("copy_55650c1ecf18",'Requested alternative pickup date (optional)'), draft.requestedDate, v => changeDraft('requestedDate',v), { id: 'requested-date', type: 'date', disabled: busy || !!pendingMessage }),
         field(rrText("copy_2fd758db87ad",'Requested alternative pickup time (optional)'), draft.requestedTime, v => changeDraft('requestedTime',v), { id: 'requested-time', type: 'time', disabled: busy || !!pendingMessage }),
         h('input', { name: 'website', tabindex: '-1', autocomplete: 'off', hidden: true, oninput: e => draft.website = e.target.value }),
@@ -182,7 +184,7 @@ export async function start(root, preview = null) {
         h("p", {}, rrText("copy_8f9652721574","Payment and preparation are tracked separately. A stage is complete only when its own event is recorded.")),
         h("ol", { "aria-label": rrText("copy_0d28a84759b6","Order stages") }, stages(order).map(([label, at],index) =>
           h("li", { class: "sub-card" }, h("strong", {}, label), h("p", {}, stageNote(label, at,index))))),
-        h("h2", {}, rrText("copy_7024b205950b","Pickup details")), h("p", {}, order.pickupChange && !order.pickupChange.replacement ? rrText("copy_9cd5c8035d3b","Awaiting makeup date — the original pickup has changed.") : pickupLabel(order.pickup)),
+        h("h2", {}, rrText("copy_7024b205950b","Pickup details")), splitPickups(order)?scheduledPickups(order):h("p", {}, order.pickupChange && !order.pickupChange.replacement ? rrText("copy_9cd5c8035d3b","Awaiting makeup date — the original pickup has changed.") : pickupLabel(order.pickup)),
         experience ? pickupLocation({ pickupAddress: order.pickupAddress }) : null,
         order.pickupDeadline && !order.pickupChange ? h('p', {}, h('strong', {}, rrFormat("copy_6d03a6d512fb","Pickup deadline: {value1}",[stamp(order.pickupDeadline)]))) : null,
         order.originalPickup && order.extension ? h('p', {}, rrFormat("copy_d57beb6cb6aa","Original pickup: {value1}",[pickupLabel(order.originalPickup)])) : null,

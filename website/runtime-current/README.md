@@ -1,7 +1,11 @@
-# Verified production runtime baseline
+# Coordinated pickup beta 1
 
-Worker 97 is the authoritative starting point for targeted maintenance. `worker.mjs` was read directly from active Cloudflare version `e9e90aba-9538-41a9-8c88-d18bd0114685`; its exact executable hash and deployment are recorded in `release.json`. `modules/` contains the exact embedded override module sources from that executable.
+`worker.mjs` is the exact reviewed candidate derived from active Worker 97. `modules/` contains editable embedded module sources and `patches/` contains the targeted server/module changes. `assemble.py` reproduces the candidate from the captured Git baseline without rebuilding the website. Older unbundled source elsewhere in the repository remains historical.
 
-The older unbundled website source elsewhere on this branch is historical and must not be rebuilt or deployed over this runtime without reconciliation. No website build was performed. This commit changes no production deployment, database, configuration, secrets or assets.
+137 checks passed across retained component tests, focused API/browser integration and one regression run; suites overlap. See beta-test-results.json and beta-smoke-results.json. Physical Apple hardware, real provider completion and inbox delivery were not exercised. No production test orders, emails or payments were created.
 
-For future releases, commit the exact reviewed candidate and its targeted editable source changes before requesting production approval. Record source commit, executable hash, Cloudflare version/deployment and compatible rollback. Preserve all production bindings and assets. Production activation requires explicit user approval.
+Run the isolated review server with Node 24 and the pinned dependencies: `npm run beta` from this directory. It binds port 3000, uses an in-memory synthetic database and a test clock, and cannot send real payments or emails. Test Studio is linked in the beta banner. QR links point to a local payment simulation. The review transport is separate from the release candidate. Its synthetic owner access must never be used with production data or a public deployment.
+
+Production remains Worker 97, version e9e90aba-9538-41a9-8c88-d18bd0114685; deployment 071d082e-aefa-4d7b-898d-04cc20bfe38c. That version is the verified rollback reference. After real split-pickup orders exist, rollback must retain split-pickup compatibility; never restore an old database snapshot.
+
+No production deployment is authorized. Production activation requires explicit user approval of the candidate hash/source commit, preservation of assets/bindings/configuration and fresh production drift checks.

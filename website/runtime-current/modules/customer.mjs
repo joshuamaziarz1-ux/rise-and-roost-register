@@ -4,6 +4,7 @@ import{rrMessage}from'./website-content.mjs';
 import { rrText, rrFormat, rrSetDocument, rrFacebook } from './website-content.mjs';
 import { customerPasswordError, customerPasswordHint } from './customer-password-policy.mjs?v=password8-v1';
 import { pickupRequest } from './pickup-request.mjs';
+import {scheduledPickups,splitPickups} from './scheduled-pickups.mjs';
 import { pickupNotice } from './pickup-notice.mjs';
 import { h, button, field, notify, guard, request } from './dom.mjs';
 import { money, pickupLabel, localInstant } from './model.mjs';
@@ -167,7 +168,7 @@ export function createCustomerExperience({ workspaceId, link, navigate, render, 
         h('section', { id: 'my-orders', class: 'member-orders', 'aria-label': rrText("copy_3309d8c50958",'Your Roost orders') },
           h('div', { class: 'panel-heading' }, h('h2', {}, rrText("copy_88d83460320c",'My Orders')), button(rrText("copy_4083a388b0a4",'Refresh orders'), action(() => refresh(false, true)), { class: 'text-button', disabled: busy })),
           orders.length ? orders.map(order => h('article', { class: 'member-order' },
-            h('div', {}, h('h3', {}, order.orderNumber), h('p', {}, order.pickupChange && !order.pickupChange.replacement ? rrText("copy_e3316f40b33a",'Awaiting makeup date') : pickupLabel(order.pickup))),
+            h('div', {}, h('h3', {}, order.orderNumber), h('p', {}, splitPickups(order)?order.pickupGroups.map(g=>pickupLabel(g.pickup)).join(' · '):order.pickupChange && !order.pickupChange.replacement ? rrText("copy_e3316f40b33a",'Awaiting makeup date') : pickupLabel(order.pickup))),
             pickupRequest({...order,pickupCustomerName:member.profile.name}, async payload => { await api('/api/roost/pickup-request', {orderId:order.id,...payload}); await refresh(false,true); return true; }, busy), pickupNotice(order, payload => action(async () => { await api('/api/roost/pickup-response', { ...payload, orderId: order.id }); await refresh(false, true); })(), busy),
             h('p', {}, order.lines.map(l => `${l.qty} × ${l.name}`).join(', ')),
             order.selectedPaymentMethod === 'cash_pickup' ? h('p', {}, rrFormat("copy_8334d595e8e1","Cash at Pickup · Cash Due: {value1}",[money(order.paymentVerifiedAt || order.status === 'canceled' || order.resolution ? 0 : order.total)])) : null,

@@ -1,0 +1,270 @@
+{
+  "owner": "orders",
+  "operations": [
+    {
+      "target": "server",
+      "old": "function cashOrder(order, workspaceId, ledger, now, member) {",
+      "new": "function rrMultiPickup(o){return Array.isArray(o.pickupGroups)&&o.pickupGroups.length>1;}\nfunction rrGroupTerminal(g){return !!g.resolution||['picked-up','canceled'].includes(g.status);}\nfunction rrGroupView(o,g){const view={...o,...g,id:o.id,parentOrderId:o.id,pickupGroupId:g.id,pickupGroups:undefined,lines:g.lineIndexes.map(i=>o.lines[i]),messages:(o.messages||[]).filter(m=>m.pickupGroupId===g.id)};for(const key of ['contact','resolution','extension','pickupChange'])view[key]=g[key];return view;}\nfunction rrSyncPickupParent(o,now){\n if(!rrMultiPickup(o))return;\n const groups=o.pickupGroups,active=groups.filter(g=>!rrGroupTerminal(g)),at=new Date(now).toISOString();\n if(!active.length){if(groups.every(g=>g.status==='canceled'))o.status='canceled';else if(groups.some(g=>g.status==='picked-up')){o.status='picked-up';o.pickedUpAt=at;}else{o.status='ready';o.resolution={kind:groups.every(g=>g.resolution?.kind==='forfeited')?'forfeited':'reviewed',at};}o.archivedAt=at;}\n else {o.status=active.every(g=>g.status==='ready')?'ready':groups.some(g=>g.status!=='pending'||g.resolution)?'preparing':'pending';delete o.resolution;delete o.archivedAt;delete o.pickedUpAt;}\n const primary=active[0]||groups[0];o.pickupId=primary.pickupId;o.pickup=clone(primary.pickup);\n const deadlines=active.map(g=>g.pickupDeadline).filter(Boolean).sort();o.pickupDeadline=deadlines[0]||primary.pickupDeadline||null;\n const open=active.filter(g=>g.contact?.unresolved);o.contact={...o.contact,unresolved:o.contact?.orderWideUnresolved===true||open.length>0,extensionRequested:open.some(g=>g.contact?.extensionRequested)};\n}\nfunction rrPublicPickupGroups(o,settings,now){return o.pickupGroups.map(g=>{const v=rrGroupView(o,g),safe={};for(const key of ['id','groupKeys','lineIndexes','pickupId','pickup','status','version','pickupDeadline','originalPickup','preparingAt','readyAt','pickedUpAt','canceledAt'])if(g[key]!==undefined)safe[key]=clone(g[key]);safe.lines=clone(v.lines);safe.attention=orderAttention(v,now);if(g.resolution)safe.resolution={kind:g.resolution.kind,at:g.resolution.at};if(g.extension)safe.extension={date:g.extension.date,time:g.extension.time,at:g.extension.at,deadline:g.extension.deadline};if(g.pickupChange){const {eventId,version,originalDate,replacement,message,at,acknowledgement}=g.pickupChange;safe.pickupChange={eventId,version,originalDate,replacement,message,at,acknowledgement};}safe.messages=(o.messages||[]).filter(m=>m.pickupGroupId===g.id).map(({id,sender,name,body,topic,at,requestedDate,requestedTime,originalPickup,pickupRequestStatus,decidedAt,pickupGroupId})=>({id,sender,name,body,topic,at,requestedDate,requestedTime,originalPickup,pickupRequestStatus,decidedAt,pickupGroupId}));return safe;});}\nfunction rrScopedGroup(o,input,reject=bad3){if(!rrMultiPickup(o))return null;const g=o.pickupGroups.find(g=>g.id===input.pickupGroupId);if(!g)reject('Choose the scheduled pickup this request concerns.',400);return g;}\nfunction rrSaveGroupView(o,g,view){for(const key of ['pickup','pickupId','pickupDeadline','originalPickup','extension','extensionHistory','contact','resolution','status','pickupChange','pickupChangeHistory','preparingAt','readyAt','pickedUpAt','canceledAt','version']){if(view[key]!==undefined)g[key]=clone(view[key]);else delete g[key];}const other=(o.messages||[]).filter(m=>m.pickupGroupId!==g.id);o.messages=[...other,...(view.messages||[]).map(m=>({...m,pickupGroupId:g.id}))].sort((a,b)=>a.at.localeCompare(b.at));}\nfunction rrValidateSplitCapacity(o,document,ledger,now){\n const others={...ledger,orders:ledger.orders.filter(p=>p.id!==o.id)},slots=calendarPickups(document,now,others,{includeHistory:true}),active=o.pickupGroups.filter(g=>g.status!=='canceled'||g.keepInventory===true),projections=rrSchedulingLedger(others,now).orders;\n for(const productId of new Set(o.lines.map(l=>l.productId))){const product=document.products.find(p=>p.id===productId),own=active.flatMap(g=>g.lineIndexes.map(i=>o.lines[i])).filter(l=>l.productId===productId).reduce((n,l)=>n+l.qty,0);if(!product||inventoryMode(product)!=='production'&&bookedUnits(others,productId)+own>product.stock)bad5('Current stock cannot cover these scheduled pickups.',409);}\n for(const g of active){const slot=slots.find(p=>p.id===g.pickupId)||g.pickup,existing=projections.filter(p=>holdsInventory(p));if(!slot)bad5('A scheduled pickup no longer exists.',409);\n  const counted=items=>new Set(items.map(p=>p.parentOrderId||p.id)).size;\n  if(Number.isFinite(slot.capacity)&&counted(existing.filter(p=>p.pickupId===g.pickupId))+1>slot.capacity)bad5('A scheduled pickup window is full.',409);\n  const daySlots=slots.filter(p=>p.date===g.pickup.date&&p.dailyCapacity!==undefined);if(daySlots.some(p=>counted(existing.filter(v=>(v.originalPickup||v.pickup).date===g.pickup.date))+1>p.dailyCapacity))bad5('A scheduled pickup day is full.',409);\n  for(const productId of new Set(g.lineIndexes.map(i=>o.lines[i].productId))){const product=document.products.find(p=>p.id===productId);if(inventoryMode(product)==='physical')continue;const mode=inventoryMode(product),same=active.filter(c=>mode==='production'?c.pickup.date===g.pickup.date:c.pickupId===g.pickupId),own=same.flatMap(c=>c.lineIndexes.map(i=>o.lines[i])).filter(l=>l.productId===productId).reduce((n,l)=>n+l.qty,0),used=bookedUnits(others,productId,mode==='production'?null:g.pickupId,mode==='production'?g.pickup.date:undefined);if(used+own>productionLimit(normalizeSellingMethod(product),slot,slots.some(p=>p.date===slot.date)?slots:[...slots,slot]))bad5('Current production capacity cannot cover this scheduled pickup.',409);}\n }\n}\n\nfunction cashOrder(order, workspaceId, ledger, now, member) {"
+    },
+    {
+      "target": "server",
+      "old": "  const result = Object.fromEntries(fields.filter((k) => order[k] !== void 0).map((k) => [k, order[k]]));",
+      "new": "  const result = Object.fromEntries(fields.filter((k) => order[k] !== void 0).map((k) => [k, order[k]]));\n  if(order.pickupGroups)result.pickupGroups=rrPublicPickupGroups(order,settings,now);"
+    },
+    {
+      "target": "server",
+      "old": "requestedTime, originalPickup, pickupRequestStatus, decidedAt }) => ({ id: id2, sender, name: name50, body, topic, at, requestedDate, requestedTime, originalPickup, pickupRequestStatus, decidedAt }));",
+      "new": "requestedTime, originalPickup, pickupRequestStatus, decidedAt, pickupGroupId }) => ({ id: id2, sender, name: name50, body, topic, at, requestedDate, requestedTime, originalPickup, pickupRequestStatus, decidedAt, pickupGroupId }));"
+    },
+    {
+      "target": "server",
+      "old": "        // Commit the monotonic counter and order together under ledger_version CAS.",
+      "new": "        if(order.pickupGroups?.length<=1)delete order.pickupGroups;\n        // Commit the monotonic counter and order together under ledger_version CAS."
+    },
+    {
+      "target": "server",
+      "old": "          order.originalPickup = copy2(order.pickup);",
+      "new": "          order.originalPickup = copy2(order.pickup);\n          if(order.pickupGroups)for(const g of order.pickupGroups){g.originalPickup=copy2(g.pickup);g.pickupDeadline=pickupDeadline(g.pickup,order.policyAcceptance.calendar);g.policyAcceptance=copy2(order.policyAcceptance);}\n"
+    },
+    {
+      "target": "server",
+      "old": "function orderAttention(order, now = Date.now()) {\n",
+      "new": "function orderAttention(order, now = Date.now()) {\n  if(rrMultiPickup(order)){const values=order.pickupGroups.map(g=>orderAttention(rrGroupView(order,g),now));const result={};for(const key of ['customerContacted','extensionRequested','extensionApproved','resolved','overdue','needsAttention'])result[key]=values.some(v=>v[key]);result.history=values.every(v=>v.history)&&!order.dispute?.open;return result;}\n"
+    },
+    {
+      "target": "server",
+      "old": "function requestPickup(order, input, now, actor) {\n",
+      "new": "function requestPickup(order, input, now, actor) {\n  if(rrMultiPickup(order)){const g=rrScopedGroup(order,input),v=rrGroupView(order,g),changed=requestPickup(v,input,now,actor);if(changed){v.version=(g.version||1)+1;rrSaveGroupView(order,g,v);rrSyncPickupParent(order,now);}return changed;}\n"
+    },
+    {
+      "target": "server",
+      "old": "function acknowledgePickup(o, input, now, actor) {\n",
+      "new": "function acknowledgePickup(o, input, now, actor) {\n  if(rrMultiPickup(o)){const g=rrScopedGroup(o,input),v=rrGroupView(o,g),changed=acknowledgePickup(v,input,now,actor);if(changed){v.version=(g.version||1)+1;rrSaveGroupView(o,g,v);rrSyncPickupParent(o,now);}return changed;}\n"
+    },
+    {
+      "target": "server",
+      "old": "    if (!o) bad5(\"Choose an existing order.\", 404);",
+      "new": "    if (!o) bad5(\"Choose an existing order.\", 404);\n    if(rrMultiPickup(o)&&['/api/manage/approve-extension','/api/manage/decline-pickup-request','/api/manage/resolve-pickup','/api/manage/cash-unpaid','/api/manage/credit-expire'].includes(path))bad5('Choose the relevant scheduled pickup in this order.',409);\n    if(rrMultiPickup(o)&&path==='/api/manage/resolve-contact'&&!o.contact?.orderWideUnresolved)bad5('Choose the relevant scheduled pickup conversation.',409);\n    if(rrMultiPickup(o)&&path==='/api/manage/fulfillment'&&input.status!=='canceled')bad5('Update each scheduled pickup independently.',409);"
+    },
+    {
+      "target": "server",
+      "old": "      if (holdsInventory(restored)) {",
+      "new": "      if(rrMultiPickup(restored)){rrValidateSplitCapacity(restored,published,ledger,now);}else if (holdsInventory(restored)) {"
+    },
+    {
+      "target": "server",
+      "old": "    o.status = target;",
+      "new": "    o.status = target;\n    if(rrMultiPickup(o)&&target==='canceled')for(const g of o.pickupGroups)if(!rrGroupTerminal(g)){g.status='canceled';g.canceledAt=at;g.keepInventory=o.keepInventory;g.version=(g.version||1)+1;}"
+    },
+    {
+      "target": "server",
+      "old": "          order.customerCanceledAt = at;",
+      "new": "          order.customerCanceledAt = at;\n          if(rrMultiPickup(order))for(const g of order.pickupGroups){g.status='canceled';g.keepInventory=false;g.canceledAt=at;g.version=(g.version||1)+1;}"
+    },
+    {
+      "target": "server",
+      "old": "      if (!order) fail8(\"Choose an existing order.\");",
+      "new": "      if (!order) fail8(\"Choose an existing order.\");\n      if(rrMultiPickup(order)&&['/api/order-status','/api/order-fulfillment'].includes(path))fail8('Use Studio scheduled pickup controls for this order.',409);"
+    },
+    {
+      "target": "server",
+      "old": "          const topic = input.topic ?? \"\";",
+      "new": "          const topic = input.topic ?? \"\";\n          const messageGroup=rrMultiPickup(order)&&topic==='pickup'?rrScopedGroup(order,input,fail8):null;"
+    },
+    {
+      "target": "server",
+      "old": "order.messages.push({ id: token3(), requestId: input.requestId, sender: \"customer\", name: order.customer?.name || \"Guest customer\", body: input.body.trim(), topic, at, requestedDate, requestedTime });",
+      "new": "order.messages.push({ id: token3(), requestId: input.requestId, sender: \"customer\", name: order.customer?.name || \"Guest customer\", body: input.body.trim(), topic, at, requestedDate, requestedTime,...messageGroup?{pickupGroupId:messageGroup.id}:{} });"
+    },
+    {
+      "target": "server",
+      "old": "          order.audit.push({ action: \"Customer Contacted \\u2014 awaiting owner review\", at });",
+      "new": "          if(!messageGroup&&rrMultiPickup(order))order.contact.orderWideUnresolved=true;\n          if(messageGroup){messageGroup.contact={...messageGroup.contact,unresolved:true,extensionRequested:true,lastMessageAt:at};messageGroup.version=(messageGroup.version||1)+1;}\n          order.audit.push({ action: \"Customer Contacted \\u2014 awaiting owner review\", at,...messageGroup?{pickupGroupId:messageGroup.id}:{} });"
+    },
+    {
+      "target": "server",
+      "old": "(existing.requestedTime || \"\") !== (input.requestedTime || \"\")) fail8(\"Use a new request for a different message.\", 409);",
+      "new": "(existing.requestedTime || \"\") !== (input.requestedTime || \"\") || (existing.pickupGroupId||\"\")!==(messageGroup?.id||\"\")) fail8(\"Use a new request for a different message.\", 409);"
+    },
+    {
+      "target": "server",
+      "old": "  const selected = orders.filter((o) => o.pickup.date === date",
+      "new": "  const selected = rrPickupOrders({orders}).filter((o) => o.pickup.date === date"
+    },
+    {
+      "target": "server",
+      "old": "var affectedOrders = /* @__PURE__ */ __name((ledger, date) => ledger.orders.filter(o => !o.deletedAt).filter(",
+      "new": "var affectedOrders = /* @__PURE__ */ __name((ledger, date) => (ledger.rrProjected?ledger.orders:rrPickupOrders(ledger)).filter(o => !o.deletedAt).filter("
+    },
+    {
+      "target": "server",
+      "old": "function managePickup({ action, input, ledger, published, now, actor }) {\n",
+      "new": "function managePickup({ action, input, ledger, published, now, actor }) {\n  if(!ledger.rrProjected&&ledger.orders.some(rrMultiPickup)&&['pickup-change','pickup-change-update'].includes(action)){\n    const views=ledger.orders.flatMap(o=>rrMultiPickup(o)?o.pickupGroups.map(g=>rrGroupView(o,g)):[o]),projected={...ledger,orders:views,rrProjected:true};const result=managePickup({action,input,ledger:projected,published,now,actor});ledger.pickupBooking=projected.pickupBooking;ledger.pickupChanges=projected.pickupChanges;\n    for(const o of ledger.orders){if(rrMultiPickup(o)){let changed=false;for(const g of o.pickupGroups){const v=views.find(v=>v.parentOrderId===o.id&&v.pickupGroupId===g.id);if(v&&v.version!==(g.version||1)){rrSaveGroupView(o,g,v);if(g.pickupChange?.replacement)g.pickupId=g.pickup.id;changed=true;}}if(changed){o.version=(o.version||1)+1;rrSyncPickupParent(o,now);rrValidateSplitCapacity(o,published,ledger,now);}}else{const v=views.find(v=>v.id===o.id);if(v)Object.assign(o,v);}}\n    return result;\n  }\n"
+    },
+    {
+      "target": "server",
+      "old": "if (input.status === \"closed\" && ledger.orders.filter(o => !o.deletedAt).some((o) => weekStart(o.pickup.date) === input.week)",
+      "new": "if (input.status === \"closed\" && rrPickupOrders(ledger).filter(o => !o.deletedAt).some((o) => weekStart(o.pickup.date) === input.week)"
+    },
+    {
+      "target": "server",
+      "old": "        pickupChanges: ledger2.pickupChanges || [],",
+      "new": "        pickupChanges: ledger2.pickupChanges || [],\n        scheduledOrders:rrPickupOrders(ledger2),"
+    },
+    {
+      "target": "server",
+      "old": "upcoming: ledger2.orders.filter((o) => ![\"canceled\", \"picked-up\"].includes(o.status) && !o.resolution && localInstant(o.pickup.date, o.pickup.end) > now && localInstant(o.pickup.date, o.pickup.start) < now + 2 * 864e5).length,",
+      "new": "upcoming: rrPickupOrders(ledger2).filter((o) => ![\"canceled\", \"picked-up\"].includes(o.status) && !o.resolution && localInstant(o.pickup.date, o.pickup.end) > now && localInstant(o.pickup.date, o.pickup.start) < now + 2 * 864e5).length,"
+    },
+    {
+      "target": "server",
+      "old": "  const pickup = pending ? \"Awaiting makeup date. Please check your order page for the new arrangement.\" : pickupLabel(order.pickup);",
+      "new": "  const pickup = order.pickupGroups?order.pickupGroups.map(g=>(g.pickupChange&&!g.pickupChange.replacement?'Awaiting makeup date':pickupLabel(g.pickup))+' \u2014 '+g.lineIndexes.map(i=>{const l=order.lines[i];return l.qty+' \u00d7 '+l.name+(l.variant?' ('+l.variant+')':'');}).join(', ')+' \u00b7 '+(g.resolution?.kind||({pending:'New',preparing:'Preparing',ready:'Ready for Pickup','picked-up':'Collected',canceled:'Canceled'}[g.status]||g.status))).join('\\n\\n'):pending ? \"Awaiting makeup date. Please check your order page for the new arrangement.\" : pickupLabel(order.pickup);"
+    },
+    {
+      "target": "manage-action",
+      "path": "/api/manage/pickup-group",
+      "new": "    const o=order();\n    if(!rrMultiPickup(o))bad5('Use the existing controls for this single-pickup order.');\n    const g=rrScopedGroup(o,input,bad5);\n    if(input.pickupGroupVersion!==(g.version||1))bad5('This scheduled pickup changed. Refresh before saving.',409);\n    if(input.ledgerVersion!==row.ledger_version)bad5('Orders or availability changed. Refresh before saving.',409);\n    if(input.confirmed!==true)bad5('Review and confirm this scheduled pickup action.');\n    const action=input.action,reason=text(input.reason||'',500,'the pickup review reason');\n    if(rrGroupTerminal(g))bad5('This scheduled pickup has already been completed or resolved.',409);\n    if(action==='stage'){\n      if(!['preparing','ready'].includes(input.status))bad5('Choose Preparing or Ready for Pickup.');\n      if(input.status==='preparing'&&g.status!=='pending'||input.status==='ready'&&!['pending','preparing'].includes(g.status))bad5('Refresh and review this pickup status.',409);\n      g.status=input.status;g[input.status==='ready'?'readyAt':'preparingAt']=at;\n    }else if(action==='collect'){\n      if(g.status!=='ready')bad5('Mark this scheduled pickup ready before recording collection.',409);\n      if(!o.paymentVerifiedAt&&o.paymentStatus!=='not_required')bad5('Verify the parent order payment or record cash received before collection.',409);\n      g.status='picked-up';g.pickedUpAt=at;\n    }else if(action==='resolve'){\n      if(!['forfeited','reviewed'].includes(input.resolution)||reason.length<5)bad5('Choose a resolution and record a clear owner review reason.');\n      const v=rrGroupView(o,g);\n      if(g.contact?.unresolved||o.dispute?.open)bad5('Resolve this pickup conversation and any payment dispute before resolving the pickup.',409);\n      if(input.resolution==='forfeited'&&(g.pickupChange?.forfeitureProtected||!orderAttention(v,now).overdue))bad5('Forfeiture requires a passed individual pickup deadline without owner-delay protection.',409);\n      if(o.returnCredit?.status==='reserved')bad5('Verify parent payment or cancel the unpaid parent order before resolving reserved return credit.',409);\n      g.resolution={kind:input.resolution,reason,at,actor,deadline:g.pickupDeadline};\n    }else if(action==='resolve-contact'){\n      if(reason.length<5)bad5('Record a clear conversation resolution.');\n      g.contact={...g.contact,unresolved:false,extensionRequested:false,resolvedAt:at,resolvedBy:actor,reason};\n    }else if(action==='decline'){\n      const m=o.messages?.find(m=>m.id===input.requestId&&m.pickupGroupId===g.id&&m.pickupRequestStatus==='pending');if(!m)bad5('Refresh and review this pickup request.',409);m.pickupRequestStatus='declined';m.decidedAt=at;m.decidedBy=actor;g.contact={...g.contact,unresolved:false,extensionRequested:false,resolvedAt:at};\n    }else if(action==='move'){\n      if(reason.length<5)bad5('Record why this pickup arrangement is changing.');\n      if(o.dispute?.open)bad5('Review the open dispute before changing this arrangement.',409);\n      const siblingOrders=o.pickupGroups.filter(c=>c.id!==g.id).map(c=>({...rrGroupView(o,c),id:o.id+'-'+c.id,parentOrderId:o.id,originalPickup:c.pickup,pickupGroups:undefined})),otherLedger={...ledger,orders:[...ledger.orders.filter(p=>p.id!==o.id),...siblingOrders]};\n      const lines=g.lineIndexes.map(i=>o.lines[i]),total=lines.reduce((n,l)=>n+l.qty*l.unitPrice,0);\n      const approved=quote(published,otherLedger,{pickupId:input.pickupId,lines,total},now,{recurring:true,capacityParentId:o.id});\n      const previous={pickup:clone(g.pickup),deadline:g.pickupDeadline};g.originalPickup ||= clone(g.pickup);g.pickup=approved.pickup;g.pickupId=approved.pickupId;g.pickupDeadline=pickupDeadline(g.pickup,o.policyAcceptance?.calendar||defaultCalendar());\n      g.extension={date:g.pickup.date,time:g.pickup.start,deadline:g.pickupDeadline,at,actor,previous};g.extensionHistory ||= [];g.extensionHistory.push(clone(g.extension));\n      if(input.requestId){const m=o.messages?.find(m=>m.id===input.requestId&&m.pickupGroupId===g.id&&m.pickupRequestStatus==='pending');if(!m||m.requestedDate!==g.pickup.date||m.requestedTime!==g.pickup.start)bad5('The approved window must match this pending request.',409);m.pickupRequestStatus='approved';m.decidedAt=at;m.decidedBy=actor;}\n      g.contact={...g.contact,unresolved:false,extensionRequested:false,resolvedAt:at};\n    }else bad5('Choose a scheduled pickup action.');\n    g.version=(g.version||1)+1;rrSyncPickupParent(o,now);o.version=(o.version||1)+1;\n    o.audit ||= [];description='Scheduled pickup '+g.id+': '+action+(reason?' \u2014 '+reason:'');o.audit.push({action:description,at,actor,pickupGroupId:g.id});\n    if(['move','decline'].includes(action)){o.messages ||= [];o.messages.push({id:opaque(),sender:'owner',name:actor.name,body:action==='move'?'This scheduled pickup arrangement is approved. See the updated date and hours.':'This pickup change request was declined. Its original schedule stays in place.',at,pickupGroupId:g.id});}\n    result={orderId:o.id,pickupGroupId:g.id};\n"
+    },
+    {
+      "target": "/scheduled-pickups.mjs",
+      "old": null,
+      "new": "import {h} from './dom.mjs';\nimport {pickupLabel,customerTimestamp} from './model.mjs';\nimport {fulfillmentLabels} from './orders.mjs';\nexport const splitPickups=o=>Array.isArray(o?.pickupGroups)&&o.pickupGroups.length>1;\nexport const pickupLines=(o,g)=>g.lines||g.lineIndexes.map(i=>o.lines[i]);\nexport function scheduledPickups(o){return h('div',{'aria-label':'Scheduled pickups'},(o.pickupGroups||[]).map(g=>h('section',{class:'sub-card'},h('h3',{},g.pickupChange&&!g.pickupChange.replacement?'Awaiting makeup date':pickupLabel(g.pickup)),h('p',{},g.resolution?.kind||fulfillmentLabels[g.status]||g.status),pickupLines(o,g).map(l=>h('p',{},l.qty+' \u00d7 '+l.name+(l.variant?' \u00b7 '+l.variant:''))),g.pickupDeadline?h('p',{class:'small-note'},'Pickup deadline: '+customerTimestamp(g.pickupDeadline)):null)));}\n"
+    },
+    {
+      "target": "/tracking.mjs",
+      "old": "import { pickupRequest } from './pickup-request.mjs';",
+      "new": "import { pickupRequest } from './pickup-request.mjs';\nimport {scheduledPickups,splitPickups} from './scheduled-pickups.mjs';"
+    },
+    {
+      "target": "/customer.mjs",
+      "old": "import { pickupRequest } from './pickup-request.mjs';",
+      "new": "import { pickupRequest } from './pickup-request.mjs';\nimport {scheduledPickups,splitPickups} from './scheduled-pickups.mjs';"
+    },
+    {
+      "target": "/tracking.mjs",
+      "old": "h(\"p\", {}, order.pickupChange && !order.pickupChange.replacement ? rrText(\"copy_9cd5c8035d3b\",\"Awaiting makeup date \u2014 the original pickup has changed.\") : pickupLabel(order.pickup))",
+      "new": "splitPickups(order)?scheduledPickups(order):h(\"p\", {}, order.pickupChange && !order.pickupChange.replacement ? rrText(\"copy_9cd5c8035d3b\",\"Awaiting makeup date \u2014 the original pickup has changed.\") : pickupLabel(order.pickup))"
+    },
+    {
+      "target": "/customer.mjs",
+      "old": "order.pickupChange && !order.pickupChange.replacement ? rrText(\"copy_e3316f40b33a\",'Awaiting makeup date') : pickupLabel(order.pickup)",
+      "new": "splitPickups(order)?order.pickupGroups.map(g=>pickupLabel(g.pickup)).join(' \u00b7 '):order.pickupChange && !order.pickupChange.replacement ? rrText(\"copy_e3316f40b33a\",'Awaiting makeup date') : pickupLabel(order.pickup)"
+    },
+    {
+      "target": "/pickup-request.mjs",
+      "old": "export function pickupRequest(order, submit, busy=false) {",
+      "new": "export function pickupRequest(order, submit, busy=false) {\n  if(order?.pickupGroups?.length>1)return h('div',{},order.pickupGroups.map(g=>pickupRequest({...order,...g,id:order.id+':'+g.id,pickupGroups:undefined,messages:(order.messages||[]).filter(m=>m.pickupGroupId===g.id)},values=>submit({...values,pickupGroupId:g.id}),busy)));"
+    },
+    {
+      "target": "/pickup-notice.mjs",
+      "old": "export function pickupNotice(order, respond, busy = false) {",
+      "new": "export function pickupNotice(order, respond, busy = false) {\n  if(order?.pickupGroups?.length>1)return h('div',{},order.pickupGroups.map(g=>pickupNotice({...order,...g,pickupGroups:undefined},values=>respond({...values,pickupGroupId:g.id}),busy)));"
+    },
+    {
+      "target": "/tracking.mjs",
+      "old": "const emptyDraft = () => ({ body: '', topic: 'pickup', requestedDate: '', requestedTime: '', website: '' });",
+      "new": "const emptyDraft = () => ({ body: '', topic: 'pickup', pickupGroupId:'', requestedDate: '', requestedTime: '', website: '' });"
+    },
+    {
+      "target": "/tracking.mjs",
+      "old": "        field(rrText(\"copy_55650c1ecf18\",'Requested alternative pickup date (optional)'), draft.requestedDate, v => changeDraft('requestedDate',v), { id: 'requested-date', type: 'date', disabled: busy || !!pendingMessage }),",
+      "new": "        splitPickups(order)&&draft.topic==='pickup'?field('Scheduled pickup',draft.pickupGroupId,v=>changeDraft('pickupGroupId',v),{choices:[{value:'',label:'Choose a pickup'},...order.pickupGroups.map(g=>({value:g.id,label:pickupLabel(g.pickup)}))],required:true,disabled:busy||!!pendingMessage}):null,\n        field(rrText(\"copy_55650c1ecf18\",'Requested alternative pickup date (optional)'), draft.requestedDate, v => changeDraft('requestedDate',v), { id: 'requested-date', type: 'date', disabled: busy || !!pendingMessage }),"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "const pickupArrangement = o =>",
+      "new": "const pickupArrangement = o => o.pickupGroups?.length>1?o.pickupGroups.map(g=>pickupLabel(g.pickup)+' ('+(g.resolution?.kind||fulfillmentLabels[g.status]||g.status)+')').join(' \u00b7 '):"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  function orderDetail(o) {",
+      "new": "  function pickupGroupControls(o){return panel('Scheduled pickups',!['canceled','picked-up'].includes(o.status)&&!o.resolution?button('Cancel remaining pickups',()=>edit('status',{orderId:o.id,orderVersion:o.version,status:'canceled',reason:'',confirmCorrection:false,releaseInventory:false}),{disabled:busy,class:'ms-secondary'}):null,o.pickupGroups.map(g=>{const terminal=g.resolution||['picked-up','canceled'].includes(g.status),payload={id:o.id,orderVersion:o.version,ledgerVersion:data.ledgerVersion,pickupGroupId:g.id,pickupGroupVersion:g.version||1,confirmed:true};const run=(action,extra={})=>send('pickup-group',{...payload,action,...extra});return h('section',{class:'ms-panel'},h('h3',{},pickupLabel(g.pickup)),pill(g.resolution?.kind||fulfillmentLabels[g.status]),g.lineIndexes.map(i=>h('p',{},o.lines[i].qty+' \u00d7 '+o.lines[i].name)),g.pickupDeadline?h('p',{},'Pickup deadline: '+stamp(g.pickupDeadline)):null,\n !terminal?h('div',{class:'ms-actions'},g.status==='pending'?button('Start Preparing',()=>run('stage',{status:'preparing'}),{disabled:busy}):null,['pending','preparing'].includes(g.status)?button('Mark Ready for Pickup',()=>run('stage',{status:'ready'}),{disabled:busy}):null,g.status==='ready'?button('Record collection',()=>{if(confirm('Record only this scheduled pickup as collected?'))run('collect');},{disabled:busy,class:'ms-primary'}):null,button('Change this pickup',()=>edit('pickup-group-change',{...payload,action:'move',pickupId:g.pickupId,reason:'',requestId:'',confirmed:false}),{disabled:busy}),button('Review this pickup',()=>edit('pickup-group-resolution',{...payload,action:'resolve',reason:'',resolution:'reviewed',confirmed:false}),{disabled:busy}),g.contact?.unresolved?button('Resolve this pickup conversation',()=>edit('pickup-group-resolution',{...payload,action:'resolve-contact',reason:'',confirmed:false}),{disabled:busy}):null):null,\n (o.messages||[]).filter(m=>m.pickupGroupId===g.id&&m.pickupRequestStatus==='pending').map(m=>h('div',{},h('p',{},'Requested: '+requestedPickupLabel(m)),button('Approve requested pickup',()=>edit('pickup-group-change',{...payload,action:'move',pickupId:'',reason:'Customer requested pickup change',requestId:m.id,requestedDate:m.requestedDate,requestedTime:m.requestedTime,confirmed:false}),{disabled:busy}),button('Decline request',()=>{if(confirm('Decline only this pickup request?'))run('decline',{requestId:m.id});},{disabled:busy}))));}));}\n  function orderDetail(o) {"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "      panel('Preparation & pickup',",
+      "new": "      o.pickupGroups?.length>1?pickupGroupControls(o):panel('Preparation & pickup',"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "!['canceled','picked-up'].includes(o.status) && !o.resolution ? button('Approve New Pickup Time'",
+      "new": "!(o.pickupGroups?.length>1) && !['canceled','picked-up'].includes(o.status) && !o.resolution ? button('Approve New Pickup Time'"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "o.contact?.unresolved ? button('Resolve conversation'",
+      "new": "(!(o.pickupGroups?.length>1)||o.contact?.orderWideUnresolved) && o.contact?.unresolved ? button('Resolve conversation'"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "!o.resolution && !['canceled','picked-up'].includes(o.status) ? button('Review pickup resolution'",
+      "new": "!(o.pickupGroups?.length>1) && !o.resolution && !['canceled','picked-up'].includes(o.status) ? button('Review pickup resolution'"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "o.selectedPaymentMethod === 'cash_pickup' && !o.paymentVerifiedAt && !o.resolution && o.status !== 'canceled' ? button('Close as Unpaid / Not Picked Up'",
+      "new": "!(o.pickupGroups?.length>1) && o.selectedPaymentMethod === 'cash_pickup' && !o.paymentVerifiedAt && !o.resolution && o.status !== 'canceled' ? button('Close as Unpaid / Not Picked Up'"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "m.pickupRequestStatus==='pending' ? h('div',{},button('Approve'",
+      "new": "m.pickupRequestStatus==='pending'&&!m.pickupGroupId ? h('div',{},button('Approve'"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  function pickupOrders(p) { return data.orders.filter",
+      "new": "  function pickupOrders(p) { return (data.management.scheduledOrders||data.orders).filter"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "const orders = data.orders.filter(o => o.pickup.date === date",
+      "new": "const orders = (data.management.scheduledOrders||data.orders).filter(o => o.pickup.date === date"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "      if (filter === 'upcoming' && (o.resolution || ['canceled', 'picked-up'].includes(o.status) || localInstant(o.pickup.date, o.pickup.end) <= Date.parse(data.now) || localInstant(o.pickup.date, o.pickup.start) >= Date.parse(data.now) + 2 * 86400000)) return false;",
+      "new": "      if(filter==='upcoming'&&!(o.pickupGroups||[o]).some(g=>!g.resolution&&!['canceled','picked-up'].includes(g.status)&&localInstant(g.pickup.date,g.pickup.end)>Date.parse(data.now)&&localInstant(g.pickup.date,g.pickup.start)<Date.parse(data.now)+2*86400000))return false;"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "    if (e.type === 'payment') return form('Verify payment',",
+      "new": "    if(e.type==='pickup-group-change')return form('Change scheduled pickup',[h('p',{},'Only this pickup changes. Other scheduled pickups stay in place.'),v.requestedDate?h('p',{},'Requested: '+v.requestedDate+' '+v.requestedTime):null,f('Approved pickup window',v,'pickupId',{choices:[{value:'',label:'Choose a pickup'},...data.management.pickups.filter(p=>!p.closed&&futurePickup(p)).map(p=>({value:p.id,label:pickupLabel(p)}))],required:true}),f('Reason',v,'reason',{required:true,minlength:5,maxlength:500}),check('I confirm this scheduled pickup change',v,'confirmed')],()=>send('pickup-group',v),'Save scheduled pickup');\n    if(e.type==='pickup-group-resolution')return form(v.action==='resolve-contact'?'Resolve pickup conversation':'Review scheduled pickup',[v.action==='resolve'?f('Resolution',v,'resolution',{choices:[{value:'reviewed',label:'Owner reviewed and resolved'},{value:'forfeited',label:'Owner reviewed forfeiture'}]}):null,f('Owner review and reason',v,'reason',{type:'textarea',required:true,minlength:5,maxlength:500}),check('I confirm this individual pickup decision',v,'confirmed')],()=>send('pickup-group',v),'Confirm pickup decision');\n    if (e.type === 'payment') return form('Verify payment',"
+    },
+    {
+      "target": "server",
+      "old": "    o.contact = { ...o.contact, unresolved: false, extensionRequested: false, resolvedAt: at, resolvedBy: actor, reason };",
+      "new": "    o.contact = { ...o.contact, unresolved: false, orderWideUnresolved:false, extensionRequested: false, resolvedAt: at, resolvedBy: actor, reason };\n    if(rrMultiPickup(o))rrSyncPickupParent(o,now);"
+    },
+    {
+      "target": "server",
+      "old": "JSON.stringify(input.orderIds.slice().sort())",
+      "new": "JSON.stringify([...new Set(input.orderIds)].sort())"
+    },
+    {
+      "target": "server",
+      "old": "JSON.stringify(orders.map((o) => o.id).sort())",
+      "new": "JSON.stringify([...new Set(orders.map((o) => o.id))].sort())"
+    },
+    {
+      "target": "/help-content.mjs",
+      "old": "Ordering is allowed strictly before noon two calendar days before pickup. Exactly noon and later are too late.",
+      "new": "Calendar \u2192 Ordering Deadlines independently controls sourdough and other preorder cutoffs in Auburn, Indiana time. Defaults are sourdough: noon two calendar days before pickup; cookies, cinnamon rolls, coffee cake and other preorders: noon one calendar day before pickup. Orders close exactly at the saved cutoff. Closed, full, unapproved and expired windows cannot be selected."
+    },
+    {
+      "target": "/help-content.mjs",
+      "old": "Special dates follow the same two-calendar-day noon rule, with no next-day exception.",
+      "new": "Special dates follow the same adjustable product-specific ordering policies as recurring dates."
+    },
+    {
+      "target": "/help-content.mjs",
+      "old": "This does not change the automatic Wednesday/Thursday/Friday ordering calendar or its fixed two-calendar-day noon cutoffs.",
+      "new": "This does not change the Wednesday/Thursday/Friday calendar or the separate ordering policies saved under Calendar \u2192 Ordering Deadlines."
+    },
+    {
+      "target": "/help-content.mjs",
+      "old": "The Indiana noon deadline two calendar days before pickup has arrived. The date is no longer selectable for new orders; existing orders remain saved.",
+      "new": "The saved Indiana ordering cutoff for the relevant products has arrived. Products with a later cutoff can still use the date if eligible; existing orders remain saved."
+    }
+  ]
+}

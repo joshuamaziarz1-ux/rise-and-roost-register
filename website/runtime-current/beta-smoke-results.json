@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "candidateSHA256": "5dd6b9d4037f7bed5c5683c4fb919e5fc1d0c14a5dedf1a3e36365f78012227a",
+  "syntheticDataOnly": true,
+  "realPayments": false,
+  "realEmails": false,
+  "calendarControls": true,
+  "transportVerified": true
+}

@@ -1,0 +1,7 @@
+node_modules/
+*.private.json
+beta-running.json
+workstreams/**/*-results.json
+workstreams/**/instrumented-worker.mjs
+workstreams/**/extra-worker.mjs
+workstreams/**/confirmation-synthetic.*

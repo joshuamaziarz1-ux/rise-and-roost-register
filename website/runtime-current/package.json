@@ -1,0 +1,18 @@
+{
+  "name": "rise-roost-coordinated-pickups-beta",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "jose": "6.2.14"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  },
+  "scripts": {
+    "beta": "RR_CANDIDATE_MODULE=./worker.mjs node beta-server.mjs",
+    "test:pickup": "RR_CANDIDATE_MODULE=./worker.mjs node workstreams/qa/api.mjs && RR_CANDIDATE_MODULE=./worker.mjs node workstreams/qa/lifecycle.mjs && RR_CANDIDATE_MODULE=./worker.mjs node workstreams/qa/reservations.mjs && RR_CANDIDATE_MODULE=./worker.mjs node workstreams/qa/remaining.mjs"
+  }
+}

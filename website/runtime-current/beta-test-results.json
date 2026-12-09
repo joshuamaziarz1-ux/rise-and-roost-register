@@ -1,0 +1,58 @@
+{
+  "readyForBeta": true,
+  "productionApproved": false,
+  "reviewMode": "single agent per user request",
+  "candidateSHA256": "5dd6b9d4037f7bed5c5683c4fb919e5fc1d0c14a5dedf1a3e36365f78012227a",
+  "suites": [
+    {
+      "file": "workstreams/checkout/test-results.json",
+      "passed": 39
+    },
+    {
+      "file": "workstreams/scheduling/test-results.json",
+      "passed": 14
+    },
+    {
+      "file": "workstreams/qa/api-results.json",
+      "passed": 15
+    },
+    {
+      "file": "workstreams/qa/lifecycle-results.json",
+      "passed": 8
+    },
+    {
+      "file": "workstreams/qa/reservation-results.json",
+      "passed": 6
+    },
+    {
+      "file": "workstreams/qa/remaining-results.json",
+      "passed": 7
+    },
+    {
+      "file": "workstreams/qa/integrated-browser-results.json",
+      "passed": 4
+    },
+    {
+      "file": "lead-integration-results.json",
+      "passed": 8
+    },
+    {
+      "file": "workstreams/regression/api-results.json",
+      "passed": 21
+    },
+    {
+      "file": "workstreams/regression/calendar-results.json",
+      "passed": 10
+    },
+    {
+      "file": "workstreams/regression/studio-results.json",
+      "passed": 5
+    }
+  ],
+  "totalPassed": 137,
+  "limitations": [
+    "Physical Apple hardware not available; simulated iPhone WebKit tested.",
+    "No real payments or email delivery performed.",
+    "Actual authenticated production Studio not exercised."
+  ]
+}

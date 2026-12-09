@@ -7,5 +7,12 @@
   "baselineSource": "Cloudflare active production version readback",
   "parentSourceBranch": "feature/roost-coordinated-release",
   "parentSourceCommit": "431f0ffae1a88ba5fd96f03025f18d9292c9ddb1",
-  "productionDeploymentAuthorized": false
+  "productionDeploymentAuthorized": false,
+  "release": "coordinated-pickups-beta-1",
+  "status": "beta-ready",
+  "baselineWorker": 97,
+  "baselineVersionId": "e9e90aba-9538-41a9-8c88-d18bd0114685",
+  "candidateSHA256": "5dd6b9d4037f7bed5c5683c4fb919e5fc1d0c14a5dedf1a3e36365f78012227a",
+  "candidateBytes": 3098270,
+  "sourceBaselineCommit": "977ab7a235808d710b13b7ecf1e366d79e7a7a95"
 }

@@ -4,6 +4,7 @@ import { rrText, rrFormat, rrSetDocument, rrFacebook } from './website-content.m
 import { h, button } from "./dom.mjs";
 import { pickupLabel } from "./model.mjs";
 export function pickupNotice(order, respond, busy = false) {
+  if(order?.pickupGroups?.length>1)return h('div',{},order.pickupGroups.map(g=>pickupNotice({...order,...g,pickupGroups:undefined},values=>respond({...values,pickupGroupId:g.id}),busy)));
   const c = order.pickupChange;
   if (!c) return null;
   return h(

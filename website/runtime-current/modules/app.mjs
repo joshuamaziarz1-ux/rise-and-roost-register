@@ -8,6 +8,7 @@ import { rrText, rrFormat, rrSetDocument, rrFacebook, rrPolicy, previewMessages 
 import { paymentSelection, savePaymentChoice, revealPaymentFeedback } from './payment-selection.mjs?v=post-order-20261110';
 import { subscriptionForm, subscriptionAction } from './subscribe.mjs';
 import { checkoutContact } from './checkout-contact.mjs';
+import {rrPickupOptions} from './pickup-groups.mjs';
 import {checkoutPaymentPanel,checkoutFetch,checkoutHeaders,checkoutCall,checkoutHasPayment} from './checkout-payment.mjs';
 import { confirmationEmailStatus } from './order-confirmation.mjs?v=no-refund-20261109';
 import { dollarsToCents, centsToDollars } from './credit-money.mjs';
@@ -737,7 +738,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         !experience ? h("span", { class: "eyebrow" }, "DEMO · NO PAYMENT") : null,
         h("h1", { style: { fontSize: "clamp(2rem, 6vw, 3rem)" } }, experience ? "Thank you for your order!" : bound(doc.ui,"simulated",doc.ui.simulated)),
         h("p", { class: "confirmation-number" }, rrFormat("copy_b97ce95d4fd0","Order number: {value1}",[receipt.orderNumber || receipt.id.slice(0, 10)])),
-        h("p", {}, rrFormat("copy_9437421d2f4f","Scheduled pickup: {value1}",[pickupLabel(receipt.pickup)])),
+        !receipt.pickupGroups?.length ? h("p", {}, rrFormat("copy_9437421d2f4f","Scheduled pickup: {value1}",[pickupLabel(receipt.pickup)])) : null,
         experience ? pickupLocation({ pickupAddress: receipt.pickupAddress }) : null,
         !experience ? h(
           "p",
@@ -747,7 +748,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
             orderByLabel(receipt.pickup)),
         ) : null,
         h('section', { 'aria-label': rrText("copy_21e8db3fe788",'Order summary') }, h('h2', { style: { fontSize: '1.5rem' } }, rrText("copy_4e4b491cbfc8",'Your order')),
-          receipt.lines.map(line => h('p', {}, `${line.qty} × ${line.name} (${line.variant}) · ${money(line.qty * line.unitPrice)}`)),
+          receipt.pickupGroups?.length ? receipt.pickupGroups.map(group=>h('section',{'data-pickup-group':group.id},h('h3',{},pickupLabel(group.pickup)),(group.lines||group.lineIndexes.map(index=>receipt.lines[index])).map(line=>h('p',{},`${line.qty} × ${line.name} (${line.variant}) · ${money(line.qty * line.unitPrice)}`)))) : receipt.lines.map(line => h('p', {}, `${line.qty} × ${line.name} (${line.variant}) · ${money(line.qty * line.unitPrice)}`)),
           h('strong', {}, rrFormat("copy_4e903e5a0137","Total: {value1}",[money(receipt.total)]))),
         commerceEnabled ? paymentSelection(receipt, chooseReceiptPayment, receiptPaymentPending, receiptPaymentError) : null,
         receipt.creditApplied ? h('p', {}, rrFormat("copy_b80de60682cc","Subtotal: {value1} · Return credit: −{value2}",[money(receipt.subtotal),money(receipt.creditApplied)]) + rrText("copy_1a7ae45e3876",' · Remaining payment: ') + money(receipt.total)) : null,
@@ -783,35 +784,39 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     const checkoutLocked=checkoutHasPayment(cart.checkout)||cart.checkout?.busy===true;
     const reservedPickup=checkoutHasPayment(cart.checkout)&&cart.checkout.server.active&&cart.checkout.server.expiresAt>Date.now()?cart.checkout.server.pickup:null;
     if(reservedPickup)doc={...doc,pickups:[...doc.pickups.filter(p=>p.id!==reservedPickup.id),reservedPickup]};
-    const pickupClosed = p => !(reservedPickup&&p.id===reservedPickup.id) && (p.closed ||
-      cart.lines.some(line => p.productionRemaining?.[line.productId] !== undefined && p.productionRemaining[line.productId] < cart.lines.filter(l => l.productId === line.productId).reduce((n, l) => n + l.qty, 0)) ||
-      calendarNow() >= rrBasketDeadline(p,lines.map(l=>l.p),doc).cutoffAt || calendarNow() >= localInstant(p.date, p.start) || p.capacity === 0);
-    const eligiblePickups = doc.pickups.filter(p => !pickupClosed(p));
-    const pickupSelectionExpired = !orderSubmitting && !!cart.pickupId && !eligiblePickups.some(p => p.id === cart.pickupId);
-    if (pickupSelectionExpired) {
-      // Preserve the retry ID: an earlier order response may have been lost.
-      pickupSelectionNotice = true;
-      cart.pickupId = ''; saveCart();
+    const pickupOptions=rrPickupOptions(doc,cart.lines,calendarNow());
+    const eligiblePickups=reservedPickup?[reservedPickup]:pickupOptions.together;
+    const pickupClosed=p=>!p||!eligiblePickups.some(option=>option.id===p.id);
+    let pickupStateChanged=false;
+    if(cart.pickupMode!=='separate'&&cart.pickupMode!=='together'){cart.pickupMode='together';pickupStateChanged=true;}
+    if(!cart.pickupSelections||typeof cart.pickupSelections!=='object'||Array.isArray(cart.pickupSelections)){cart.pickupSelections={};pickupStateChanged=true;}
+    const canSeparate=!checkoutLocked&&!cart.checkout?.ref&&pickupOptions.canSeparate;
+    if(!orderSubmitting&&cart.pickupMode==='separate'&&!canSeparate){cart.pickupMode='together';pickupSelectionNotice=true;pickupStateChanged=true;}
+    if(!orderSubmitting){
+      for(const key of Object.keys(cart.pickupSelections)){
+        const group=pickupOptions.groups.find(group=>group.id===key);
+        if(!group||!group.pickups.some(p=>p.id===cart.pickupSelections[key])){delete cart.pickupSelections[key];pickupSelectionNotice=true;pickupStateChanged=true;}
+      }
+      if(cart.pickupId&&!eligiblePickups.some(p=>p.id===cart.pickupId)){cart.pickupId='';pickupSelectionNotice=true;pickupStateChanged=true;}
     }
-    const pickupChoices = h('div', { class: 'pickup-options', role: 'group', 'aria-label': doc.ui.pickup },
-      eligiblePickups.map(p => button(pickupLabel(p), () => {
-        if (orderSubmitting || pickupClosed(p)) return;
-        pickupSelectionNotice = false;
-        if (cart.pickupId !== p.id) {
-          cart.pickupId = p.id;
-          cart.requestId = crypto.randomUUID();
-          saveCart();
-        }
-        render();
-        // Rendering replaces the cards. Keep keyboard focus on the tapped date.
-        root.querySelectorAll('.pickup-date').forEach(card => {
-          if (card.dataset.pickupId === p.id) card.focus({ preventScroll: true });
-        });
-      }, { class: 'pickup-date', 'data-pickup-id': p.id, 'aria-pressed': cart.pickupId === p.id, disabled: orderSubmitting })),
-    );
-    const chosen = eligiblePickups.find((p) => p.id === cart.pickupId);
+    if(pickupStateChanged)saveCart();
+    const separatePickups=cart.pickupMode==='separate'&&canSeparate;
+    const choosePickup=(p,group)=>{
+      if(orderSubmitting||checkoutLocked)return;
+      pickupSelectionNotice=false;
+      if(group)cart.pickupSelections[group.id]=p.id;else cart.pickupId=p.id;
+      cart.requestId=crypto.randomUUID();saveCart();render();
+      root.querySelectorAll('.pickup-date').forEach(card=>{if(card.dataset.pickupId===p.id&&(!group||card.dataset.pickupGroup===group.id))card.focus({preventScroll:true});});
+    };
+    const pickupButtons=(options,group)=>h('div',{class:'pickup-options',role:'group','aria-label':group?group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)?.name).filter(Boolean).join(', '):doc.ui.pickup},options.map(p=>button(pickupLabel(p),()=>choosePickup(p,group),{class:'pickup-date','data-pickup-id':p.id,...(group?{'data-pickup-group':group.id}:{}),'aria-pressed':(group?cart.pickupSelections[group.id]:cart.pickupId)===p.id,disabled:orderSubmitting||checkoutLocked})));
+    const pickupChoices=pickupButtons(eligiblePickups);
+    const chosen=eligiblePickups.find(p=>p.id===cart.pickupId);
+    const selectedGroups=pickupOptions.groups.map(group=>({...group,pickup:group.pickups.find(p=>p.id===cart.pickupSelections[group.id])}));
+    const scheduleReady=separatePickups?selectedGroups.length>1&&selectedGroups.every(group=>group.pickup):!!chosen&&!pickupClosed(chosen);
+    const pickupModeChoices=canSeparate?h('div',{class:'checkout-mode','aria-label':'Pickup options'},[['together','Pick up everything together'],['separate','Pick up items as they become available']].map(([mode,label])=>button(label,()=>{if(orderSubmitting||checkoutLocked)return;cart.pickupMode=mode;cart.requestId=crypto.randomUUID();pickupSelectionNotice=false;saveCart();render();},{class:cart.pickupMode===mode?'active':'','aria-pressed':cart.pickupMode===mode,disabled:orderSubmitting}))):null;
+    const separateChoices=separatePickups?pickupOptions.groups.map(group=>h('section',{'data-checkout-pickup-group':group.id},h('h3',{},group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)?.name).filter(Boolean).join(', ')),pickupButtons(group.pickups,group),group.pickups.some(p=>p.id===cart.pickupSelections[group.id])?h('p',{class:'small-note'},'Order by '+orderByLabel({...group.pickups.find(p=>p.id===cart.pickupSelections[group.id]),...rrBasketDeadline(group.pickups.find(p=>p.id===cart.pickupSelections[group.id]),group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)),doc)})):null)):null;
     const checkoutBody=()=>cart.checkout?.ref&&cart.checkout.server?.state==='pending'?{...cart.checkout.server.snapshot,workspaceId:workspace,storefront:'main'}:({
-      storefront:prefix.startsWith('/demo/')?'demo':'main',workspaceId:workspace,revision,requestId:cart.requestId,pickupId:cart.pickupId,customerDetails:structuredClone(checkoutProfile),total,
+      storefront:prefix.startsWith('/demo/')?'demo':'main',workspaceId:workspace,revision,requestId:cart.requestId,pickupId:cart.pickupId,...(separatePickups?{pickupMode:'separate',pickupSelections:{...cart.pickupSelections}}:{}),customerDetails:structuredClone(checkoutProfile),total,
       ...(commerceEnabled?{policyAccepted,policyVersion:rrPolicy(doc).version}:{}),...(experience?{checkoutMode,creditCents:appliedCredit}:{}),
       lines:lines.map(l=>({productId:l.productId,variantId:l.variantId,qty:l.qty,unitPrice:flightPrice(l.p,l.v),...(isFlight(l.p)?{selections:l.selections.map(({optionId,qty})=>({optionId,qty}))}:{})}))});
     let paymentPanel;
@@ -833,7 +838,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         validate(checkoutTouched.has(key));
         return h("label", { class: "field" }, rrFormat("copy_542391273f38","{value1} (required)",[label]), input, rrMessage(error));
       }));
-    const checkoutBaseInvalid = () => orderSubmitting || !checkoutEnabled || doc.orderingPaused&&!checkoutLocked || !chosen || pickupClosed(chosen) || invalidBasket || !lines.length || isPreview || editing ||
+    const checkoutBaseInvalid = () => orderSubmitting || !checkoutEnabled || doc.orderingPaused&&!checkoutLocked || !scheduleReady || invalidBasket || !lines.length || isPreview || editing ||
       commerceEnabled && !policyAccepted ||
       Object.keys(checkoutContact(checkoutProfile).errors).length > 0 || [...customerFields.querySelectorAll('input')].some(input => !input.checkValidity());
     const checkoutInvalid=()=>checkoutBaseInvalid();
@@ -848,7 +853,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       guard(async () => {
         if (orderSubmitting) return;
         if (invalidBasket) throw new Error('Some items are no longer available for online ordering. Please update your basket before continuing.');
-        if (!checkoutEnabled || doc.orderingPaused || !chosen || pickupClosed(chosen)) throw new Error('Ordering is unavailable for this pickup. Please choose another available date.');
+        if (!checkoutEnabled || doc.orderingPaused || !scheduleReady) throw new Error('Ordering is unavailable for this pickup. Please choose another available date.');
         if (commerceEnabled && !policyAccepted) throw new Error("Please read and acknowledge the pickup policy.");
         {
           const fields = [...customerFields.querySelectorAll("input")];
@@ -932,11 +937,12 @@ if (!location.pathname.startsWith('/studio/preview/') && (
               customerFields,
               h('section', { class: 'checkout-pickup', 'aria-label': rrText("copy_a49650c1075d",'Pickup details') },
                 h("h2", {}, bound(doc.ui,"pickup",doc.ui.pickup)),
-                pickupSelectionNotice && eligiblePickups.length ? h('p', { class: 'small-note', role: 'status' }, 'Your selected pickup is no longer available for this basket. Please choose another date.') : null,
-                eligiblePickups.length ? pickupChoices : h('p', { class: 'pickup-empty', role: 'status' },
+                pickupModeChoices,
+                pickupSelectionNotice && (eligiblePickups.length||separatePickups) ? h('p', { class: 'small-note', role: 'status' }, 'Your selected pickup is no longer available for this basket. Please choose another date.') : null,
+                separatePickups ? separateChoices : eligiblePickups.length ? pickupChoices : h('p', { class: 'pickup-empty', role: 'status' },
                   doc.orderingPaused ? rrText("copy_79f6f07e19c2",'Ordering is currently paused. No pickup dates are available. Please check back soon.') : rrText("copy_0c66490f575a",'No eligible pickup dates are available for all items in your basket. Please check back soon or update your basket.')),
                 experience ? pickupLocation(doc.business) : null,
-                chosen
+                chosen && !separatePickups
                   ? h(
                       "div",
                       { class: "deadline" },
@@ -956,7 +962,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
               { class: "order-summary" },
               !experience ? h("span", { class: "eyebrow" }, "SIMULATION ONLY") : null,
               h('h2', { style: { fontSize: '1.5rem' } }, rrText("copy_4e4b491cbfc8",'Your order')),
-              chosen ? h('p', { class: 'checkout-selected-pickup' }, h('strong', {}, rrText("copy_f9938cb72745",'Pickup · ')), pickupLabel(chosen)) : null,
+              separatePickups ? selectedGroups.filter(group=>group.pickup).map(group=>h('p',{class:'checkout-selected-pickup'},h('strong',{},group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)?.name).filter(Boolean).join(', ')+' · '),pickupLabel(group.pickup))) : chosen ? h('p', { class: 'checkout-selected-pickup' }, h('strong', {}, rrText("copy_f9938cb72745",'Pickup · ')), pickupLabel(chosen)) : null,
               h('div', { class: 'checkout-products' },
               lines.map((l) =>
                 h(

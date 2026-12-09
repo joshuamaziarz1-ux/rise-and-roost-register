@@ -5,6 +5,7 @@ import { h, button, field, notify } from './dom.mjs';
 import { pickupLabel } from './model.mjs';
 const drafts=new Map();
 export function pickupRequest(order, submit, busy=false) {
+  if(order?.pickupGroups?.length>1)return h('div',{},order.pickupGroups.map(g=>pickupRequest({...order,...g,id:order.id+':'+g.id,pickupGroups:undefined,messages:(order.messages||[]).filter(m=>m.pickupGroupId===g.id)},values=>submit({...values,pickupGroupId:g.id}),busy)));
   if (!order || order.resolution || !['pending','preparing','ready'].includes(order.status)) return null;
   const pending=order.messages?.find(m=>m.pickupRequestStatus==='pending');
   if(pending) return h('section',{class:'sub-card',role:'status'},h('h2',{},rrText("copy_e7a4bd77e662",'Your request has been sent!')),h('p',{},rrText("copy_4ec575e80580",'Danielle will review your pickup change request. Your original pickup time will remain scheduled until the change is approved.')));
