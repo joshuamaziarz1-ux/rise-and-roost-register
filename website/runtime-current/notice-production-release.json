@@ -1,0 +1,34 @@
+{
+  "worker": 99,
+  "versionId": "ddd0e3f5-2bba-4ef5-9a27-aaf3b88ce04c",
+  "deploymentId": "29afcfc0-9bde-4e6f-9585-b131c5f43067",
+  "executableSHA256": "e4bed274336e2e236eecf1c73229c5c964e2b47ae291f0f168ae911a400fe6f3",
+  "githubSourceCommit": "289c15fc777b6bcd3f088502c78950a7c9c16979",
+  "smoke": {
+    "passed": true,
+    "shopHTTP": 200,
+    "exactAppAndEditorModules": true,
+    "threeUniqueContentKeys": true,
+    "orderingDeadlineSectionDeployed": true,
+    "productAvailabilityMetadata": true,
+    "productionCheckoutEnabled": true,
+    "productionEmailEnabled": true,
+    "realPaymentDestinationsRetained": true,
+    "noOrdersPaymentsEmailsOrContentWrites": true
+  },
+  "targetedTests": {
+    "passed": true,
+    "checks": [
+      "Dedicated existing-editor section and approved defaults",
+      "Three independent keys; Save Draft preserves public content",
+      "Unpublished changes do not alter customer notice",
+      "Publish updates live popup title/message/button without redeployment",
+      "Editing one field preserves its siblings and creates no orders"
+    ]
+  },
+  "contentAndConfigurationPreserved": true,
+  "databaseMigrationRequired": false,
+  "studioLocation": "Website Content \u2192 Page \u2192 Ordering Deadline Notice",
+  "previousProductionVersion": "1983750c-e2b5-4127-869a-2da4cc0f2700",
+  "originalRollbackVersionRetained": "e9e90aba-9538-41a9-8c88-d18bd0114685"
+}
