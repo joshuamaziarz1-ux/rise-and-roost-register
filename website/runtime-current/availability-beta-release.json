@@ -1,0 +1,97 @@
+{
+  "worker": 14,
+  "version": "6d0fcc78-fea2-4a04-9ef9-b378f0277c25",
+  "deployment": "cdaf1b12-f335-4978-b37b-b88d5bd7f759",
+  "githubSourceCommit": "0f88d1159da890341aafbea7e3b70cd2c76ae0ef",
+  "hostedSHA256": "15675e688c7c827a86d43a215805fd53e424fe6c50fb5e4276f992cf80985c9f",
+  "candidateSHA256": "605204114e2a58c920be49864b8824a369bcc9af06fcd7032ee6e8ef16f06c32",
+  "betaURL": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev",
+  "betaDataUnchanged": true,
+  "productionUnchanged": true,
+  "productionVersion": "1983750c-e2b5-4127-869a-2da4cc0f2700",
+  "realEmailDisabled": true,
+  "paymentHandoffsSimulated": true,
+  "previousBetaVersion": "ef62c93c-5fc6-423f-812f-a03933d045d9",
+  "targetedTests": {
+    "passed": true,
+    "results": [
+      {
+        "name": "iphone-webkit assigned policy/approved windows/cutoff metadata and server rejection",
+        "status": "PASS"
+      },
+      {
+        "name": "iphone-webkit exact click-only popup, responsive layout, no unavailable basket insertion",
+        "status": "PASS"
+      },
+      {
+        "name": "iphone-webkit product-detail warning uses same guard",
+        "status": "PASS"
+      },
+      {
+        "name": "iphone-webkit cookies remain independently addable",
+        "status": "PASS"
+      },
+      {
+        "name": "iphone-webkit newly approved future pickup allows normal add after fresh validation",
+        "status": "PASS"
+      },
+      {
+        "name": "iphone-webkit returned basket marks expired item, removal preserves remaining basket and pickup choices",
+        "status": "PASS"
+      },
+      {
+        "name": "iphone-webkit approvals respected and no popup without an add attempt",
+        "status": "PASS"
+      },
+      {
+        "name": "iphone-webkit actual cutoff crossing on return revalidates physical-stock item and preserves contact/basket",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium assigned policy/approved windows/cutoff metadata and server rejection",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium exact click-only popup, responsive layout, no unavailable basket insertion",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium product-detail warning uses same guard",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium cookies remain independently addable",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium newly approved future pickup allows normal add after fresh validation",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium returned basket marks expired item, removal preserves remaining basket and pickup choices",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium approvals respected and no popup without an add attempt",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium actual cutoff crossing on return revalidates physical-stock item and preserves contact/basket",
+        "status": "PASS"
+      }
+    ]
+  },
+  "hostedSmoke": {
+    "passed": true,
+    "betaShopHTTP": 200,
+    "exactAppDeployed": true,
+    "assignedPolicyMetadataPresent": true,
+    "noAutomaticPopup": true,
+    "existingPINRetained": true,
+    "emailDisabled": true,
+    "paymentSimulationRetained": true,
+    "noOrdersPaymentsEmailsCreated": true
+  },
+  "productionApproved": false,
+  "priorPickupResultsRetained": 137
+}
