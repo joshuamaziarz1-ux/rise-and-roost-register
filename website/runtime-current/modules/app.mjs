@@ -354,11 +354,12 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       showAnnouncement && doc.freshAnnouncement?.trim() ? h('p', { class: 'fresh-announcement' }, bound(doc,"freshAnnouncement",doc.freshAnnouncement)) : null);
     const portrait=path==='/'&&doc.contentImages?.homePortrait;
     const emptyPortrait=path==='/'&&!portrait&&visualPreview&&document.documentElement.classList.contains('rr-edit-mode');
-    const emptyCopy=!products.length?h('p',{class:'fresh-empty'},rrText("copy_d66bfd8ca1af",'Check back soon for fresh finds at the farm stand.')):null;
+    const emptyCopy=(path!=='/'||typeof doc.contentCopy?.copy_d66bfd8ca1af==='string'||!products.length)?h('p',{class:'fresh-empty'},path==='/'?rrText("copy_d66bfd8ca1af",'Check back soon for fresh finds at the farm stand.'):rrText("copy_shop_seasonal_paragraph","I love changing up the menu with the seasons and bringing the flavors of each time of year into the kitchen! Fall brings pumpkin and warm spices, winter is filled with peppermint, cocoa, and cozy treats, while spring and summer will feature fresh fruit, citrus, and lighter flavors. It's fun to rotate in new creations, work with ingredients that are in season and readily available, and keep things fresh and exciting. Some favorites may return each year, while others will be special seasonal treats. There's always something new and delicious to look forward to!")):null;
     const welcome=portrait||emptyPortrait?h('div',{class:'rr-welcome-portrait-layout'},h('div',{class:'rr-welcome-copy'},welcomeCopy,emptyCopy),
       h('figure',{class:'rr-welcome-portrait'},emptyPortrait?button('Add Danielle’s Photo',()=>{},{'data-home-portrait-placeholder':true,style:{width:'100%',height:'100%',border:'0',background:'transparent',color:'inherit',font:'inherit',cursor:'pointer'}}):h('img',{src:pathValue(['contentImages','homePortrait'],portrait),alt:'Portrait of Danielle',loading:'lazy',decoding:'async'}))):welcomeCopy;
     return h('section', { class: 'site-section fresh-section fresh-at-roost', 'aria-labelledby': 'fresh-roost-heading' },
       h('div', { class: 'section-inner' }, welcome,
+        products.length&&!portrait&&!emptyPortrait?emptyCopy:null,
         products.length ? showCategories ? categoryProducts(products) : h('div', { class: 'product-grid' }, products.map(card)) : portrait||emptyPortrait?null:emptyCopy));
   }
   // Fit can letterbox a photo inside its unchanged element. Round the photo edges,

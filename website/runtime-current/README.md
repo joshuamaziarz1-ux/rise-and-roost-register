@@ -9,3 +9,5 @@ Run the isolated review server with Node 24 and the pinned dependencies: `npm ru
 Production remains Worker 97, version e9e90aba-9538-41a9-8c88-d18bd0114685; deployment 071d082e-aefa-4d7b-898d-04cc20bfe38c. That version is the verified rollback reference. After real split-pickup orders exist, rollback must retain split-pickup compatibility; never restore an old database snapshot.
 
 No production deployment is authorized. Production activation requires explicit user approval of the candidate hash/source commit, preservation of assets/bindings/configuration and fresh production drift checks.
+
+Beta 2 adds independent Home/Shop wording, restored original Shop copy and existing Cloudflare private beta compatibility. `hosted-beta.mjs` packages the current text assets inside the Worker so its existing ASSETS binding remains intact. REVIEW_BUILD disables external email and redirects QR handoffs to a local simulation; production behavior is unchanged. Existing PIN protection is retained. Targeted field save/publish and desktop/iPhone checks passed; the 137 earlier pickup checks are retained without unnecessary repetition.

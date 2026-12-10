@@ -1,0 +1,40 @@
+{
+  "owner": "intro",
+  "operations": [
+    {
+      "target": "/app.mjs",
+      "old": "rrText(\"copy_d66bfd8ca1af\",'Check back soon for fresh finds at the farm stand.')",
+      "new": "path==='/'?rrText(\"copy_d66bfd8ca1af\",'Check back soon for fresh finds at the farm stand.'):rrText(\"copy_shop_seasonal_paragraph\",\"I love changing up the menu with the seasons and bringing the flavors of each time of year into the kitchen! Fall brings pumpkin and warm spices, winter is filled with peppermint, cocoa, and cozy treats, while spring and summer will feature fresh fruit, citrus, and lighter flavors. It's fun to rotate in new creations, work with ingredients that are in season and readily available, and keep things fresh and exciting. Some favorites may return each year, while others will be special seasonal treats. There's always something new and delicious to look forward to!\")"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "const emptyCopy=!products.length?h('p'",
+      "new": "const emptyCopy=(path!=='/'||typeof doc.contentCopy?.copy_d66bfd8ca1af==='string'||!products.length)?h('p'"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "h('div', { class: 'section-inner' }, welcome,\n        products.length",
+      "new": "h('div', { class: 'section-inner' }, welcome,\n        products.length&&!portrait&&!emptyPortrait?emptyCopy:null,\n        products.length"
+    },
+    {
+      "target": "/website-content.mjs",
+      "old": "{\"key\":\"copy_d66bfd8ca1af\",\"page\":\"Home & Shop \u00b7 Farm stand\",\"label\":\"Check back soon for fresh finds at the farm stand.\",\"text\":\"Check back soon for fresh finds at the farm stand.\",\"source\":\"app.mjs\",\"section\":\"freshSection\",\"storage\":\"contentCopy\"}",
+      "new": "{\"key\":\"copy_d66bfd8ca1af\",\"page\":\"Home \u00b7 Danielle introduction\",\"label\":\"Danielle introduction\",\"text\":\"Check back soon for fresh finds at the farm stand.\",\"source\":\"app.mjs\",\"section\":\"freshSection\",\"storage\":\"contentCopy\"}"
+    },
+    {
+      "target": "/website-content.mjs",
+      "old": "export const contentCatalog=[",
+      "new": "export const contentCatalog=[{\"key\":\"copy_shop_seasonal_paragraph\",\"page\":\"Shop \u00b7 Introduction\",\"label\":\"Seasonal menu paragraph\",\"text\":\"I love changing up the menu with the seasons and bringing the flavors of each time of year into the kitchen! Fall brings pumpkin and warm spices, winter is filled with peppermint, cocoa, and cozy treats, while spring and summer will feature fresh fruit, citrus, and lighter flavors. It's fun to rotate in new creations, work with ingredients that are in season and readily available, and keep things fresh and exciting. Some favorites may return each year, while others will be special seasonal treats. There's always something new and delicious to look forward to!\",\"source\":\"app.mjs\",\"section\":\"freshSection\",\"storage\":\"contentCopy\"},"
+    },
+    {
+      "target": "server",
+      "old": "  async fetch(request, env, ctx) {",
+      "new": "  async fetch(request, env, ctx) {\n    if(!rrContentCatalog.some(e=>e.key===\"copy_shop_seasonal_paragraph\"))rrContentCatalog.push({\"key\": \"copy_shop_seasonal_paragraph\", \"page\": \"Shop \\u00b7 Introduction\", \"label\": \"Seasonal menu paragraph\", \"text\": \"I love changing up the menu with the seasons and bringing the flavors of each time of year into the kitchen! Fall brings pumpkin and warm spices, winter is filled with peppermint, cocoa, and cozy treats, while spring and summer will feature fresh fruit, citrus, and lighter flavors. It's fun to rotate in new creations, work with ingredients that are in season and readily available, and keep things fresh and exciting. Some favorites may return each year, while others will be special seasonal treats. There's always something new and delicious to look forward to!\", \"source\": \"app.mjs\", \"section\": \"freshSection\", \"storage\": \"contentCopy\"});\n    if(env.REVIEW_BUILD==='true'){\n      const originalAssets=env.ASSETS;\n      env={...env,ORDER_EMAIL_ENABLED:'false',ASSETS:{fetch:async request=>{\n        const p=new URL(request.url).pathname;\n        if(p==='/__beta_no_payments')return new Response('<!doctype html><title>Beta payment simulation</title><h1>Beta payment simulation</h1><p>No real payment was requested or transferred. Return to your order tab to continue.</p>',{headers:{'Content-Type':'text/html','Cache-Control':'no-store'}});\n        if(Object.hasOwn(postOrderAssets,p)){\n          let body=postOrderAssets[p];if(p==='/payment-tiles.mjs')body=body.replace('const url = paymentDestination(provider, destination);',\"const url = location.origin+'/__beta_no_payments?method='+encodeURIComponent(provider);\");\n          return new Response(request.method==='HEAD'?null:body,{headers:{'Content-Type':p.endsWith('.css')?'text/css':'text/javascript','Cache-Control':'no-store'}});\n        }\n        return originalAssets.fetch(request);\n      }}};\n    }\n"
+    },
+    {
+      "target": "server",
+      "old": "var publicApi = /* @__PURE__ */ __name((path, method) => method === \"GET\" && (/^\\/api\\/checkout\\/[a-f0-9]{48}\\/[a-f0-9]{48}$/.test(path) || path === \"/api/site\" || /^\\/api\\/assets\\/[a-f0-9]{48}$/.test(path) || path === \"/api/comments\" || path === \"/api/roost/me\" || /^\\/api\\/order-tracking\\/[a-f0-9]{48}\\/[a-f0-9]{48}$/.test(path)) || method === \"POST\" && (/^\\/api\\/checkout\\/[a-f0-9]{48}\\/[a-f0-9]{48}$/.test(path) || [\"/api/orders\", \"/api/comments\", \"/api/roost/profile\", \"/api/roost/delete-account/prepare\", \"/api/roost/delete-account/confirm\", \"/api/roost/logout\", \"/api/roost/options\", \"/api/roost/verify\", \"/api/roost/recover\", \"/api/roost/claim-order\"].includes(path) || /^\\/api\\/order-tracking\\/[a-f0-9]{48}\\/[a-f0-9]{48}\\/(?:message|payment-method)$/.test(path)), \"publicApi\");",
+      "new": "var publicApi = /* @__PURE__ */ __name((path, method) => method === \"GET\" && (/^\\/api\\/checkout\\/[a-f0-9]{48}\\/[a-f0-9]{48}$/.test(path) || path === \"/api/site\" || /^\\/api\\/assets\\/[a-f0-9]{48}$/.test(path) || path === \"/api/comments\" || path === \"/api/roost/me\" || /^\\/api\\/order-tracking\\/[a-f0-9]{48}\\/[a-f0-9]{48}$/.test(path)) || method === \"POST\" && (/^\\/api\\/checkout\\/[a-f0-9]{48}\\/[a-f0-9]{48}$/.test(path) || [\"/api/orders\", \"/api/comments\", \"/api/roost/profile\", \"/api/roost/delete-account/prepare\", \"/api/roost/delete-account/confirm\", \"/api/roost/logout\", \"/api/roost/options\", \"/api/roost/verify\", \"/api/roost/recover\", \"/api/roost/claim-order\", \"/api/roost/pickup-request\", \"/api/roost/pickup-response\"].includes(path) || /^\\/api\\/order-tracking\\/[a-f0-9]{48}\\/[a-f0-9]{48}\\/(?:message|payment-method|pickup-response|pickup-request|cancel)$/.test(path)), \"publicApi\");"
+    }
+  ]
+}
