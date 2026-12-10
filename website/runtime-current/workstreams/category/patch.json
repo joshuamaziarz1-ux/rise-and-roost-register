@@ -1,0 +1,15 @@
+{
+  "owner": "category",
+  "operations": [
+    {
+      "target": "server",
+      "old": "function rrOrderingFamily(product,document={}){\n if(!product)return null;\n const category=(document.productCategories||[]).find(c=>c.id===product.categoryId)?.name||'';\n const name=product.name||'',kind=name+' '+category;\n if(/cookies?|cinnamon\\s+rolls?|coffee\\s+cake|cakes?|brownies?|muffins?|pastr(?:y|ies)|scones?/i.test(name)||/cookies?/i.test(category))return 'other';\n if(/sourdough/i.test(kind))return 'bread';\n return sellingMethod(product)==='preorder'?'other':null;\n}\n",
+      "new": "function rrOrderingFamily(product,document={}){\n if(!product)return null;\n const category=String((document.productCategories||[]).find(c=>c.id===product.categoryId)?.name||'').trim();\n if(/^sourdough$/i.test(category))return 'bread';\n if(/cookies?|cinnamon\\s+rolls?|coffee\\s+cake|cakes?|brownies?|muffins?|pastr(?:y|ies)|scones?|baked\\s+goods/i.test(category))return 'other';\n return sellingMethod(product)==='preorder'||product.productType==='assortment'?'other':null;\n}\n"
+    },
+    {
+      "target": "/ordering-deadlines.mjs",
+      "old": "function rrOrderingFamily(product,document={}){\n if(!product)return null;\n const category=(document.productCategories||[]).find(c=>c.id===product.categoryId)?.name||'';\n const name=product.name||'',kind=name+' '+category;\n if(/cookies?|cinnamon\\s+rolls?|coffee\\s+cake|cakes?|brownies?|muffins?|pastr(?:y|ies)|scones?/i.test(name)||/cookies?/i.test(category))return 'other';\n if(/sourdough/i.test(kind))return 'bread';\n return sellingMethod(product)==='preorder'?'other':null;\n}\n",
+      "new": "function rrOrderingFamily(product,document={}){\n if(!product)return null;\n const category=String((document.productCategories||[]).find(c=>c.id===product.categoryId)?.name||'').trim();\n if(/^sourdough$/i.test(category))return 'bread';\n if(/cookies?|cinnamon\\s+rolls?|coffee\\s+cake|cakes?|brownies?|muffins?|pastr(?:y|ies)|scones?|baked\\s+goods/i.test(category))return 'other';\n return sellingMethod(product)==='preorder'||product.productType==='assortment'?'other':null;\n}\n"
+    }
+  ]
+}

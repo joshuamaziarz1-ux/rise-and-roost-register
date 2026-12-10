@@ -1,0 +1,209 @@
+{
+  "productCategories": [
+    {
+      "id": "category-7ac523bf-38e5-475f-8a0f-6245eb7db36c",
+      "name": "Sourdough"
+    },
+    {
+      "id": "category-afceba8a-844a-455c-8fbf-1f3c96dcc307",
+      "name": "Cookies"
+    }
+  ],
+  "products": [
+    {
+      "id": "product-e1396e67-d018-4a63-a1d3-76c7081bf881",
+      "name": "Sourdough Sandwich Loaf",
+      "categoryId": "category-7ac523bf-38e5-475f-8a0f-6245eb7db36c",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-174d4cf1-1e82-4193-bead-a022895fbde9",
+      "name": "Sourdough Cinnamon Raisin Loaf",
+      "categoryId": "category-7ac523bf-38e5-475f-8a0f-6245eb7db36c",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-078052af-a6f6-48d4-bb7d-2b113c01729b",
+      "name": "Sourdough Cheddar Loaf",
+      "categoryId": "category-7ac523bf-38e5-475f-8a0f-6245eb7db36c",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-6864fa6e-c494-443b-8508-fe242ef7c045",
+      "name": "Sourdough Cinnamon Rolls (9 rolls)",
+      "categoryId": "category-7ac523bf-38e5-475f-8a0f-6245eb7db36c",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-f64c4ed0-c779-4536-bf1c-bfd63730b832",
+      "name": "Sourdough Coffee Cake (8x8 pan)",
+      "categoryId": "category-7ac523bf-38e5-475f-8a0f-6245eb7db36c",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-f6463d02-5b44-4796-8ece-eb60c27c8d20",
+      "name": "Chocolate Chip Cookies (half dozen)",
+      "categoryId": "category-afceba8a-844a-455c-8fbf-1f3c96dcc307",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-cebe83fe-4599-40fa-99fd-2a3dfe937f82",
+      "name": "Hot Cocoa Cookies (half dozen)",
+      "categoryId": "category-afceba8a-844a-455c-8fbf-1f3c96dcc307",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-5e129b7e-f7ec-4909-8a8d-5a994015eb50",
+      "name": "Peppermint Bark Cookies (half dozen)",
+      "categoryId": "category-afceba8a-844a-455c-8fbf-1f3c96dcc307",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-911f2503-d281-4153-afe7-96a6863fa110",
+      "name": "Orange Cranberry Cookies (half dozen)",
+      "categoryId": "category-afceba8a-844a-455c-8fbf-1f3c96dcc307",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-5bfc8a81-19e9-459f-9db1-8f15aca9a893",
+      "name": "Soft Iced Sugar Cookies (half dozen)",
+      "categoryId": "category-afceba8a-844a-455c-8fbf-1f3c96dcc307",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-446273ca-214d-4bca-94d0-79b79d4a1829",
+      "name": "Molasses Cookies",
+      "categoryId": "category-afceba8a-844a-455c-8fbf-1f3c96dcc307",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-6290eb07-892a-4732-a5f3-bf067fee16a0",
+      "name": "Winter Cookie Assortment (half dozen)",
+      "categoryId": "category-afceba8a-844a-455c-8fbf-1f3c96dcc307",
+      "sellingMethod": "online",
+      "productType": "assortment",
+      "assortment": {
+        "requiredCount": 6,
+        "maxPerFlavor": 3,
+        "unitSingular": "cookie",
+        "unitPlural": "cookies",
+        "options": [
+          {
+            "id": "flavor-0cf0ed00-b2db-41a3-a996-38575b17e9a8",
+            "name": "Orange Cranberry Cookies",
+            "enabled": true,
+            "photo": {
+              "src": "/api/assets/86d262c99518e49361114840a446d14aa220fc20ea33926a"
+            },
+            "ingredients": ""
+          },
+          {
+            "id": "flavor-272c67c5-1f91-4e3b-afbe-6b2daf486dae",
+            "name": "Peppermint Bark Cookies",
+            "enabled": true,
+            "photo": {
+              "src": "/api/assets/6af0e2a64b416674f1b5cf611c9ba77ba4c8274f1c79d24b"
+            },
+            "ingredients": ""
+          },
+          {
+            "id": "flavor-ff9ed900-80e1-49e1-8270-c3c2c72cf719",
+            "name": "Hot Cocoa Cookies",
+            "enabled": true,
+            "photo": {
+              "src": "/api/assets/9a1d3e4da726868b50f87663be81e0681c0630b5d1bc8c43"
+            },
+            "ingredients": ""
+          },
+          {
+            "id": "flavor-3eead7bb-a0e4-4e90-9d82-27edffeecd51",
+            "name": "Molasses Cookies",
+            "enabled": true,
+            "photo": {
+              "src": "/api/assets/11fae9b6ea52838c7757c08afd13da6c04231ff26054d34c"
+            },
+            "ingredients": ""
+          },
+          {
+            "id": "flavor-b4575044-03cb-4cff-adb9-e5b89b69b977",
+            "name": "Soft Iced Sugar Cookies",
+            "enabled": true,
+            "photo": {
+              "src": "/api/assets/c17c7efcf462d3bc8788fc54a4d7cb107465ffe8af6dcc4c"
+            },
+            "ingredients": ""
+          },
+          {
+            "id": "flavor-e4ed686b-eec4-4e6a-8425-132294b66450",
+            "name": "Chocolate Chip Cookies",
+            "enabled": true,
+            "ingredients": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "product-4b21569f-45c7-496d-afb6-429c33171756",
+      "name": "Organic Soft Pumpkin Cookies with Cream Cheese Frosting",
+      "categoryId": "category-afceba8a-844a-455c-8fbf-1f3c96dcc307",
+      "sellingMethod": "online",
+      "productType": null
+    },
+    {
+      "id": "product-670bc727-ce82-4a81-80ee-16c14e26e259",
+      "name": "Assortment of Winter Cookies",
+      "categoryId": "",
+      "sellingMethod": "online",
+      "productType": "assortment",
+      "assortment": {
+        "requiredCount": 6,
+        "maxPerFlavor": 3,
+        "unitSingular": "cookie",
+        "unitPlural": "cookies",
+        "options": [
+          {
+            "id": "flavor-6ed89dca-68b1-4e15-b8f5-4f41ff675cbc",
+            "name": "Test1",
+            "enabled": true
+          },
+          {
+            "id": "flavor-1536b525-0103-4941-9550-373d437ec568",
+            "name": "Test2",
+            "enabled": true
+          },
+          {
+            "id": "flavor-6dff014d-d503-4b51-9b4c-463f6906b2a3",
+            "name": "Test3",
+            "enabled": true
+          },
+          {
+            "id": "flavor-d2426bc5-ca31-49b1-8461-0e2e801939dc",
+            "name": "Test4",
+            "enabled": true
+          },
+          {
+            "id": "flavor-fdbf5b9a-6b1c-4409-a278-5538b69eb452",
+            "name": "Test5",
+            "enabled": true
+          },
+          {
+            "id": "flavor-d3d96929-5884-43c0-81f0-29c822b1dc0c",
+            "name": "Test6",
+            "enabled": true
+          }
+        ]
+      }
+    }
+  ]
+}

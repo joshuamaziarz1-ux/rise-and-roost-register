@@ -15,11 +15,10 @@ function rrDeadlineTime(date,time){
 const rrPolicy=document=>rrDeadlineSettings({management:{settings:{orderingDeadlines:document.orderingDeadlines}}});
 function rrOrderingFamily(product,document={}){
  if(!product)return null;
- const category=(document.productCategories||[]).find(c=>c.id===product.categoryId)?.name||'';
- const name=product.name||'',kind=name+' '+category;
- if(/cookies?|cinnamon\s+rolls?|coffee\s+cake|cakes?|brownies?|muffins?|pastr(?:y|ies)|scones?/i.test(name)||/cookies?/i.test(category))return 'other';
- if(/sourdough/i.test(kind))return 'bread';
- return sellingMethod(product)==='preorder'?'other':null;
+ const category=String((document.productCategories||[]).find(c=>c.id===product.categoryId)?.name||'').trim();
+ if(/^sourdough$/i.test(category))return 'bread';
+ if(/cookies?|cinnamon\s+rolls?|coffee\s+cake|cakes?|brownies?|muffins?|pastr(?:y|ies)|scones?|baked\s+goods/i.test(category))return 'other';
+ return sellingMethod(product)==='preorder'||product.productType==='assortment'?'other':null;
 }
 export function rrOrderingDays(product,document={}){const family=rrOrderingFamily(product,document);return family?rrPolicy(document)[family].days:null;}
 export function rrProductDeadline(pickup,product,document={}){
