@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Dedicated existing-editor section and approved defaults",
+    "Three independent keys; Save Draft preserves public content",
+    "Unpublished changes do not alter customer notice",
+    "Publish updates live popup title/message/button without redeployment",
+    "Editing one field preserves its siblings and creates no orders"
+  ]
+}

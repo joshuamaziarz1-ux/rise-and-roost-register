@@ -234,10 +234,10 @@ if (!location.pathname.startsWith('/studio/preview/') && (
   const breadDeadlinePassed=p=>p?.orderingAvailability?.policy==='bread'&&pickupUnavailable(p)&&p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt<=calendarNow()&&w.quantityAvailable>0);
   function kitchenNote(){
     if(document.querySelector('[data-kitchen-note]'))return;
-    const previous=document.activeElement,close=button('Continue Shopping',()=>{dialog.close();if(path!=='/shop')navigate('/shop');},{class:'primary-link'});
+    const previous=document.activeElement,close=button(rrText("copy_ordering_deadline_notice_button","Continue Shopping"),()=>{dialog.close();if(path!=='/shop')navigate('/shop');},{class:'primary-link'});
     const dialog=h('dialog',{class:'flight-dialog','data-kitchen-note':true,'aria-labelledby':'kitchen-note-title','aria-describedby':'kitchen-note-message'},
-      h('h2',{id:'kitchen-note-title',style:{paddingRight:0}},'A little note from our kitchen'),
-      h('div',{id:'kitchen-note-message'},h('p',{},'Our ordering deadline for sourdough bread and other sourdough goodies has passed for this week. Please check back next week for more freshly baked goodness!'),h('p',{},'Thank you for supporting our little business!')),close);
+      h('h2',{id:'kitchen-note-title',style:{paddingRight:0}},rrText("copy_ordering_deadline_notice_title","A little note from our kitchen")),
+      h('div',{id:'kitchen-note-message'},String(rrText("copy_ordering_deadline_notice_message","Our ordering deadline for sourdough bread and other sourdough goodies has passed for this week. Please check back next week for more freshly baked goodness!\n\nThank you for supporting our little business!")).split(/\n\s*\n/).map(text=>h('p',{},text))),close);
     dialog.addEventListener('close',()=>{dialog.remove();if(previous?.isConnected)previous.focus();},{once:true});document.body.append(dialog);dialog.showModal();close.focus();
   }
   let addAvailabilityPending=false;
