@@ -1,0 +1,57 @@
+{
+  "worker": 13,
+  "version": "ef62c93c-5fc6-423f-812f-a03933d045d9",
+  "deployment": "b0fd2388-f894-4640-89c8-168027f05d8b",
+  "codeSHA256": "25ee54d8012cd98db824b91a4c2917c51f98e0b6aabf3d15ec578a68563506b4",
+  "host": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev",
+  "productionChanged": false,
+  "sourceCommit": "30c5216",
+  "productionRollbackVersion": "e9e90aba-9538-41a9-8c88-d18bd0114685",
+  "priorBetaVersion": "147988f7-5432-4e9b-86cf-d920d6bf1013",
+  "priorPickupChecksRetained": 137,
+  "targetedIntroductionTests": {
+    "passed": true,
+    "results": [
+      {
+        "name": "Separate fields survive bidirectional draft/publish; images/layout/other content preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium Home text/photo and restored independent Shop copy",
+        "status": "PASS"
+      },
+      {
+        "name": "iphone-webkit Home text/photo and restored independent Shop copy",
+        "status": "PASS"
+      }
+    ]
+  },
+  "hostedRuntimeTest": {
+    "passed": true,
+    "existingBetaRuntimeCompatible": true,
+    "pinProtected": true,
+    "separateContentKeysSavePublish": true,
+    "reviewOrdersSimulated": true,
+    "reviewQRHandoffInert": true,
+    "realEmailDisabled": true
+  },
+  "liveBetaVerification": {
+    "passed": true,
+    "homeIntroductionExact": true,
+    "familyPhotoLoaded": true,
+    "shopOriginalCopyExact": true,
+    "independentFields": true,
+    "hostedPickupModulePresent": true,
+    "eligiblePickupWindows": 26,
+    "orderingDeadlinesPresent": true,
+    "pinRetained": true,
+    "anonymousAdminBlocked": true,
+    "externalPaymentsDisabled": true,
+    "realEmailsDisabled": true,
+    "noOrdersSubmitted": true
+  },
+  "productionSavedContentUnchanged": true,
+  "productionCheckoutAndEmailEnabled": true,
+  "studioAuthentication": "existing beta PIN",
+  "betaAccessUntil": "2026-12-31T23:59:59Z"
+}
