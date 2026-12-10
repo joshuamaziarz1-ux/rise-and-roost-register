@@ -9,7 +9,7 @@
   "parentSourceCommit": "431f0ffae1a88ba5fd96f03025f18d9292c9ddb1",
   "productionDeploymentAuthorized": true,
   "release": "sourdough-category-deadlines",
-  "status": "tested-ready",
+  "status": "production-live",
   "baselineWorker": 97,
   "baselineVersionId": "e9e90aba-9538-41a9-8c88-d18bd0114685",
   "candidateSHA256": "33847741af452ba354cb107e56dc91cbc47942ff3476366d96bcf733d53bcd8f",
@@ -19,7 +19,7 @@
   "existingBetaHost": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev",
   "sourceBaseCommit": "460af49",
   "authorization": "User requested live website deployment and explicitly canceled beta-only scope.",
-  "productionWorker": 99,
-  "productionVersionId": "ddd0e3f5-2bba-4ef5-9a27-aaf3b88ce04c",
-  "productionDeploymentId": "29afcfc0-9bde-4e6f-9585-b131c5f43067"
+  "productionWorker": 100,
+  "productionVersionId": "fd538a6b-2f1d-493b-bdb8-d97cd2756913",
+  "productionDeploymentId": "c43751dc-4f1e-400e-b3e3-734c46c86562"
 }

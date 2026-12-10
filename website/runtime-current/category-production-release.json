@@ -1,0 +1,77 @@
+{
+  "worker": 100,
+  "versionId": "fd538a6b-2f1d-493b-bdb8-d97cd2756913",
+  "deploymentId": "c43751dc-4f1e-400e-b3e3-734c46c86562",
+  "executableSHA256": "33847741af452ba354cb107e56dc91cbc47942ff3476366d96bcf733d53bcd8f",
+  "githubSourceCommit": "586836fca90e8bca469c9cd325e8db665782270b",
+  "smoke": {
+    "passed": true,
+    "shopHTTP": 200,
+    "exactAppAndEditorModules": true,
+    "threeUniqueContentKeys": true,
+    "orderingDeadlineSectionDeployed": true,
+    "productAvailabilityMetadata": true,
+    "productionCheckoutEnabled": true,
+    "productionEmailEnabled": true,
+    "realPaymentDestinationsRetained": true,
+    "noOrdersPaymentsEmailsOrContentWrites": true
+  },
+  "targetedTests": {
+    "passed": true,
+    "results": [
+      {
+        "name": "Sourdough Sandwich Loaf: category policy, unavailable metadata and server rejection",
+        "status": "PASS"
+      },
+      {
+        "name": "Sourdough Cinnamon Raisin Loaf: category policy, unavailable metadata and server rejection",
+        "status": "PASS"
+      },
+      {
+        "name": "Sourdough Cheddar Loaf: category policy, unavailable metadata and server rejection",
+        "status": "PASS"
+      },
+      {
+        "name": "Sourdough Cinnamon Rolls (9 rolls): category policy, unavailable metadata and server rejection",
+        "status": "PASS"
+      },
+      {
+        "name": "Sourdough Coffee Cake (8x8 pan): category policy, unavailable metadata and server rejection",
+        "status": "PASS"
+      },
+      {
+        "name": "All existing non-Sourdough products remain independently eligible",
+        "status": "PASS"
+      },
+      {
+        "name": "New products, category reassignment, regular stock and adjustable settings",
+        "status": "PASS"
+      },
+      {
+        "name": "desktop-chromium: all five existing Sourdough popup guards and independent cookies add",
+        "status": "PASS"
+      },
+      {
+        "name": "iphone-webkit: all five existing Sourdough popup guards and independent cookies add",
+        "status": "PASS"
+      },
+      {
+        "name": "Future eligible dates, combined and separate pickup eligibility",
+        "status": "PASS"
+      },
+      {
+        "name": "together isolated order: category-based grouping, one total and notification",
+        "status": "PASS"
+      },
+      {
+        "name": "separate isolated order: category-based grouping, one total and notification",
+        "status": "PASS"
+      }
+    ]
+  },
+  "previousProductionWorker": 99,
+  "previousProductionVersion": "ddd0e3f5-2bba-4ef5-9a27-aaf3b88ce04c",
+  "originalRollbackVersionRetained": "e9e90aba-9538-41a9-8c88-d18bd0114685",
+  "databaseMigrationRequired": false,
+  "productionDataAndConfigurationPreserved": true
+}
