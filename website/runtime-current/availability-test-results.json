@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "iphone-webkit assigned policy/approved windows/cutoff metadata and server rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "iphone-webkit exact click-only popup, responsive layout, no unavailable basket insertion",
+      "status": "PASS"
+    },
+    {
+      "name": "iphone-webkit product-detail warning uses same guard",
+      "status": "PASS"
+    },
+    {
+      "name": "iphone-webkit cookies remain independently addable",
+      "status": "PASS"
+    },
+    {
+      "name": "iphone-webkit newly approved future pickup allows normal add after fresh validation",
+      "status": "PASS"
+    },
+    {
+      "name": "iphone-webkit returned basket marks expired item, removal preserves remaining basket and pickup choices",
+      "status": "PASS"
+    },
+    {
+      "name": "iphone-webkit approvals respected and no popup without an add attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "iphone-webkit actual cutoff crossing on return revalidates physical-stock item and preserves contact/basket",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-chromium assigned policy/approved windows/cutoff metadata and server rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-chromium exact click-only popup, responsive layout, no unavailable basket insertion",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-chromium product-detail warning uses same guard",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-chromium cookies remain independently addable",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-chromium newly approved future pickup allows normal add after fresh validation",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-chromium returned basket marks expired item, removal preserves remaining basket and pickup choices",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-chromium approvals respected and no popup without an add attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-chromium actual cutoff crossing on return revalidates physical-stock item and preserves contact/basket",
+      "status": "PASS"
+    }
+  ],
+  "candidateSHA256": "605204114e2a58c920be49864b8824a369bcc9af06fcd7032ee6e8ef16f06c32",
+  "priorPickupResultsRetained": 137,
+  "scope": "availability warning and saved-basket revalidation only",
+  "realOrdersPaymentsEmailsCreated": false
+}

@@ -230,10 +230,27 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     document.body.append(dialog);dialog.showModal();dialog.querySelector('button')?.focus();
   }
 
-  const add = (product, variant, qty = 1, selections) => {
+  const pickupUnavailable=(p,qty=1)=>!!p?.orderingAvailability&&!p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=qty);
+  const breadDeadlinePassed=p=>p?.orderingAvailability?.policy==='bread'&&pickupUnavailable(p)&&p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt<=calendarNow()&&w.quantityAvailable>0);
+  function kitchenNote(){
+    if(document.querySelector('[data-kitchen-note]'))return;
+    const previous=document.activeElement,close=button('Continue Shopping',()=>{dialog.close();if(path!=='/shop')navigate('/shop');},{class:'primary-link'});
+    const dialog=h('dialog',{class:'flight-dialog','data-kitchen-note':true,'aria-labelledby':'kitchen-note-title','aria-describedby':'kitchen-note-message'},
+      h('h2',{id:'kitchen-note-title',style:{paddingRight:0}},'A little note from our kitchen'),
+      h('div',{id:'kitchen-note-message'},h('p',{},'Our ordering deadline for sourdough bread and other sourdough goodies has passed for this week. Please check back next week for more freshly baked goodness!'),h('p',{},'Thank you for supporting our little business!')),close);
+    dialog.addEventListener('close',()=>{dialog.remove();if(previous?.isConnected)previous.focus();},{once:true});document.body.append(dialog);dialog.showModal();close.focus();
+  }
+  let addAvailabilityPending=false;
+  const add = async (product, variant, qty = 1, selections) => {
     if(checkoutHasPayment(cart.checkout)||cart.checkout?.busy){navigate('/cart');notify('Use Edit basket safely before changing a prepared payment checkout. Your basket and contact details are retained.',true);return;}
-    if (orderSubmitting) return;
-    if (!visibleProduct(product) || sellingMethod(product) === 'in-store' || soldOut(product)) {
+    if (orderSubmitting||addAvailabilityPending) return;
+    addAvailabilityPending=true;
+    try{await load(true);}catch(error){notify('We could not confirm pickup availability. Your basket is unchanged. Please reconnect and try again.',true);return;}finally{addAvailabilityPending=false;}
+    product=doc.products.find(p=>p.id===product.id);variant=product?.variants.find(v=>v.id===variant.id);
+    if(breadDeadlinePassed(product)){kitchenNote();return;}
+    const quantity=cart.lines.filter(l=>l.productId===product?.id).reduce((n,l)=>n+l.qty,0)+qty;
+    if(pickupUnavailable(product,quantity)){notify('No eligible pickup is currently available for this item and quantity. Your basket is unchanged.',true);return;}
+    if (!variant||!visibleProduct(product) || sellingMethod(product) === 'in-store' || soldOut(product)) {
       notify(rrText("copy_ad965340aa1b",'This item is unavailable for online ordering.'), true);
       return;
     }
@@ -315,7 +332,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         experience ? customer?.favoriteButton(p.id) : null,
         inStore ? h('p', { class: 'availability-status', 'data-availability': soldOut(p) ? 'sold-out' : 'in-store' }, availabilityLabel(p)) : experience ? h("div", { class: "quick-add" },
           !isFlight(p) && hasVarietyChoices(varieties) ? h("select", { "aria-label": rrFormat("copy_f39efe5129a7","Choose variety for {value1}",[p.name]), onchange: e => { selected = p.variants.find(v => v.id === e.target.value); cardPrice.textContent = money(p.price + selected.extra); } }, varieties.map(v => h("option", { value: v.id }, v.name + (v.extra ? " · +" + money(v.extra) : "")))) : null,
-          button(soldOut(p) ? rrText("copy_885541125074",'Sold Out') : isFlight(p) ? rrText("copy_5a55507e04c0",'Choose flavors') : rrText("copy_642f0f574bb5","Add to basket"), () => add(p, isFlight(p) ? p.variants[0] : selected), { class: "primary-link", disabled: soldOut(p) || ((isPreview || editing) && !visualPreview), "aria-label": soldOut(p) ? p.name + " is sold out" : isFlight(p) ? "Choose flavors for " + p.name : "Add " + p.name + " to basket" })) : null,
+          button((soldOut(p)&&!breadDeadlinePassed(p)) ? rrText("copy_885541125074",'Sold Out') : isFlight(p) ? rrText("copy_5a55507e04c0",'Choose flavors') : rrText("copy_642f0f574bb5","Add to basket"), () => add(p, isFlight(p) ? p.variants[0] : selected), { class: "primary-link", disabled: (soldOut(p)&&!breadDeadlinePassed(p)) || ((isPreview || editing) && !visualPreview), "aria-label": (soldOut(p)&&!breadDeadlinePassed(p)) ? p.name + " is sold out" : isFlight(p) ? "Choose flavors for " + p.name : "Add " + p.name + " to basket" })) : null,
       ),
     );
   }
@@ -624,14 +641,14 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     );
     const inStore = sellingMethod(p) === 'in-store';
     const action = inStore ? h('p', { class: 'availability-status', 'data-availability': soldOut(p) ? 'sold-out' : 'in-store' }, availabilityLabel(p)) : button(
-      soldOut(p)
+      soldOut(p)&&!breadDeadlinePassed(p)
         ? rrText("copy_885541125074",'Sold Out')
         : bound(doc.ui,"add",doc.ui.add),
       () => add(p, variant),
       {
         class: "primary-link",
         disabled:
-          soldOut(p) || ((isPreview || editing) && !visualPreview),
+          soldOut(p)&&!breadDeadlinePassed(p) || ((isPreview || editing) && !visualPreview),
       },
     );
     return h(
@@ -672,7 +689,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         ingredients.element,
         price,
         !inStore && !isFlight(p) && hasVarietyChoices(varieties) ? h("label", { class: "field" }, bound(doc.ui,"variety",doc.ui.variety) || rrText("copy_8c5486fa0782","Variety"), select) : null,
-        isFlight(p) && !inStore ? flightPicker(p, flightDrafts.get(p.id) || [], selections => add(p, p.variants[0], 1, selections), rrText("copy_642f0f574bb5",'Add to basket'), selections => flightDrafts.set(p.id, selections), photoGallery.viewFlavor) : action,
+        isFlight(p) && !inStore && !breadDeadlinePassed(p) ? flightPicker(p, flightDrafts.get(p.id) || [], selections => add(p, p.variants[0], 1, selections), rrText("copy_642f0f574bb5",'Add to basket'), selections => flightDrafts.set(p.id, selections), photoGallery.viewFlavor) : action,
         !inStore ? h("p", { class: "small-note" }, bound(doc.ui,"policy",customerCopy(doc.ui.policy)), productionMode ? [" ", link("/terms#order-policy", rrText("copy_e78d8fbf6ad8","Read the policy"))] : null) : null,
       ),
     );
@@ -776,11 +793,11 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     const appliedCredit = checkoutMode === 'member' && customer?.member && customer.credits.enabled ? Math.min(creditChoice, customer.credits.available, total) : 0;
     const remainingDue = total - appliedCredit;
     const invalidBasket = !(checkoutHasPayment(cart.checkout)) && (cart.lines.length !== lines.length || lines.some(l =>
-      !visibleProduct(l.p) || sellingMethod(l.p) === 'in-store' || soldOut(l.p) || !!flightIssue(l.p, l.selections) ||
+      !visibleProduct(l.p) || sellingMethod(l.p) === 'in-store' || soldOut(l.p) || pickupUnavailable(l.p,lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)) || !!flightIssue(l.p, l.selections) ||
       lines.filter(other => other.productId === l.productId).reduce((n, other) => n + other.qty, 0) > l.p.stock));
     const blockedItems = checkoutHasPayment(cart.checkout)?[]:cart.lines.filter(l => {
       const p = doc.products.find(p => p.id === l.productId);
-      return !visibleProduct(p) || sellingMethod(p) === 'in-store' || soldOut(p) || !p.variants.some(v => v.id === l.variantId) || !!flightIssue(p, l.selections);
+      return !visibleProduct(p) || sellingMethod(p) === 'in-store' || soldOut(p) || pickupUnavailable(p,cart.lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)) || !p.variants.some(v => v.id === l.variantId) || !!flightIssue(p, l.selections);
     });
     const checkoutLocked=checkoutHasPayment(cart.checkout)||cart.checkout?.busy===true;
     const reservedPickup=checkoutHasPayment(cart.checkout)&&cart.checkout.server.active&&cart.checkout.server.expiresAt>Date.now()?cart.checkout.server.pickup:null;
@@ -975,6 +992,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
                     {},
                     h("h3", {}, bound(l.p,"name",l.p.name)),
                     sellingMethod(l.p) === 'in-store' || soldOut(l.p) || !visibleProduct(l.p) ? h('p', { class: 'availability-status' }, sellingMethod(l.p) === 'in-store' ? rrText("copy_b4792a9aafde",'Available in store only') : soldOut(l.p) ? rrText("copy_885541125074",'Sold Out') : rrText("copy_a7a12ab902b5",'Unavailable')) : null,
+                    !checkoutHasPayment(cart.checkout)&&pickupUnavailable(l.p,lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0))?h('p',{class:'availability-status',role:'status','data-pickup-unavailable':true},breadDeadlinePassed(l.p)?'Ordering deadline passed — no eligible upcoming pickup. Remove this item to continue with the rest of your basket.':'No eligible pickup is available for this item and quantity. Reduce the quantity or remove it to continue.'):null,
                     h("p", {}, [(isFlight(l.p)?rrFormat("copy_de8a5427103f","Per flight: {value1}",[flightSummary(l.p, l.selections)]):bound(l.v,"name",l.v.name))," · ",money(flightPrice(l.p, l.v))]),
                     isFlight(l.p) ? button(rrText("copy_a54011b613ce",'Edit selections'), event => openFlightEditor(l, event.currentTarget), { class: 'text-button', 'data-edit-flight': l.lineId || '', disabled: orderSubmitting }) : null,
                     flightIssue(l.p, l.selections) ? h('p', { class: 'availability-status', role: 'status' }, flightIssue(l.p, l.selections)) : null,
@@ -1293,7 +1311,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       (result.revision === revision && result.availabilityRevision < availabilityRevision))) return;
     const storyVisibilityChanged=!visualPreview&&(result.ourStoryEnabled===true)!==ourStoryEnabled;
     const changed = result.id !== workspace || result.revision !== revision;
-    if (!force && !changed && !storyVisibilityChanged && result.availabilityRevision === availabilityRevision && JSON.stringify(result.document.pickups) === JSON.stringify(doc.pickups) && JSON.stringify(result.document.orderingDeadlines) === JSON.stringify(doc.orderingDeadlines)) {
+    if (!force && !changed && !storyVisibilityChanged && result.availabilityRevision === availabilityRevision && JSON.stringify(result.document.pickups) === JSON.stringify(doc.pickups) && JSON.stringify(result.document.orderingDeadlines) === JSON.stringify(doc.orderingDeadlines) && JSON.stringify(result.document.products.map(p=>p.orderingAvailability))===JSON.stringify(doc.products.map(p=>p.orderingAvailability))) {
       await refreshCheckout();
       if (experience && await customer.refresh(false)) render();
       else if(cart.checkout?.ref)render();

@@ -8,13 +8,14 @@
   "parentSourceBranch": "feature/roost-coordinated-release",
   "parentSourceCommit": "431f0ffae1a88ba5fd96f03025f18d9292c9ddb1",
   "productionDeploymentAuthorized": false,
-  "release": "coordinated-pickups-beta-2",
+  "release": "product-availability-warning-beta-1",
   "status": "beta-ready",
   "baselineWorker": 97,
   "baselineVersionId": "e9e90aba-9538-41a9-8c88-d18bd0114685",
-  "candidateSHA256": "bd685559d33866de430ce374130a2c559599e3f2533b97b573cf7195203040a2",
-  "candidateBytes": 3101760,
+  "candidateSHA256": "605204114e2a58c920be49864b8824a369bcc9af06fcd7032ee6e8ef16f06c32",
+  "candidateBytes": 3106032,
   "sourceBaselineCommit": "977ab7a235808d710b13b7ecf1e366d79e7a7a95",
-  "hostedBetaSHA256": "25ee54d8012cd98db824b91a4c2917c51f98e0b6aabf3d15ec578a68563506b4",
-  "existingBetaHost": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev"
+  "hostedBetaSHA256": "15675e688c7c827a86d43a215805fd53e424fe6c50fb5e4276f992cf80985c9f",
+  "existingBetaHost": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev",
+  "sourceBaseCommit": "460af49"
 }

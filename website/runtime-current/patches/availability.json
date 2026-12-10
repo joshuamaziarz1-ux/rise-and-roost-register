@@ -1,0 +1,60 @@
+{
+  "owner": "availability",
+  "operations": [
+    {
+      "target": "server",
+      "old": "  doc.pickups = doc.pickups.filter(future);",
+      "new": "  // Read-only eligibility metadata: reuse assigned policy, approvals and capacity accounting.\n  for(const product of doc.products){\n    const original=normalizeSellingMethod(document.products.find(p=>p.id===product.id)),mode=inventoryMode(original);\n    const physical=Math.max(0,original.stock-(units.get(original.id)||0));\n    const windows=doc.orderingPaused||original.soldOut||original.hidden||sellingMethod(original)==='in-store'?[]:doc.pickups.flatMap(p=>{\n      if(p.closed||p.capacity<=0||managed&&!bookingAllowed(ledger,p)||localInstant(p.date,p.start)<=now)return [];\n      const used=mode==='production'?perDate.get(p.date+':'+original.id)||0:perPickup.get(p.id+':'+original.id)||0;\n      const quantityAvailable=Math.max(0,Math.min(mode==='production'?Infinity:physical,mode==='physical'?Infinity:productionLimit(original,p,document.pickups)-used));\n      return quantityAvailable>0?[{id:p.id,startAt:localInstant(p.date,p.start),cutoffAt:rrProductDeadline(p,original,document).cutoffAt,quantityAvailable}]:[];\n    });\n    product.orderingAvailability={policy:rrOrderingFamily(original,document),windows,eligiblePickupIds:windows.filter(w=>w.cutoffAt>now).map(w=>w.id)};\n  }\n  doc.pickups = doc.pickups.filter(future);"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "  const add = (product, variant, qty = 1, selections) => {",
+      "new": "  const pickupUnavailable=(p,qty=1)=>!!p?.orderingAvailability&&!p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=qty);\n  const breadDeadlinePassed=p=>p?.orderingAvailability?.policy==='bread'&&pickupUnavailable(p)&&p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt<=calendarNow()&&w.quantityAvailable>0);\n  function kitchenNote(){\n    if(document.querySelector('[data-kitchen-note]'))return;\n    const previous=document.activeElement,close=button('Continue Shopping',()=>{dialog.close();if(path!=='/shop')navigate('/shop');},{class:'primary-link'});\n    const dialog=h('dialog',{class:'flight-dialog','data-kitchen-note':true,'aria-labelledby':'kitchen-note-title','aria-describedby':'kitchen-note-message'},\n      h('h2',{id:'kitchen-note-title',style:{paddingRight:0}},'A little note from our kitchen'),\n      h('div',{id:'kitchen-note-message'},h('p',{},'Our ordering deadline for sourdough bread and other sourdough goodies has passed for this week. Please check back next week for more freshly baked goodness!'),h('p',{},'Thank you for supporting our little business!')),close);\n    dialog.addEventListener('close',()=>{dialog.remove();if(previous?.isConnected)previous.focus();},{once:true});document.body.append(dialog);dialog.showModal();close.focus();\n  }\n  let addAvailabilityPending=false;\n  const add = async (product, variant, qty = 1, selections) => {"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "    if (orderSubmitting) return;\n    if (!visibleProduct(product) || sellingMethod(product) === 'in-store' || soldOut(product)) {",
+      "new": "    if (orderSubmitting||addAvailabilityPending) return;\n    addAvailabilityPending=true;\n    try{await load(true);}catch(error){notify('We could not confirm pickup availability. Your basket is unchanged. Please reconnect and try again.',true);return;}finally{addAvailabilityPending=false;}\n    product=doc.products.find(p=>p.id===product.id);variant=product?.variants.find(v=>v.id===variant.id);\n    if(breadDeadlinePassed(product)){kitchenNote();return;}\n    const quantity=cart.lines.filter(l=>l.productId===product?.id).reduce((n,l)=>n+l.qty,0)+qty;\n    if(pickupUnavailable(product,quantity)){notify('No eligible pickup is currently available for this item and quantity. Your basket is unchanged.',true);return;}\n    if (!variant||!visibleProduct(product) || sellingMethod(product) === 'in-store' || soldOut(product)) {"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "          button(soldOut(p) ? rrText(\"copy_885541125074\",'Sold Out') : isFlight(p) ? rrText(\"copy_5a55507e04c0\",'Choose flavors') : rrText(\"copy_642f0f574bb5\",\"Add to basket\"), () => add(p, isFlight(p) ? p.variants[0] : selected), { class: \"primary-link\", disabled: soldOut(p) || ((isPreview || editing) && !visualPreview), \"aria-label\": soldOut(p) ? p.name + \" is sold out\" : isFlight(p) ? \"Choose flavors for \" + p.name : \"Add \" + p.name + \" to basket\" })) : null,",
+      "new": "          button((soldOut(p)&&!breadDeadlinePassed(p)) ? rrText(\"copy_885541125074\",'Sold Out') : isFlight(p) ? rrText(\"copy_5a55507e04c0\",'Choose flavors') : rrText(\"copy_642f0f574bb5\",\"Add to basket\"), () => add(p, isFlight(p) ? p.variants[0] : selected), { class: \"primary-link\", disabled: (soldOut(p)&&!breadDeadlinePassed(p)) || ((isPreview || editing) && !visualPreview), \"aria-label\": (soldOut(p)&&!breadDeadlinePassed(p)) ? p.name + \" is sold out\" : isFlight(p) ? \"Choose flavors for \" + p.name : \"Add \" + p.name + \" to basket\" })) : null,"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "      soldOut(p)\n        ? rrText",
+      "new": "      soldOut(p)&&!breadDeadlinePassed(p)\n        ? rrText"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "          soldOut(p) || ((isPreview || editing) && !visualPreview),",
+      "new": "          soldOut(p)&&!breadDeadlinePassed(p) || ((isPreview || editing) && !visualPreview),"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "        isFlight(p) && !inStore ? flightPicker(",
+      "new": "        isFlight(p) && !inStore && !breadDeadlinePassed(p) ? flightPicker("
+    },
+    {
+      "target": "/app.mjs",
+      "old": "!visibleProduct(l.p) || sellingMethod(l.p) === 'in-store' || soldOut(l.p) || !!flightIssue(l.p, l.selections) ||",
+      "new": "!visibleProduct(l.p) || sellingMethod(l.p) === 'in-store' || soldOut(l.p) || pickupUnavailable(l.p,lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)) || !!flightIssue(l.p, l.selections) ||"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "return !visibleProduct(p) || sellingMethod(p) === 'in-store' || soldOut(p) || !p.variants.some",
+      "new": "return !visibleProduct(p) || sellingMethod(p) === 'in-store' || soldOut(p) || pickupUnavailable(p,cart.lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)) || !p.variants.some"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "                    h(\"p\", {}, [(isFlight(l.p)?rrFormat",
+      "new": "                    !checkoutHasPayment(cart.checkout)&&pickupUnavailable(l.p,lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0))?h('p',{class:'availability-status',role:'status','data-pickup-unavailable':true},breadDeadlinePassed(l.p)?'Ordering deadline passed \u2014 no eligible upcoming pickup. Remove this item to continue with the rest of your basket.':'No eligible pickup is available for this item and quantity. Reduce the quantity or remove it to continue.'):null,\n                    h(\"p\", {}, [(isFlight(l.p)?rrFormat"
+    },
+    {
+      "target": "/app.mjs",
+      "old": "JSON.stringify(result.document.orderingDeadlines) === JSON.stringify(doc.orderingDeadlines))",
+      "new": "JSON.stringify(result.document.orderingDeadlines) === JSON.stringify(doc.orderingDeadlines) && JSON.stringify(result.document.products.map(p=>p.orderingAvailability))===JSON.stringify(doc.products.map(p=>p.orderingAvailability)))"
+    }
+  ]
+}

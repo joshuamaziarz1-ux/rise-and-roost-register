@@ -1,9 +1,9 @@
 {
-  "sha256": "25ee54d8012cd98db824b91a4c2917c51f98e0b6aabf3d15ec578a68563506b4",
-  "bytes": 7556123,
-  "gzipBytes": 1749234,
+  "sha256": "15675e688c7c827a86d43a215805fd53e424fe6c50fb5e4276f992cf80985c9f",
+  "bytes": 7560395,
+  "gzipBytes": 1750436,
   "staticTextResources": 51,
-  "candidateSHA256": "bd685559d33866de430ce374130a2c559599e3f2533b97b573cf7195203040a2",
+  "candidateSHA256": "605204114e2a58c920be49864b8824a369bcc9af06fcd7032ee6e8ef16f06c32",
   "assetsBindingRetained": true,
   "staticTextPaths": [
     "/studio-pin.mjs",
