@@ -1,0 +1,147 @@
+/* Rise & Roost Studio design standard — derived from production Ready for Pickup.
+   Loaded only by Studio; selectors never style the customer document or preview iframe. */
+.management {
+ --studio-paper:#faf7f0;--studio-card:#fffdf7;--studio-sage:#eef2e8;--studio-border:#c9d2bf;
+ --studio-forest:#314d3a;--studio-action:#3e5946;--studio-ink:#263b30;--studio-muted:#697468;
+ --studio-serif:Georgia,serif;--studio-sans:system-ui,sans-serif;
+ --studio-text:16px;--studio-small:15px;--studio-label:18px;--studio-title:22px;
+ --studio-page-title:34px;--studio-card-padding:18px;--studio-card-radius:9px;--studio-control-radius:7px;
+ --studio-touch:48px;--studio-check:28px;--studio-gap:12px;--studio-card-gap:14px;
+ --ms-green:var(--studio-action);--ms-ink:var(--studio-ink);--ms-muted:var(--studio-muted);--ms-paper:var(--studio-paper);
+ font:var(--studio-text)/1.6 var(--studio-sans);background:var(--studio-paper);color:var(--studio-ink);
+}
+.management :is(.ms-main,.ms-main>*,.ms-panel,.ms-product,.ms-menu,.ms-two,.rr-library,.rr-visual-editor){min-width:0}
+.management :is(h1,h2,h3){font-family:var(--studio-serif);line-height:1.25;overflow-wrap:anywhere}
+.management h1{font-size:var(--studio-page-title)}
+.management :is(h2,.rr-studio-heading){font-size:var(--studio-title)}
+.management h3{font-size:20px}
+.management :is(p,li){line-height:1.65}
+.management.management :is(button,a.ms-primary,a.ms-secondary,.rr-visual-toolbar button,.rr-context-panel button){min-height:var(--studio-touch);font-size:var(--studio-text);line-height:1.4;border-radius:var(--studio-control-radius);padding:12px 18px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.management :is(button,input,select,textarea,a):focus-visible{outline:3px solid #789374;outline-offset:3px}
+.management :is(input,select,textarea){font:var(--studio-text)/1.5 var(--studio-sans);max-width:100%;min-width:0}
+.management :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:var(--studio-touch);border-radius:var(--studio-control-radius)}
+.management .field{font-size:var(--studio-label);line-height:1.5;margin:16px 0}
+.management .field :is(input,select,textarea){font-size:var(--studio-text)}
+.management input:is([type=checkbox],[type=radio]){width:var(--studio-check);height:var(--studio-check);min-width:var(--studio-check);min-height:var(--studio-check);flex:none;accent-color:#405c49;margin:8px;cursor:pointer}
+.management :is(.field:has(input[type=checkbox]),.field:has(input[type=radio]),.rr-ready-check,.rr-kitchen-check,.rr-kitchen-filter){min-height:var(--studio-touch);gap:10px;font-size:var(--studio-label)}
+.management :is(.ms-panel,.rr-studio-card,.ms-order-card,.rr-ready-row,.rr-kitchen-group,.rr-library-panel,.rr-library-card,.ms-metric){background:var(--studio-card);border:1px solid var(--studio-border);border-radius:var(--studio-card-radius);padding:var(--studio-card-padding);margin-block:var(--studio-card-gap)}
+.management .ms-product-grid :is(.ms-product,.ms-panel),.management .ms-metric{margin:0}
+.management :is(.ms-heading,.ms-row,.ms-actions,.ms-form-actions,.rr-library-tools,.rr-library-actions){gap:var(--studio-gap)}
+.management :is(.ms-note,.ms-empty,.small-note,.ms-audit,small,.ms-pill,.rr-visual-editor>p,.rr-context-panel small){font-size:var(--studio-small);line-height:1.6}
+.management :is(.ms-note,.ms-empty){color:var(--studio-muted)}
+.management .ms-text{font-size:var(--studio-text);min-height:var(--studio-touch)}
+.management .ms-pill{display:inline-block;background:var(--studio-sage);color:var(--studio-forest);padding:6px 10px;border-radius:20px}
+.management .ms-audit{gap:8px;padding:16px 0}
+.management :is(.ms-line,.ms-report-row){padding:16px 0;gap:var(--studio-gap)}
+.management .ms-line :is(strong,.rr-studio-important),.management .rr-studio-total{font-size:var(--studio-label)}
+.management [aria-label="Order details"] p{font-size:var(--studio-text)!important}
+.management .ms-menu{padding:16px;min-height:64px;border:1px solid var(--studio-border);border-radius:var(--studio-card-radius);background:var(--studio-card);margin:10px 0}
+.management .ms-menu :is(span,strong){font-size:var(--studio-text)}
+.management .ms-metrics{gap:14px}
+.management .ms-metric{gap:10px}
+.management .ms-metric span{font-size:var(--studio-text);line-height:1.45}
+.management .ms-metric strong{font-size:28px}
+.management .ms-sales{border-radius:var(--studio-card-radius)}
+.management .ms-sales small{font-size:var(--studio-small)}
+.management .ms-chips{flex-wrap:wrap;overflow:visible;gap:10px}
+.management .ms-chips button,.management .ms-ranges button{font-size:var(--studio-text);min-height:var(--studio-touch);flex-shrink:1}
+.management .ms-sidebar nav button{font-size:var(--studio-text);min-height:var(--studio-touch);padding:10px 12px}
+.management .ms-sidebar nav .ms-subnav{font-size:var(--studio-small);padding-left:32px}
+.management #management-connection,.management #management-updates{font-size:var(--studio-small)!important;line-height:1.4}
+.management .ms-top{flex-wrap:wrap;gap:12px}
+.management .ms-history .ms-history-button{font-size:var(--studio-small);min-height:var(--studio-touch);border-radius:var(--studio-control-radius)}
+.management .ms-main>.ms-edit,.management .ms-edit{width:100%;max-width:860px}
+.management .ms-two{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.management .ms-clock legend{font-size:var(--studio-label)}
+.management .ms-clock .field{font-size:var(--studio-text)}
+.management .ms-form-actions{background:var(--studio-card);gap:12px}
+.management .ms-photo :is(img,video),.management .ms-content-photo{max-width:100%;height:auto}
+.management input[type=file]{width:100%;max-width:100%;min-height:var(--studio-touch);font-size:var(--studio-text);padding:8px}
+.management .ms-photo input[type=file]{max-width:480px}
+.management .ms-order-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--studio-card-gap)}
+.management .ms-order-card{display:block;margin:0;text-align:left}
+.management .rr-studio-order-heading,.management .rr-studio-order-footer{display:flex;gap:var(--studio-gap);justify-content:space-between;align-items:center;flex-wrap:wrap}
+.management .rr-studio-order-heading h2{font-size:var(--studio-title);margin:0;font-weight:400}
+.management .rr-studio-order-number{font-size:var(--studio-text);color:var(--studio-forest);display:inline-flex;align-items:center;min-height:32px;text-decoration:underline}
+.management .rr-studio-order-products{padding-left:22px;margin:12px 0;line-height:1.65}
+.management .rr-studio-order-products li{padding:3px 0}
+.management .rr-studio-order-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.management .rr-studio-order-pickup{margin:0;font-size:var(--studio-text)}
+.management .rr-studio-order-footer{border-top:1px solid var(--studio-border);padding-top:14px;margin-top:14px}
+.management .rr-studio-order-footer :is(strong,button){font-size:var(--studio-label)}
+.management .rr-ready-row h2{font-size:var(--studio-title)}
+.management .rr-ready-row{padding:var(--studio-card-padding);border-color:var(--studio-border);border-radius:var(--studio-card-radius);background:var(--studio-card)}
+.management .rr-ready-number{font-size:var(--studio-text)}
+.management .rr-kitchen-group h2{font-size:24px}
+.management .rr-kitchen-progress{font-size:var(--studio-label)}
+.management .rr-library-panel,.management .rr-library-card{padding:var(--studio-card-padding);border-color:var(--studio-border);border-radius:var(--studio-card-radius);background:var(--studio-card)}
+.management .rr-library h2{font-size:var(--studio-title)}
+.management .rr-library :is(input,select,textarea){font-size:var(--studio-text);min-width:0}
+.management .rr-library .small-note{font-size:var(--studio-small)}
+.management .ms-order-name{white-space:normal;overflow:visible;font-size:var(--studio-text);line-height:1.4}
+.management .ms-order-hidden,.management .ms-order-name small{font-size:var(--studio-small)}
+.management .ms-order-item{min-height:60px;padding-block:8px}
+.management .ms-order-category{min-height:var(--studio-touch);font-size:var(--studio-text)}
+.management .ms-order-handle,.management .ms-order-arrow{padding:0;min-width:44px;min-height:var(--studio-touch)}
+.management.management button:is(.ms-order-arrow,.ms-order-handle){font-size:22px}
+.management .ms-category-text{font-size:var(--studio-small)}
+.management .ms-order-status,.management .ms-category-empty{font-size:var(--studio-small)}
+.management .rr-visual-toolbar{background:var(--studio-card);border-color:var(--studio-border);border-radius:var(--studio-card-radius);gap:10px}
+.management .rr-visual-toolbar .field{font-size:var(--studio-text)}
+.management .rr-context-panel{background:var(--studio-card);border-color:var(--studio-border);border-radius:var(--studio-card-radius);font-size:var(--studio-text)}
+.management .rr-context-panel .field{font-size:var(--studio-label)}
+.management .rr-context-panel textarea{font-size:var(--studio-text)}
+.management .rr-visual-editor>p[role=status]{font-size:var(--studio-small)!important}
+.management .ms-flight-config{border-radius:var(--studio-card-radius);border-color:var(--studio-border);background:var(--studio-card)}
+.management .ms-help-topic :is(p,li){font-size:var(--studio-text)}
+.management .ms-help-category>summary{font-size:var(--studio-label);min-height:var(--studio-touch)}
+/* Reusable Studio dialog tokens are inherited without touching customer preview documents. */
+.rr-context-panel,.ms-content-preview{--studio-card:#fffdf7;--studio-border:#c9d2bf;--studio-text:16px;--studio-label:18px;--studio-touch:48px;font-family:system-ui,sans-serif}
+.ms-content-preview{background:var(--studio-card);border-radius:9px;border-color:var(--studio-border);font-size:var(--studio-text);max-width:calc(100vw - 24px)}
+.ms-content-preview :is(button,input,select,textarea){font-size:var(--studio-text);min-height:var(--studio-touch)}
+@media(max-width:900px){
+ .management{--studio-page-title:30px;--studio-title:21px;--studio-card-padding:14px}
+ .management .ms-main{padding:18px 16px calc(100px + env(safe-area-inset-bottom))}
+ .management .ms-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .management .ms-metric{padding:14px;gap:8px}
+ .management .ms-metric span{font-size:var(--studio-small)}
+ .management .ms-metric strong{font-size:26px}
+ .management .ms-welcome p{font-size:var(--studio-text)}
+ .management .ms-top{padding:10px 16px;gap:10px}
+ .management .ms-top .ms-text{font-size:var(--studio-small);max-width:none;padding:8px}
+ .management #management-connection{max-width:110px}
+ .management .ms-mobile-brand{min-width:0;flex:1 1 165px}
+ .management .ms-mobile-brand small{font-size:12px}
+ .management .ms-bottom{padding-inline:5px}
+ .management .ms-bottom button{white-space:nowrap;overflow-wrap:normal;word-break:normal;min-width:0;font-size:13px;min-height:54px;padding:8px 3px;line-height:1.3}
+ .management .ms-history{flex-basis:auto}
+ .management .ms-product-grid{grid-template-columns:minmax(0,1fr)}
+ .management .ms-heading>button{font-size:var(--studio-text)}
+ .management .ms-form-actions{bottom:70px;padding:14px 0}
+}
+@media(max-width:600px){
+ .management .ms-two,.management .rr-library-form,.management .rr-library-filters{grid-template-columns:minmax(0,1fr);gap:12px}
+ .management .ms-order-actions{gap:10px}
+ .management .ms-rearrange .ms-order-item{grid-template-columns:44px 32px minmax(0,1fr) 44px 44px;gap:6px;padding:8px 6px}
+ .management .ms-rearrange .ms-order-category{grid-column:3/6;min-height:48px}
+ .management .ms-order-name{font-size:var(--studio-small)}
+ .management .ms-category-heading{grid-template-columns:44px minmax(0,1fr) 65px 58px;gap:6px}
+ .management .ms-category-heading h2{font-size:21px}
+ .management .ms-category-heading .ms-category-text{padding:8px 4px}
+ .management .ms-flight-option{gap:8px}
+ .management .ms-flight-option button{padding:4px;min-width:44px}
+ .management .rr-studio-order-footer>button{width:100%}
+ .management .rr-visual-toolbar button{flex:1 1 125px}
+ .management .rr-visual-toolbar .field{min-width:0;width:100%;max-width:100%;flex-basis:100%}
+ .management .rr-visual-toolbar .field select{width:100%;max-width:100%}
+ .management .rr-context-panel{width:calc(100vw - 24px);right:12px;bottom:12px;padding:14px;max-height:50dvh}
+ .management .rr-ready-row h2{font-size:var(--studio-title)}
+ .management .rr-library-actions{align-items:stretch}
+}
+@media print{
+ .management .ms-order-cards{display:block}
+ .management .ms-order-card{break-inside:avoid;background:white;border-color:#999;margin:12px 0;color:black}
+ .management .rr-studio-order-footer{border-color:#999}
+ .management .rr-studio-order-number{color:black;text-decoration:none}
+ .management .ms-main{padding:0}
+}

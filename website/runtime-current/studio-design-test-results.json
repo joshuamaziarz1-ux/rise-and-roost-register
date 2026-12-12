@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "candidateSHA256": "080d5f6b252a69d0413291f38650e81bf64eb9cbdfbfb3745b4eecfa3e22193f",
+  "visualChecks": 82,
+  "pickupCompletionChecks": 14,
+  "backgroundInteractionChecks": 22,
+  "browserCoverage": [
+    "desktop Chromium",
+    "desktop WebKit",
+    "iPhone WebKit",
+    "320px narrow screens"
+  ],
+  "sectionsReviewed": 21,
+  "knownBaselineWarnings": [
+    {
+      "device": "iphone-webkit",
+      "message": "ResizeObserver loop completed with undelivered notifications.",
+      "existingInWorker103": true
+    }
+  ],
+  "scope": {
+    "passed": true,
+    "changedAssets": [
+      "/management.mjs",
+      "/ready-pickups.mjs",
+      "/management-theme.css"
+    ],
+    "serverExecutablePrefixAndSuffixUnchanged": true,
+    "publicWebsiteModulesUnchanged": true,
+    "noDatabaseOrBusinessLogicChanges": true
+  },
+  "noProductionOrdersPaymentsEmailsCreated": true
+}

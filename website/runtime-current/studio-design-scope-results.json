@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "changedAssets": [
+    "/management.mjs",
+    "/ready-pickups.mjs",
+    "/management-theme.css"
+  ],
+  "serverExecutablePrefixAndSuffixUnchanged": true,
+  "publicWebsiteModulesUnchanged": true,
+  "noDatabaseOrBusinessLogicChanges": true
+}
