@@ -10,3 +10,5 @@ These are permanent requirements for all future Studio updates.
 - New modules with independent storage must perform versioned, non-overlapping background reads and update only safe list regions. Preserve active module forms and filter controls.
 - Checkmarks never verify payment, complete collection, change order status or send customer notifications. Preserve existing authentication, idempotency, CAS, checkout, weekly schedule, capacity, email and historical separate-pickup behavior.
 - Changes affecting refresh or interactive state require local desktop and iPhone WebKit tests across multiple automatic cycles, including incoming updates during editing, stale/failed requests and authentication renewal. Do not create real customer orders, payments or emails for testing.
+
+- Studio-only resources under `/studio*` share the existing Cloudflare Access protection. Unsigned production smoke tests must verify denial/redirect for these resources; verify their exact deployed code through the authenticated Cloudflare version readback. Do not weaken authentication to make a public smoke test fetch a private resource.
