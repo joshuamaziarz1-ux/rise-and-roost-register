@@ -1,0 +1,30 @@
+from pathlib import Path
+import json
+R=Path('/workspace/mixed-pickups');W=R/'workstreams/pickup-completion';ops=[]
+def op(t,o,n):ops.append(dict(target=t,old=o,new=n))
+shared=(W/'ready-data.mjs').read_text();op('/ready-data.mjs',None,shared);op('/ready-pickups.mjs',None,(W/'ready-pickups.mjs').read_text())
+op('server','async function managementApi(',shared.replace('export ','')+'\nasync function managementApi(')
+op('server','  if(path==="/api/manage/ordering-deadlines"){',(W/'handler.mjs').read_text()+'  if(path==="/api/manage/ordering-deadlines"){')
+op('server',"ready: ledger2.orders.filter((o) => o.status === \"ready\" && !o.resolution).length,","ready: new Set(rrReadyEntries(ledger2.orders).map(r=>r.id)).size,")
+op('server','        scheduledOrders:rrPickupOrders(ledger2),',"        scheduledOrders:rrPickupOrders(ledger2),\n        pickupCompletionNotice:(()=>{const b=(m2.pickupCompletionBatches||[]).find(b=>b.expiresAt>now&&b.items.some(i=>!i.undoneAt));return b?{kind:'complete',succeeded:b.items.filter(i=>!i.undoneAt).map(i=>i.key),failures:[],undoToken:b.token,expiresAt:b.expiresAt}:null})(),")
+op('server','const history = terminal && !unresolved',"const history = order.status==='picked-up' || terminal && !unresolved")
+op('server',"result.history=values.every(v=>v.history)&&!order.dispute?.open;", "result.history=order.status==='picked-up'||values.every(v=>v.history)&&!order.dispute?.open;")
+# Existing ready/preparing emails must refer only to remaining scheduled pickups.
+op('server','order.pickupGroups?order.pickupGroups.map(g=>',"order.pickupGroups?(event2==='ready'||event2==='preparing'?order.pickupGroups.filter(g=>!g.resolution&&!['picked-up','canceled'].includes(g.status)):order.pickupGroups).map(g=>")
+op('/management.mjs',"import{studioStability", "import{readyPickups}from'./ready-pickups.mjs';\nimport{studioStability")
+op('/management.mjs',"  let weeklyContentPath='';", "  const pickupSelection=new Set();let pickupNotice=null;\n  async function completePickups(rows){pickupNotice={kind:'saving'};const result=await send('pickup-complete',{items:rows.map(r=>({id:r.id,orderVersion:r.orderVersion,...r.pickupGroupId?{pickupGroupId:r.pickupGroupId,pickupGroupVersion:r.pickupGroupVersion}:{}}))},{successMessage:'Pickup results saved.'});if(result){pickupNotice=result.result.pickupCompletion;for(const key of [...(pickupNotice.succeeded||[]),...(pickupNotice.already||[])])pickupSelection.delete(key);render()}else{pickupNotice={kind:pending?'unconfirmed':'failed'};render()}}\n  async function undoPickups(undoToken){pickupNotice={kind:'saving'};const result=await send('pickup-complete-undo',{undoToken},{successMessage:'Pickup correction saved.'});if(result){pickupNotice=result.result.pickupCompletion;render()}else{pickupNotice={kind:pending?'unconfirmed':'failed'};render()}}\n  const readyList=()=>readyPickups({data,selected:pickupSelection,busy:busy||!!pending,notice:pickupNotice,toggle:(key,value)=>{if(value)pickupSelection.add(key);else pickupSelection.delete(key);render()},selectAll:value=>{pickupSelection.clear();if(value)for(const r of rrReadyClient())if(r.canCollect)pickupSelection.add(r.key);render()},complete:completePickups,undo:undoPickups,history:()=>go('Orders','','history'),openOrder:id=>go('Orders',id)});\n  let weeklyContentPath='';")
+op('/management.mjs',"import{readyPickups}from'./ready-pickups.mjs';", "import{rrReadyEntries}from'./ready-data.mjs';\nimport{readyPickups}from'./ready-pickups.mjs';")
+op('/management.mjs',"  const pickupSelection=new Set();", "  const rrReadyClient=()=>rrReadyEntries(data.orders);\n  const pickupSelection=new Set();")
+op('/management.mjs',"  function orders() {", "  function orders() {\n    if(!selection&&filter==='ready')return readyList();")
+op('/management.mjs',"          data = confirmed;","          data = confirmed;if(status.result?.pickupCompletion)pickupNotice=status.result.pickupCompletion;")
+op('/management.mjs',"metric('Ready for Pickup', a.ready, 'Orders', 'ready')", "metric('Ready for Pickup', a.ready, 'Orders/Ready', 'ready')")
+op('/management.mjs',"view === 'Orders/Kitchen' ? kitchen() :", "view === 'Orders/Ready' ? readyList() : view === 'Orders/Kitchen' ? kitchen() :")
+op('/management.mjs',"if ([...primary, ...secondary, 'Orders/Kitchen'", "if ([...primary, ...secondary, 'Orders/Ready', 'Orders/Kitchen'")
+op('/management.mjs',"views: [...primary, ...secondary, 'Orders/Kitchen'", "views: [...primary, ...secondary, 'Orders/Ready', 'Orders/Kitchen'")
+op('/management.mjs',"button(label, () => { filter = value; render(); },", "button(label, () => {if(value==='ready'){go('Orders/Ready');return;} filter = value; render(); },")
+op('/management.mjs',"button(label, () => go(label), { 'aria-current': view === label ?", "button(label, () => go(label), { 'aria-current': view === label || label==='Orders'&&view.startsWith('Orders/') ?")
+op('/management.mjs',"label==='Orders'&&view==='Orders/Kitchen'", "label==='Orders'&&view.startsWith('Orders/')")
+op('/studio-stability.mjs',"const atCursor=existing===cursor;","const atCursor=!!existing&&existing===cursor;")
+# A selection is view state, not an unsaved form. It remains in the Set across background updates.
+op('/studio-stability.mjs',"!e.target.closest?.('.rr-library')", "!e.target.closest?.('.rr-library,.rr-ready')")
+(W/'patch.json').write_text(json.dumps(dict(owner='pickup-completion',operations=ops),indent=2))

@@ -12,3 +12,5 @@ These are permanent requirements for all future Studio updates.
 - Changes affecting refresh or interactive state require local desktop and iPhone WebKit tests across multiple automatic cycles, including incoming updates during editing, stale/failed requests and authentication renewal. Do not create real customer orders, payments or emails for testing.
 
 - Studio-only resources under `/studio*` share the existing Cloudflare Access protection. Unsigned production smoke tests must verify denial/redirect for these resources; verify their exact deployed code through the authenticated Cloudflare version readback. Do not weaken authentication to make a public smoke test fetch a private resource.
+
+- Ready for Pickup checkboxes select targets only. Collection requires the explicit Picked Up action; do not infer collection from selections or kitchen checkmarks. Preserve versioned/idempotent bulk results, independent historical pickup groups and safe Undo without changing payment verification or customer financial records.

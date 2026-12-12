@@ -3,7 +3,7 @@ export const STUDIO_ACTIVE_POLL_MS=15000,STUDIO_IDLE_POLL_MS=60000;
 export function studioStability(root){
  let dirty=false,composing=false,dragging=false,lastInteraction=Date.now(),route='',painted=false;
  const expanded=new Map();
- const touched=e=>{lastInteraction=Date.now();if(e.type==='input'||e.type==='change')if(!e.target.closest?.('.rr-library')&&e.target.matches?.('input:not([type=search]),textarea,select,[contenteditable=true]'))dirty=true};
+ const touched=e=>{lastInteraction=Date.now();if(e.type==='input'||e.type==='change')if(!e.target.closest?.('.rr-library,.rr-ready')&&e.target.matches?.('input:not([type=search]),textarea,select,[contenteditable=true]'))dirty=true};
  window.addEventListener('scroll',()=>lastInteraction=Date.now(),{passive:true});
  root.addEventListener('input',touched,true);root.addEventListener('change',touched,true);root.addEventListener('pointerdown',touched,true);root.addEventListener('keydown',touched,true);
  root.addEventListener('compositionstart',()=>composing=true,true);root.addEventListener('compositionend',()=>composing=false,true);root.addEventListener('dragstart',()=>dragging=true,true);root.addEventListener('dragend',()=>dragging=false,true);
@@ -34,7 +34,7 @@ export function studioStability(root){
   for(const fresh of [...next.childNodes]){
    const k=key(fresh);let existing=k?keyed.get(k):cursor&&!key(cursor)&&cursor.nodeName===fresh.nodeName?cursor:null;
    if(existing&&used.has(existing))existing=null;
-   let actual;const atCursor=existing===cursor;
+   let actual;const atCursor=!!existing&&existing===cursor;
    if(existing){used.add(existing);actual=patch(existing,fresh)}else actual=fresh;
    if(!atCursor&&actual!==cursor)old.insertBefore(actual,cursor);
    cursor=actual.nextSibling;

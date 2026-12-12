@@ -1,0 +1,125 @@
+{
+  "owner": "pickup-completion",
+  "operations": [
+    {
+      "target": "/ready-data.mjs",
+      "old": null,
+      "new": "export function rrReadyEntries(orders=[]){\n return orders.flatMap(order=>{\n  if(order.deletedAt||order.resolution||['canceled','picked-up'].includes(order.status))return [];\n  const split=Array.isArray(order.pickupGroups)&&order.pickupGroups.length>1;\n  const targets=split?order.pickupGroups:[{status:order.status,pickup:order.pickup,resolution:order.resolution}];\n  return targets.filter(g=>g.status==='ready'&&!g.resolution).map(g=>({key:JSON.stringify([order.id,split?g.id:'single']),id:order.id,orderVersion:order.version||1,...split?{pickupGroupId:g.id,pickupGroupVersion:g.version||1}:{},orderNumber:order.orderNumber||'RR-'+order.id.slice(0,16).toUpperCase(),customer:order.customer?.name||'Guest customer',pickup:g.pickup,lines:split?(g.lineIndexes||[]).map(i=>order.lines[i]).filter(Boolean):order.lines,total:order.total,canCollect:!!order.paymentVerifiedAt||order.paymentStatus==='not_required',split}));\n });\n}\n"
+    },
+    {
+      "target": "/ready-pickups.mjs",
+      "old": null,
+      "new": "import{h,button}from'./dom.mjs';import{money,pickupLabel}from'./model.mjs';import{rrReadyEntries}from'./ready-data.mjs';\nexport function readyPickups({data,selected,busy,notice,toggle,selectAll,complete,undo,history,openOrder}){\n if(!document.querySelector('style[data-ready-pickups]'))document.head.append(h('style',{'data-ready-pickups':true},`.rr-ready{max-width:1100px}.rr-ready-tools,.rr-ready-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.rr-ready-tools{margin:18px 0}.rr-ready-check{display:flex;align-items:center;gap:10px;font-size:18px;min-height:48px}.rr-ready input[type=checkbox]{width:28px;height:28px;min-width:28px;accent-color:#405c49;margin:8px}.rr-ready-row{border:1px solid #c9d2bf;border-radius:9px;background:#fffdf7;padding:18px;margin:14px 0}.rr-ready-row h2{font-size:22px;margin:0}.rr-ready-row p{margin:8px 0;overflow-wrap:anywhere}.rr-ready-row ul{padding-left:22px;line-height:1.65}.rr-ready-row button{min-height:48px}.rr-ready-notice{padding:14px 16px;background:#eef2e8;border:1px solid #c9d2bf;border-radius:8px;margin:16px 0}.rr-ready-notice button{min-height:44px;margin-left:12px}.rr-ready-errors{color:#713f29}.rr-ready-number{font-size:16px;color:#314d3a;text-decoration:underline}.rr-ready-row [data-collect]{min-width:130px}@media(max-width:600px){.rr-ready-row{padding:14px}.rr-ready-heading{align-items:flex-start}.rr-ready-check{flex:1;min-width:0}.rr-ready-row [data-collect]{width:100%}.rr-ready-tools>button{width:100%}.rr-ready-row h2{font-size:21px}}`));\n const rows=rrReadyEntries(data.orders),eligible=rows.filter(r=>r.canCollect);for(const key of [...selected])if(!rows.some(r=>r.key===key&&r.canCollect))selected.delete(key);\n const picked=eligible.filter(r=>selected.has(r.key)),all=h('input',{type:'checkbox',checked:eligible.length>0&&picked.length===eligible.length,disabled:busy||!eligible.length,onchange:e=>selectAll(e.target.checked), 'aria-label':'Select All'});all.indeterminate=picked.length>0&&picked.length<eligible.length;\n const saved=notice||data.management.pickupCompletionNotice;\n const notification=saved?h('section',{class:'rr-ready-notice',role:'status','aria-label':'Pickup completion result'},h('span',{},saved.kind==='saving'?'Saving pickup changes\u2026':saved.kind==='unconfirmed'?'Pickup changes are not confirmed yet. Your selections are kept; check connection to confirm the result.':saved.kind==='failed'?'Pickup changes were not saved. Review the message above and try again.':saved.kind==='undo'?(saved.succeeded?.length||0)+' pickup'+(saved.succeeded?.length===1?'':'s')+' restored to Ready for Pickup.':saved.succeeded?.length?(saved.succeeded.length+' pickup'+(saved.succeeded.length===1?'':'s')+' marked as picked up.'):saved.already?.length?'These pickups were already marked as picked up.':'No pickups were changed.'),saved.undoToken&&saved.expiresAt>Date.parse(data.now)?button('Undo',()=>undo(saved.undoToken),{class:'ms-secondary',disabled:busy}):null,saved.failures?.length?h('div',{class:'rr-ready-errors'},h('p',{},saved.failures.length+' pickup'+(saved.failures.length===1?' needs':'s need')+' attention:'),h('ul',{},saved.failures.map(f=>h('li',{},f.orderNumber+' \u2014 '+f.message)))):null):null;\n return h('section',{class:'rr-ready'},h('div',{class:'ms-heading'},h('h1',{},'Ready for Pickup'),button('View order history',history,{class:'ms-secondary'})),h('p',{},'Orders waiting to be collected.'),notification,\n rows.length?h('div',{class:'rr-ready-tools'},h('label',{class:'rr-ready-check'},all,'Select All'),button('Mark Selected as Picked Up'+(picked.length?' ('+picked.length+')':''),()=>complete(picked),{class:'ms-primary',disabled:busy||!picked.length})):null,\n rows.map(row=>h('article',{class:'rr-ready-row','data-studio-key':'ready:'+row.key},h('div',{class:'rr-ready-heading'},h('label',{class:'rr-ready-check'},h('input',{type:'checkbox',checked:selected.has(row.key),disabled:busy||!row.canCollect,'aria-label':'Select '+row.customer+' \u00b7 '+row.orderNumber,onchange:e=>toggle(row.key,e.target.checked)}),h('h2',{},row.customer)),button('Picked Up',()=>complete([row]),{class:'ms-primary','data-collect':true,'aria-label':'Mark '+row.customer+' '+row.orderNumber+' as Picked Up',disabled:busy||!row.canCollect})),h('a',{class:'rr-ready-number',href:'#Orders',onclick:e=>{e.preventDefault();openOrder(row.id)}},row.orderNumber),h('p',{},pickupLabel(row.pickup)),row.split?h('p',{class:'ms-note'},'Only the products scheduled for this pickup are listed.'):null,h('ul',{},row.lines.map(l=>h('li',{},l.qty+' \u00d7 '+l.name+(l.variant&&l.variant!=='Standard'?' \u00b7 '+l.variant:'')))),h('p',{},h('strong',{},'Order total: '+money(row.total))),!row.canCollect?h('p',{class:'ms-note'},'Verify payment or record cash received before completing this pickup.'):null)),\n !rows.length?h('p',{class:'ms-empty',role:'status'},\"You're all caught up \u2014 no orders are waiting for pickup.\"):null);\n}\n"
+    },
+    {
+      "target": "server",
+      "old": "async function managementApi(",
+      "new": "function rrReadyEntries(orders=[]){\n return orders.flatMap(order=>{\n  if(order.deletedAt||order.resolution||['canceled','picked-up'].includes(order.status))return [];\n  const split=Array.isArray(order.pickupGroups)&&order.pickupGroups.length>1;\n  const targets=split?order.pickupGroups:[{status:order.status,pickup:order.pickup,resolution:order.resolution}];\n  return targets.filter(g=>g.status==='ready'&&!g.resolution).map(g=>({key:JSON.stringify([order.id,split?g.id:'single']),id:order.id,orderVersion:order.version||1,...split?{pickupGroupId:g.id,pickupGroupVersion:g.version||1}:{},orderNumber:order.orderNumber||'RR-'+order.id.slice(0,16).toUpperCase(),customer:order.customer?.name||'Guest customer',pickup:g.pickup,lines:split?(g.lineIndexes||[]).map(i=>order.lines[i]).filter(Boolean):order.lines,total:order.total,canCollect:!!order.paymentVerifiedAt||order.paymentStatus==='not_required',split}));\n });\n}\n\nasync function managementApi("
+    },
+    {
+      "target": "server",
+      "old": "  if(path===\"/api/manage/ordering-deadlines\"){",
+      "new": "  if(path==='/api/manage/pickup-complete'||path==='/api/manage/pickup-complete-undo'){\n    if(actor.role!=='owner')bad5('Only a Studio owner can record collection.',403);\n    m.pickupCompletionBatches||=[];\n    const undo=path.endsWith('-undo'),changes=new Map(),failures=[],already=[],succeeded=[];\n    const originalVersions=new Map(ledger.orders.map(o=>[o.id,o.version||1]));\n    let batch;\n    if(undo){batch=m.pickupCompletionBatches.find(b=>b.token===input.undoToken);if(!batch||batch.expiresAt<=now)bad5('This Undo has expired. Open the order to review its collection history.',409);}\n    else{\n      if(!Array.isArray(input.items)||!input.items.length||input.items.length>100)bad5('Select between 1 and 100 pickups.');\n      if(input.items.some(i=>!i||typeof i.id!=='string'||i.id.length>100||!Number.isSafeInteger(i.orderVersion)||i.pickupGroupId!==undefined&&(typeof i.pickupGroupId!=='string'||!Number.isSafeInteger(i.pickupGroupVersion))))bad5('Choose current pickup records.');\n      const keys=input.items.map(i=>JSON.stringify([i.id,i.pickupGroupId||'single']));if(new Set(keys).size!==keys.length)bad5('Select each pickup only once.');\n      batch={token:opaque(),at,expiresAt:now+10*60000,items:[]};\n    }\n    const items=undo?batch.items.filter(i=>!i.undoneAt):input.items;\n    for(const item of items){\n      const o=ledger.orders.find(o=>o.id===item.id),key=JSON.stringify([item.id,item.pickupGroupId||'single']);\n      const fail=message=>failures.push({key,id:item.id,orderNumber:o?.orderNumber||item.orderNumber||'Order',message});\n      if(!o||o.deletedAt){fail('This order is no longer available.');continue;}\n      const split=rrMultiPickup(o),target=split?o.pickupGroups.find(g=>g.id===item.pickupGroupId):o;\n      if(!target||!split&&item.pickupGroupId){fail('The scheduled pickup changed. Refresh the list.');continue;}\n      if(!undo&&target.status==='picked-up'){already.push(key);continue;}\n      if(undo){\n        if(target.status!=='picked-up'||originalVersions.get(o.id)!==item.completedOrderVersion||split&&(target.version||1)!==item.completedGroupVersion){fail('This order changed after collection. Review it before correcting the pickup.');continue;}\n        target.status='ready';if(item.before.pickedUpAt===undefined)delete target.pickedUpAt;else target.pickedUpAt=item.before.pickedUpAt;\n        if(!split){if(item.before.archivedAt===undefined)delete o.archivedAt;else o.archivedAt=item.before.archivedAt;}\n        item.undoneAt=at;\n      }else{\n        if(o.status==='canceled'||o.resolution||target.resolution||target.status!=='ready'){fail('This pickup is no longer ready for collection.');continue;}\n        if(originalVersions.get(o.id)!==item.orderVersion||split&&(target.version||1)!==item.pickupGroupVersion){fail('This order changed. Refresh and try its pickup again.');continue;}\n        if(!o.paymentVerifiedAt&&o.paymentStatus!=='not_required'){fail('Verify payment or record cash received before completing this pickup.');continue;}\n        const saved={id:o.id,key,orderNumber:o.orderNumber,...split?{pickupGroupId:target.id}:{},before:{pickedUpAt:target.pickedUpAt,...!split?{archivedAt:o.archivedAt}:{}}};batch.items.push(saved);\n        target.status='picked-up';target.pickedUpAt=at;if(!split)o.archivedAt=at;\n      }\n      if(split)target.version=(target.version||1)+1;\n      changes.set(o.id,o);succeeded.push(key);\n      o.audit||=[];o.audit.push({action:undo?'Collection undone \u2014 pickup restored to Ready for Pickup':'Customer collection recorded',at,author:actor.name,operationId:input.operationId,...split?{pickupGroupId:target.id}:{}});\n    }\n    for(const o of changes.values()){\n      if(rrMultiPickup(o))rrSyncPickupParent(o,now);\n      o.version=(o.version||1)+1;\n      // Suppress only unsent pickup-stage reminders; receipts, payment records and email settings stay intact.\n      if(o.status==='picked-up')for(const n of o.notifications||[])if(['ready','preparing','forfeited'].includes(n.event)&&['queued','retry','quota_paused','failed','sending'].includes(n.status)){n.status='suppressed';n.suppressedAt=at;n.suppressionReason='Pickup collected';delete n.lease;delete n.leaseUntil;delete n.deliveryPayload;}\n    }\n    if(!undo&&batch.items.length){\n      for(const item of batch.items){const o=changes.get(item.id);item.completedOrderVersion=o.version;if(item.pickupGroupId)item.completedGroupVersion=o.pickupGroups.find(g=>g.id===item.pickupGroupId).version;}\n      m.pickupCompletionBatches=[batch,...m.pickupCompletionBatches].slice(0,50);\n    }\n    result={pickupCompletion:{kind:undo?'undo':'complete',succeeded,already,failures,undoToken:!undo&&batch.items.length?batch.token:null,expiresAt:batch.expiresAt}};\n    description=undo?'Pickup collection correction':'Pickup collection recorded';\n  }else\n  if(path===\"/api/manage/ordering-deadlines\"){"
+    },
+    {
+      "target": "server",
+      "old": "ready: ledger2.orders.filter((o) => o.status === \"ready\" && !o.resolution).length,",
+      "new": "ready: new Set(rrReadyEntries(ledger2.orders).map(r=>r.id)).size,"
+    },
+    {
+      "target": "server",
+      "old": "        scheduledOrders:rrPickupOrders(ledger2),",
+      "new": "        scheduledOrders:rrPickupOrders(ledger2),\n        pickupCompletionNotice:(()=>{const b=(m2.pickupCompletionBatches||[]).find(b=>b.expiresAt>now&&b.items.some(i=>!i.undoneAt));return b?{kind:'complete',succeeded:b.items.filter(i=>!i.undoneAt).map(i=>i.key),failures:[],undoToken:b.token,expiresAt:b.expiresAt}:null})(),"
+    },
+    {
+      "target": "server",
+      "old": "const history = terminal && !unresolved",
+      "new": "const history = order.status==='picked-up' || terminal && !unresolved"
+    },
+    {
+      "target": "server",
+      "old": "result.history=values.every(v=>v.history)&&!order.dispute?.open;",
+      "new": "result.history=order.status==='picked-up'||values.every(v=>v.history)&&!order.dispute?.open;"
+    },
+    {
+      "target": "server",
+      "old": "order.pickupGroups?order.pickupGroups.map(g=>",
+      "new": "order.pickupGroups?(event2==='ready'||event2==='preparing'?order.pickupGroups.filter(g=>!g.resolution&&!['picked-up','canceled'].includes(g.status)):order.pickupGroups).map(g=>"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "import{studioStability",
+      "new": "import{readyPickups}from'./ready-pickups.mjs';\nimport{studioStability"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  let weeklyContentPath='';",
+      "new": "  const pickupSelection=new Set();let pickupNotice=null;\n  async function completePickups(rows){pickupNotice={kind:'saving'};const result=await send('pickup-complete',{items:rows.map(r=>({id:r.id,orderVersion:r.orderVersion,...r.pickupGroupId?{pickupGroupId:r.pickupGroupId,pickupGroupVersion:r.pickupGroupVersion}:{}}))},{successMessage:'Pickup results saved.'});if(result){pickupNotice=result.result.pickupCompletion;for(const key of [...(pickupNotice.succeeded||[]),...(pickupNotice.already||[])])pickupSelection.delete(key);render()}else{pickupNotice={kind:pending?'unconfirmed':'failed'};render()}}\n  async function undoPickups(undoToken){pickupNotice={kind:'saving'};const result=await send('pickup-complete-undo',{undoToken},{successMessage:'Pickup correction saved.'});if(result){pickupNotice=result.result.pickupCompletion;render()}else{pickupNotice={kind:pending?'unconfirmed':'failed'};render()}}\n  const readyList=()=>readyPickups({data,selected:pickupSelection,busy:busy||!!pending,notice:pickupNotice,toggle:(key,value)=>{if(value)pickupSelection.add(key);else pickupSelection.delete(key);render()},selectAll:value=>{pickupSelection.clear();if(value)for(const r of rrReadyClient())if(r.canCollect)pickupSelection.add(r.key);render()},complete:completePickups,undo:undoPickups,history:()=>go('Orders','','history'),openOrder:id=>go('Orders',id)});\n  let weeklyContentPath='';"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "import{readyPickups}from'./ready-pickups.mjs';",
+      "new": "import{rrReadyEntries}from'./ready-data.mjs';\nimport{readyPickups}from'./ready-pickups.mjs';"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  const pickupSelection=new Set();",
+      "new": "  const rrReadyClient=()=>rrReadyEntries(data.orders);\n  const pickupSelection=new Set();"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  function orders() {",
+      "new": "  function orders() {\n    if(!selection&&filter==='ready')return readyList();"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "          data = confirmed;",
+      "new": "          data = confirmed;if(status.result?.pickupCompletion)pickupNotice=status.result.pickupCompletion;"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "metric('Ready for Pickup', a.ready, 'Orders', 'ready')",
+      "new": "metric('Ready for Pickup', a.ready, 'Orders/Ready', 'ready')"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "view === 'Orders/Kitchen' ? kitchen() :",
+      "new": "view === 'Orders/Ready' ? readyList() : view === 'Orders/Kitchen' ? kitchen() :"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "if ([...primary, ...secondary, 'Orders/Kitchen'",
+      "new": "if ([...primary, ...secondary, 'Orders/Ready', 'Orders/Kitchen'"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "views: [...primary, ...secondary, 'Orders/Kitchen'",
+      "new": "views: [...primary, ...secondary, 'Orders/Ready', 'Orders/Kitchen'"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "button(label, () => { filter = value; render(); },",
+      "new": "button(label, () => {if(value==='ready'){go('Orders/Ready');return;} filter = value; render(); },"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "button(label, () => go(label), { 'aria-current': view === label ?",
+      "new": "button(label, () => go(label), { 'aria-current': view === label || label==='Orders'&&view.startsWith('Orders/') ?"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "label==='Orders'&&view==='Orders/Kitchen'",
+      "new": "label==='Orders'&&view.startsWith('Orders/')"
+    },
+    {
+      "target": "/studio-stability.mjs",
+      "old": "const atCursor=existing===cursor;",
+      "new": "const atCursor=!!existing&&existing===cursor;"
+    },
+    {
+      "target": "/studio-stability.mjs",
+      "old": "!e.target.closest?.('.rr-library')",
+      "new": "!e.target.closest?.('.rr-library,.rr-ready')"
+    }
+  ]
+}
