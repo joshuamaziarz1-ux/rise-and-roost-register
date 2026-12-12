@@ -1,0 +1,2 @@
+import{qaFixture}from'../qa/fixture.mjs';
+export async function weeklyFixture(){const f=await qaFixture();const row=f.raw(),d=JSON.parse(row.published_json);d.productCategories=[{id:'baked-bread',name:'Sourdough'},{id:'baked-cookies',name:'Cookies'},{id:'stocked',name:'Pantry'}];for(const p of d.products)p.categoryId=p.id==='bread'?'baked-bread':['cookies','rolls'].includes(p.id)?'baked-cookies':'stocked';Object.assign(f.doc,d);for(const field of['draft_json','published_json'])f.sql.prepare('UPDATE workspaces SET '+field+'=?').run(JSON.stringify(d));return f;}

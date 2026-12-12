@@ -1,3 +1,4 @@
+import{rrWeeklySettings}from'./weekly-ordering.mjs';
 import {localInstant} from './model.mjs';
 import {sellingMethod} from './selling.mjs';
 const rrShiftDate=(date,days)=>new Date(Date.parse(date+'T12:00:00Z')+days*86400000).toISOString().slice(0,10);
@@ -6,7 +7,7 @@ export function rrDeadlineSettings(ledger){
  const saved=ledger?.management?.settings?.orderingDeadlines||{};
  return {bread:rrDeadlineValidPart(saved.bread)?{days:saved.bread.days,time:saved.bread.time}:{days:2,time:'12:00'},other:rrDeadlineValidPart(saved.other)?{days:saved.other.days,time:saved.other.time}:{days:1,time:'12:00'},version:Number.isSafeInteger(saved.version)&&saved.version>=0?saved.version:0};
 }
-export function rrDeadlineDocument(document,ledger){return {...document,orderingDeadlines:rrDeadlineSettings(ledger)};}
+export function rrDeadlineDocument(document,ledger){return {...document,orderingDeadlines:rrDeadlineSettings(ledger),weeklyOrdering:rrWeeklySettings(ledger)};}
 function rrDeadlineTime(date,time){
  // Advance skipped/repeated DST wall times to the next unique local minute.
  let wall=Date.parse(date+'T'+time+':00Z');
@@ -22,7 +23,7 @@ function rrOrderingFamily(product,document={}){
 }
 export function rrOrderingDays(product,document={}){const family=rrOrderingFamily(product,document);return family?rrPolicy(document)[family].days:null;}
 export function rrProductDeadline(pickup,product,document={}){
- const family=rrOrderingFamily(product,document),policy=family?rrPolicy(document)[family]:null;
+ const family=rrOrderingFamily(product,document),policy=family?{...rrPolicy(document)[family],time:rrPolicy(document).bread.time}:null;
  const cutoffDate=policy?rrShiftDate(pickup.date,-policy.days):pickup.cutoffDate,cutoffTime=policy?policy.time:pickup.cutoffTime;
  const deadline=policy?rrDeadlineTime(cutoffDate,cutoffTime):{cutoffDate,cutoffTime,cutoffAt:localInstant(cutoffDate,cutoffTime)};
  if(policy&&pickup.start){const startAt=localInstant(pickup.date,pickup.start);if(deadline.cutoffAt>startAt)return {cutoffDate:pickup.date,cutoffTime:pickup.start,cutoffAt:startAt};}

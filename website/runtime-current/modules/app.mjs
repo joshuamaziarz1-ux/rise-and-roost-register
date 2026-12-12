@@ -1,3 +1,4 @@
+import{rrWeeklyState,rrWeeklyBaked,rrWeeklyRestricted,rrWeeklyWording}from'./weekly-ordering.mjs';
 import {storyContent,storyCSS} from './our-story.mjs';
 import{visualPreview}from'./visual-source.mjs';
 import{startVisualFrame}from'./visual-frame.mjs';
@@ -230,14 +231,16 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     document.body.append(dialog);dialog.showModal();dialog.querySelector('button')?.focus();
   }
 
-  const pickupUnavailable=(p,qty=1)=>!!p?.orderingAvailability&&!p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=qty);
-  const breadDeadlinePassed=p=>p?.orderingAvailability?.policy==='bread'&&pickupUnavailable(p)&&p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt<=calendarNow()&&w.quantityAvailable>0);
+  const weeklyState=()=>rrWeeklyState(doc.weeklyOrdering,calendarNow());
+  const weeklyText=(key,fallback)=>rrWeeklyWording(rrText('copy_weekly_ordering_'+key,fallback),doc.weeklyOrdering,calendarNow());
+  const pickupUnavailable=(p,qty=1)=>!(rrWeeklyBaked(p,doc)&&!weeklyState().open)&&!!p?.orderingAvailability&&!p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=qty);
+  const breadDeadlinePassed=p=>false;
   function kitchenNote(){
     if(document.querySelector('[data-kitchen-note]'))return;
-    const previous=document.activeElement,close=button(rrText("copy_ordering_deadline_notice_button","Continue Shopping"),()=>{dialog.close();if(path!=='/shop')navigate('/shop');},{class:'primary-link'});
+    const previous=document.activeElement,close=button(weeklyText("button","Continue Browsing"),()=>{dialog.close();},{class:'primary-link'});
     const dialog=h('dialog',{class:'flight-dialog','data-kitchen-note':true,'aria-labelledby':'kitchen-note-title','aria-describedby':'kitchen-note-message'},
-      h('h2',{id:'kitchen-note-title',style:{paddingRight:0}},rrText("copy_ordering_deadline_notice_title","A little note from our kitchen")),
-      h('div',{id:'kitchen-note-message'},String(rrText("copy_ordering_deadline_notice_message","Our ordering deadline for sourdough bread and other sourdough goodies has passed for this week. Please check back next week for more freshly baked goodness!\n\nThank you for supporting our little business!")).split(/\n\s*\n/).map(text=>h('p',{},text))),close);
+      h('h2',{id:'kitchen-note-title',style:{paddingRight:0}},weeklyText("title","A little note from our kitchen")),
+      h('div',{id:'kitchen-note-message'},String(weeklyText("message","Our ordering window has closed for this week's freshly baked goodies, but we'll be opening orders again on {reopening}!\n\nYou're welcome to browse our shop and fill your basket with your favorites until then.\n\nThank you for supporting our little bakery. We look forward to baking something special for you!")).split(/\n\s*\n/).map(text=>h('p',{},text))),close);
     dialog.addEventListener('close',()=>{dialog.remove();if(previous?.isConnected)previous.focus();},{once:true});document.body.append(dialog);dialog.showModal();close.focus();
   }
   let addAvailabilityPending=false;
@@ -247,9 +250,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     addAvailabilityPending=true;
     try{await load(true);}catch(error){notify('We could not confirm pickup availability. Your basket is unchanged. Please reconnect and try again.',true);return;}finally{addAvailabilityPending=false;}
     product=doc.products.find(p=>p.id===product.id);variant=product?.variants.find(v=>v.id===variant.id);
-    if(breadDeadlinePassed(product)){kitchenNote();return;}
     const quantity=cart.lines.filter(l=>l.productId===product?.id).reduce((n,l)=>n+l.qty,0)+qty;
-    if(pickupUnavailable(product,quantity)){notify('No eligible pickup is currently available for this item and quantity. Your basket is unchanged.',true);return;}
     if (!variant||!visibleProduct(product) || sellingMethod(product) === 'in-store' || soldOut(product)) {
       notify(rrText("copy_ad965340aa1b",'This item is unavailable for online ordering.'), true);
       return;
@@ -338,7 +339,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
   }
   const visibleProduct = p => !!p && p.active === true && !p.archived && !p.hidden;
   // Customer APIs already combine stock, per-date limits and reservations.
-  const soldOut = (p) => p.soldOut === true || p.stock === 0;
+  const soldOut = (p) => p.soldOut === true || !rrWeeklyBaked(p,doc)&&p.stock === 0;
   const availabilityLabel = (p) =>
     soldOut(p) ? rrText("copy_f9fdcb901b90",'Sold Out') : sellingMethod(p) === 'in-store' ? rrText("copy_49a9a11abae6",'Available in Store') : sellingMethod(p) === 'online' ? rrText("copy_a13cf1f337f9",'Available for Pickup') : doc.ui.preorder;
   const shopRoute=()=>path==='/shop'||path.startsWith('/shop/category/');
@@ -792,9 +793,10 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     );
     const appliedCredit = checkoutMode === 'member' && customer?.member && customer.credits.enabled ? Math.min(creditChoice, customer.credits.available, total) : 0;
     const remainingDue = total - appliedCredit;
+    const weeklyBlocked=rrWeeklyRestricted(doc,cart.lines,calendarNow());
     const invalidBasket = !(checkoutHasPayment(cart.checkout)) && (cart.lines.length !== lines.length || lines.some(l =>
       !visibleProduct(l.p) || sellingMethod(l.p) === 'in-store' || soldOut(l.p) || pickupUnavailable(l.p,lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)) || !!flightIssue(l.p, l.selections) ||
-      lines.filter(other => other.productId === l.productId).reduce((n, other) => n + other.qty, 0) > l.p.stock));
+      lines.filter(other => other.productId === l.productId).reduce((n, other) => n + other.qty, 0) > l.p.stock&&!(weeklyBlocked&&rrWeeklyBaked(l.p,doc))));
     const blockedItems = checkoutHasPayment(cart.checkout)?[]:cart.lines.filter(l => {
       const p = doc.products.find(p => p.id === l.productId);
       return !visibleProduct(p) || sellingMethod(p) === 'in-store' || soldOut(p) || pickupUnavailable(p,cart.lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)) || !p.variants.some(v => v.id === l.variantId) || !!flightIssue(p, l.selections);
@@ -808,7 +810,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     let pickupStateChanged=false;
     if(cart.pickupMode!=='separate'&&cart.pickupMode!=='together'){cart.pickupMode='together';pickupStateChanged=true;}
     if(!cart.pickupSelections||typeof cart.pickupSelections!=='object'||Array.isArray(cart.pickupSelections)){cart.pickupSelections={};pickupStateChanged=true;}
-    const canSeparate=!checkoutLocked&&!cart.checkout?.ref&&pickupOptions.canSeparate;
+    const canSeparate=false;
     if(!orderSubmitting&&cart.pickupMode==='separate'&&!canSeparate){cart.pickupMode='together';pickupSelectionNotice=true;pickupStateChanged=true;}
     if(!orderSubmitting){
       for(const key of Object.keys(cart.pickupSelections)){
@@ -856,20 +858,21 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         validate(checkoutTouched.has(key));
         return h("label", { class: "field" }, rrFormat("copy_542391273f38","{value1} (required)",[label]), input, rrMessage(error));
       }));
-    const checkoutBaseInvalid = () => orderSubmitting || !checkoutEnabled || doc.orderingPaused&&!checkoutLocked || !scheduleReady || invalidBasket || !lines.length || isPreview || editing ||
+    const checkoutBaseInvalid = () => weeklyBlocked || orderSubmitting || !checkoutEnabled || doc.orderingPaused&&!checkoutLocked || !scheduleReady || invalidBasket || !lines.length || isPreview || editing ||
       commerceEnabled && !policyAccepted ||
       Object.keys(checkoutContact(checkoutProfile).errors).length > 0 || [...customerFields.querySelectorAll('input')].some(input => !input.checkValidity());
     const checkoutInvalid=()=>checkoutBaseInvalid();
     const updateActionValidity = () => {
       paymentPanel?.update();
       action.disabled = checkoutInvalid();
-      action.textContent = orderSubmitting ? 'Placing your order…' : experience ? 'Place Order' : doc.ui.checkout;
+      action.textContent = weeklyBlocked ? weeklyText('disabled',"Ordering reopens {reopening}") : orderSubmitting ? 'Placing your order…' : experience ? 'Place Order' : doc.ui.checkout;
       action.setAttribute('aria-busy', String(orderSubmitting));
     };
     const action = button(
-      orderSubmitting ? rrText("copy_eedd6c258aaa","Placing your order…") : experience ? rrText("copy_093ddef5b3d1","Place Order") : bound(doc.ui,"checkout",doc.ui.checkout),
+      weeklyBlocked ? weeklyText('disabled',"Ordering reopens {reopening}") : orderSubmitting ? rrText("copy_eedd6c258aaa","Placing your order…") : experience ? rrText("copy_093ddef5b3d1","Place Order") : bound(doc.ui,"checkout",doc.ui.checkout),
       guard(async () => {
         if (orderSubmitting) return;
+        if(rrWeeklyRestricted(doc,cart.lines,calendarNow()))throw new Error(weeklyText('checkout',"Our baked goods ordering window is closed. Ordering reopens {reopening}. Your basket is saved. You can remove baked goods and continue with eligible regularly stocked products."));
         if (invalidBasket) throw new Error('Some items are no longer available for online ordering. Please update your basket before continuing.');
         if (!checkoutEnabled || doc.orderingPaused || !scheduleReady) throw new Error('Ordering is unavailable for this pickup. Please choose another available date.');
         if (commerceEnabled && !policyAccepted) throw new Error("Please read and acknowledge the pickup policy.");
@@ -1061,7 +1064,8 @@ if (!location.pathname.startsWith('/studio/preview/') && (
                 : experience ? rrText("copy_e615f4729354","Email confirmations are not available yet. Your order number and private tracking link will appear on your confirmation. Save or print it for your records.") : "Email is not connected for this beta site. You will receive a private order tracking link instead."),
               commerceEnabled ? h('div', { class: 'checkout-policy' }, h('h3', {}, rrText("copy_f2f5e883aba7",'Sales, cancellation & pickup policy')), rrPolicy(doc, receipt).paragraphs.map((paragraph, i) => h('p', {}, i === 2 ? h('strong', {}, paragraph) : paragraph)),
                 h('label', { class: 'field' }, h('input', { type: 'checkbox', checked: policyAccepted, required: true, onchange: e => { policyAccepted = e.target.checked; saveCart(); updateActionValidity(); }, 'aria-label': rrText("copy_224f416a2e05",'I have read and acknowledge the Rise & Roost Sales, Cancellation & Pickup Policy, including the no-refund terms') }), rrText("copy_224f416a2e05",'I have read and acknowledge the Rise & Roost Sales, Cancellation & Pickup Policy, including the no-refund terms'))) : null,
-              paymentPanel?.node,
+              weeklyBlocked?h('p',{class:'small-note',role:'status','data-weekly-checkout':true},weeklyText('checkout',"Our baked goods ordering window is closed. Ordering reopens {reopening}. Your basket is saved. You can remove baked goods and continue with eligible regularly stocked products.")):null,
+              weeklyBlocked?null:paymentPanel?.node,
               action,
               h(
                 "p",
@@ -1184,6 +1188,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       );
     }
     const main = site.querySelector("main");
+    if(shopRoute()&&!weeklyState().open&&!isPreview&&!editing)main.prepend(h('p',{role:'status','data-weekly-reminder':true,style:{background:'#eef2e8',color:'#3e5946',padding:'12px 16px',borderRadius:'7px',fontSize:'15px'}},weeklyText('reminder',"Baked goods ordering reopens {reopening}. You're welcome to browse and fill your basket until then.")));
     if (path === '/terms') main.prepend(h('section', { id: 'order-policy', class: 'section-inner' }, h('h1', {}, rrPolicy(doc).title), ...rrPolicy(doc, receipt).paragraphs.map(paragraph => h('p', {}, paragraph))));
     if (experience) site.querySelector(".brand").setAttribute("aria-label", doc.business.name + " home");
     main.id = "main-content";
@@ -1229,6 +1234,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     const betaNotice = site.querySelector(".demo-bar");
     if (productionMode && (!isPreview || visualPreview)) { betaNotice?.remove(); root.replaceChildren(site); }
     else root.replaceChildren(betaNotice, site);
+    if(shopRoute()&&!weeklyState().open&&!isPreview&&!editing)queueMicrotask(()=>{if(!shopRoute()||weeklyState().open)return;const key='rr-weekly-notice:'+workspace+':'+weeklyState().nextOpenAt;try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch{if(window.rrWeeklySeen===key)return;window.rrWeeklySeen=key}kitchenNote();});
     if((storyOpen||visualPreview&&path==='/about')&&canShowStory()){storyOpen=true;const view=storyDialog();if(view.backdrop)site.append(view.backdrop);site.append(view.dialog);visualPreview?view.dialog.open=true:view.dialog.showModal();view.scroll.scrollTop=storyScroll;}
     if(path==='/cart'&&(checkoutHasPayment(cart.checkout)||cart.checkout?.busy)&&!receipt){
       root.querySelectorAll('.checkout-mode button,.checkout-products button,.checkout-products input,.checkout-products select,.checkout-policy input,[aria-label="Return credit at checkout"] input').forEach(node=>node.disabled=true);
@@ -1323,7 +1329,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     automaticCalendar = result.studioManagementEnabled === true;
     clearTimeout(calendarTimer);
     if (automaticCalendar) {
-      const next = Math.min(...doc.pickups.flatMap(p=>doc.products.map(product=>rrProductDeadline(p,product,doc).cutoffAt)).filter(at => at > calendarNow()));
+      const next = Math.min(rrWeeklyState(doc.weeklyOrdering,calendarNow()).nextChangeAt,...doc.pickups.flatMap(p=>doc.products.map(product=>rrProductDeadline(p,product,doc).cutoffAt)).filter(at => at > calendarNow()));
       if (Number.isFinite(next)) calendarTimer = setTimeout(() => {
         render(); void load(true).catch(error => notify(error.message, true));
       }, Math.min(2147483647, Math.max(1, next - calendarNow() + 1)));

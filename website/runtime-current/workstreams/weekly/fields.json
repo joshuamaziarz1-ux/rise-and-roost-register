@@ -1,0 +1,8 @@
+[
+ ["title","Popup title","A little note from our kitchen"],
+ ["message","Popup message","Our ordering window has closed for this week's freshly baked goodies, but we'll be opening orders again on {reopening}!\n\nYou're welcome to browse our shop and fill your basket with your favorites until then.\n\nThank you for supporting our little bakery. We look forward to baking something special for you!"],
+ ["button","Popup button text","Continue Browsing"],
+ ["reminder","Persistent Shop reminder","Baked goods ordering reopens {reopening}. You're welcome to browse and fill your basket until then."],
+ ["checkout","Checkout notice","Our baked goods ordering window is closed. Ordering reopens {reopening}. Your basket is saved. You can remove baked goods and continue with eligible regularly stocked products."],
+ ["disabled","Disabled checkout button wording","Ordering reopens {reopening}"]
+]
