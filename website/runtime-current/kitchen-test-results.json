@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "checks": [
+    "Identical products/variants aggregate; all preparation products and separate pickups appear once; canceled/forfeited excluded",
+    "Backend-persisted checkmark leaves orders/payment/pickup/notifications/content/settings unchanged",
+    "Idempotent retries and existing uncertain-save recovery; reused operation rejected",
+    "Existing owner authentication and stale/forged item protection",
+    "Another device sees saved progress; unrelated added/modified orders preserve it",
+    "Completed items can be unchecked",
+    "Changes to a checked quantity invalidate stale completion safely",
+    "Forfeited child is excluded while remaining pickup stays on its own date",
+    "desktop-chromium: saved checkmarks, reload, payment filter, totals/options/notes, date navigation, order link, responsive tap targets and printable layout",
+    "iphone-webkit: saved checkmarks, reload, payment filter, totals/options/notes, date navigation, order link, responsive tap targets and printable layout",
+    "Concurrent saves to different items merge without losing progress",
+    "Automatic polling adds new/verified orders and preserves existing checkmarks",
+    "iPhone full-width date control, shortcuts and native Print Checklist action",
+    "Collecting first pickup leaves the second pickup and its progress intact"
+  ],
+  "productionUnaffected": true,
+  "databaseMigrationRequired": false
+}
