@@ -1,0 +1,50 @@
+{
+  "worker": 15,
+  "versionId": "1ed0c37c-3224-481c-8d3e-3db90e62a8b0",
+  "deploymentId": "997f3c5d-7b5a-4960-be79-872741a0a212",
+  "githubSourceCommit": "2c7686a5cb327a12218da57ff21576e2330af805",
+  "hostedSHA256": "47cee74f1dd10b117db2c3ec0510ddf62f425fb0b9d94de34a9618f4b67bcc57",
+  "candidateSHA256": "c2f18add3f2010d2fc0b1500050467547de1afb2b273bcfd0e0f595b2cf7eeec",
+  "betaURL": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev/studio#Orders%2FKitchen",
+  "betaDataUnchanged": true,
+  "productionUnchanged": true,
+  "productionVersion": "fd538a6b-2f1d-493b-bdb8-d97cd2756913",
+  "realEmailDisabled": true,
+  "paymentHandoffsSimulated": true,
+  "previousBetaVersion": "6d0fcc78-fea2-4a04-9ef9-b378f0277c25",
+  "smoke": {
+    "passed": true,
+    "betaStudioHTTP": 200,
+    "exactKitchenAndManagementModules": true,
+    "kitchenRouteRegistered": true,
+    "existingPINRetained": true,
+    "privateOrderSnapshotProtected": true,
+    "emailDisabled": true,
+    "paymentSimulationRetained": true,
+    "noOrdersPaymentsEmailsOrContentWrites": true
+  },
+  "targetedTests": {
+    "passed": true,
+    "checks": [
+      "Identical products/variants aggregate; all preparation products and separate pickups appear once; canceled/forfeited excluded",
+      "Backend-persisted checkmark leaves orders/payment/pickup/notifications/content/settings unchanged",
+      "Idempotent retries and existing uncertain-save recovery; reused operation rejected",
+      "Existing owner authentication and stale/forged item protection",
+      "Another device sees saved progress; unrelated added/modified orders preserve it",
+      "Completed items can be unchecked",
+      "Changes to a checked quantity invalidate stale completion safely",
+      "Forfeited child is excluded while remaining pickup stays on its own date",
+      "desktop-chromium: saved checkmarks, reload, payment filter, totals/options/notes, date navigation, order link, responsive tap targets and printable layout",
+      "iphone-webkit: saved checkmarks, reload, payment filter, totals/options/notes, date navigation, order link, responsive tap targets and printable layout",
+      "Concurrent saves to different items merge without losing progress",
+      "Automatic polling adds new/verified orders and preserves existing checkmarks",
+      "iPhone full-width date control, shortcuts and native Print Checklist action",
+      "Collecting first pickup leaves the second pickup and its progress intact"
+    ],
+    "productionUnaffected": true,
+    "databaseMigrationRequired": false
+  },
+  "databaseMigrationRequired": false,
+  "existingBetaOrdersPreserved": true,
+  "status": "beta-live-awaiting-production-approval"
+}

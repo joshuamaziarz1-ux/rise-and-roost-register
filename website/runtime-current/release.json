@@ -9,7 +9,7 @@
   "parentSourceCommit": "431f0ffae1a88ba5fd96f03025f18d9292c9ddb1",
   "productionDeploymentAuthorized": false,
   "release": "kitchen-checklist",
-  "status": "tested-beta-ready",
+  "status": "beta-live-awaiting-production-approval",
   "baselineWorker": 97,
   "baselineVersionId": "e9e90aba-9538-41a9-8c88-d18bd0114685",
   "candidateSHA256": "c2f18add3f2010d2fc0b1500050467547de1afb2b273bcfd0e0f595b2cf7eeec",
@@ -21,5 +21,8 @@
   "authorization": "Beta-only deployment requested; production approval required.",
   "productionWorker": 100,
   "productionVersionId": "fd538a6b-2f1d-493b-bdb8-d97cd2756913",
-  "productionDeploymentId": "c43751dc-4f1e-400e-b3e3-734c46c86562"
+  "productionDeploymentId": "c43751dc-4f1e-400e-b3e3-734c46c86562",
+  "betaWorker": 15,
+  "betaVersionId": "1ed0c37c-3224-481c-8d3e-3db90e62a8b0",
+  "betaDeploymentId": "997f3c5d-7b5a-4960-be79-872741a0a212"
 }
