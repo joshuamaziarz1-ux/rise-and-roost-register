@@ -1,0 +1,34 @@
+{
+  "worker": 101,
+  "versionId": "1282f1d8-2beb-487a-8605-6dc77479a9ef",
+  "deploymentId": "bdf2fb14-2871-4c67-9b41-26ba9352b744",
+  "executableSHA256": "7dd6bfb6cf0f2ffe19f3e12f97cc0486e66d41e717fc79a71318e85df7afc1b2",
+  "githubSourceCommit": "1eda14b08b9a2fbd805bbc06cf934992e5d1c90c",
+  "approvedBetaWorker": 16,
+  "smoke": {
+    "passed": true,
+    "productionShopHTTP": 200,
+    "exactModulesDeployed": true,
+    "defaultWeeklyScheduleCorrect": true,
+    "sixEditableNoticeKeys": true,
+    "closedPopupSessionAndReminderVerified": true,
+    "existingKitchenChecklistRetained": true,
+    "productionCheckoutEnabled": true,
+    "productionEmailEnabled": true,
+    "realPaymentDestinationsRetained": true,
+    "noOrdersPaymentsEmailsOrContentWrites": true
+  },
+  "productionChecks": {
+    "passed": true,
+    "exactCandidateReadback": true,
+    "configurationAssetsBindingsSecretsRoutesAccessPreserved": true,
+    "contentDraftsHistoryPhotographsSettingsLibraryPreserved": true,
+    "checkoutEnabled": true,
+    "emailEnqueueAndDeliveryPreserved": true
+  },
+  "previousProductionWorker": 100,
+  "previousProductionVersion": "fd538a6b-2f1d-493b-bdb8-d97cd2756913",
+  "originalRollbackVersionRetained": "e9e90aba-9538-41a9-8c88-d18bd0114685",
+  "databaseMigrationRequired": false,
+  "betaDataOrSettingsCopied": false
+}
