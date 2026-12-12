@@ -1,0 +1,7 @@
+Studio stability update based on production Worker101. Order details are always visible with products, variations, quantities, unit prices, line totals and the order total.
+
+The original five-second full-snapshot/page-replacement loop destroyed disclosure and interaction state. The shared controller preserves disclosure states, scroll/focus/caret and resource identity. Background changes are deferred while forms, replies, dialogs, dropdowns, content previews or drags are active. Direct Settings drafts survive failed saves and unrelated actions. My Library updates only its list when its independent version changes.
+
+A read-only authenticated changes endpoint avoids expensive full snapshots unless saved data or time-sensitive information changes. One single-flight scheduler checks every 15 seconds while active and 60 seconds while idle, stops when hidden and coalesces resume events. Existing timeout, authentication renewal and uncertain-save protections remain in place.
+
+49 local desktop/iPhone WebKit checks cover all Studio sections, repeated automatic cycles, incoming changes, disclosure/scroll/focus/draft preservation, failed requests and expired sessions. Customer-facing ordering, pickup, Kitchen Checklist, payment and email logic are unchanged. No migrations or billing/hosting-plan changes. Production only; no beta or experience preview access. Permanent future rules are in website/AGENTS.md.

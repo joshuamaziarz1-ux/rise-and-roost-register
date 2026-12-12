@@ -1,0 +1,210 @@
+{
+  "owner": "stability",
+  "operations": [
+    {
+      "target": "/studio-stability.mjs",
+      "old": null,
+      "new": "// Permanent Studio contract: background work may refresh saved data, never draft/UI state.\nexport const STUDIO_ACTIVE_POLL_MS=15000,STUDIO_IDLE_POLL_MS=60000;\nexport function studioStability(root){\n let dirty=false,composing=false,dragging=false,lastInteraction=Date.now(),route='',painted=false;\n const expanded=new Map();\n const touched=e=>{lastInteraction=Date.now();if(e.type==='input'||e.type==='change')if(!e.target.closest?.('.rr-library')&&e.target.matches?.('input:not([type=search]),textarea,select,[contenteditable=true]'))dirty=true};\n window.addEventListener('scroll',()=>lastInteraction=Date.now(),{passive:true});\n root.addEventListener('input',touched,true);root.addEventListener('change',touched,true);root.addEventListener('pointerdown',touched,true);root.addEventListener('keydown',touched,true);\n root.addEventListener('compositionstart',()=>composing=true,true);root.addEventListener('compositionend',()=>composing=false,true);root.addEventListener('dragstart',()=>dragging=true,true);root.addEventListener('dragend',()=>dragging=false,true);\n const key=n=>{\n  if(n.nodeType!==1)return '';\n  if(n.dataset.studioKey)return n.tagName+':'+n.dataset.studioKey;\n  if(n.dataset.kitchenKey)return 'kitchen:'+n.dataset.kitchenKey;\n  if(n.id)return '#'+n.id;\n  if(n.tagName==='DETAILS')return 'details:'+(n.querySelector(':scope > summary')?.textContent||'');\n  if(n.matches('section,article,.ms-panel')){const heading=n.querySelector(':scope > h2,:scope > h3');if(heading)return n.tagName+':'+heading.textContent;}\n  return '';\n };\n const trail=n=>{const parts=[];for(let p=n;p&&p!==root;p=p.parentElement){const k=key(p);parts.unshift(k||p.tagName+':'+(p.className||[...p.parentElement.children].indexOf(p)))}return parts.join('/')};\n const detailsKey=n=>(n.closest('.ms-sidebar')?'sidebar':route)+'/'+trail(n);\n function remember(){if(!painted)return;for(const n of root.querySelectorAll('details'))expanded.set(detailsKey(n),n.open)}\n function restoreDetails(){for(const n of root.querySelectorAll('details')){const k=detailsKey(n);if(expanded.has(k)&&n.open!==expanded.get(k))n.open=expanded.get(k)}}\n function protectedWork(){const a=document.activeElement;return dirty||composing||dragging||!!document.querySelector('dialog[open],[role=dialog][aria-modal=true]')||root.contains(a)&&a.matches('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]')}\n function patch(old,next){\n  if(old===next)return old;\n  if(old.nodeType!==next.nodeType||old.nodeName!==next.nodeName){old.replaceWith(next);return next}\n  if(old.nodeType===3){if(old.nodeValue!==next.nodeValue)old.nodeValue=next.nodeValue;return old}\n  if(old.nodeType!==1)return old;\n  // Keep control groups and their closures together. Active/unsaved forms never enter this path.\n  if(old.matches('button,a,form,label,input,textarea,select')||old.matches('.ms-panel')&&old.querySelector('input,textarea,select')){old.replaceWith(next);return next}\n  for(const a of [...old.attributes])if(a.name!=='open'&&!next.hasAttribute(a.name))old.removeAttribute(a.name);\n  for(const a of [...next.attributes])if(a.name!=='open'&&old.getAttribute(a.name)!==a.value)old.setAttribute(a.name,a.value);\n  const original=[...old.childNodes],used=new Set(),keyed=new Map(original.map(n=>[key(n),n]).filter(([k])=>k));let cursor=old.firstChild;\n  for(const fresh of [...next.childNodes]){\n   const k=key(fresh);let existing=k?keyed.get(k):cursor&&!key(cursor)&&cursor.nodeName===fresh.nodeName?cursor:null;\n   if(existing&&used.has(existing))existing=null;\n   let actual;const atCursor=existing===cursor;\n   if(existing){used.add(existing);actual=patch(existing,fresh)}else actual=fresh;\n   if(!atCursor&&actual!==cursor)old.insertBefore(actual,cursor);\n   cursor=actual.nextSibling;\n  }\n  for(const node of original)if(!used.has(node)&&node.parentNode===old)node.remove();\n  return old;\n }\n function paint(next,{view='',background=false}={}){\n  if(background&&protectedWork())return false;\n  const same=painted&&route===view,x=window.scrollX,y=window.scrollY,a=document.activeElement;\n  const focused=same&&root.contains(a)?{id:a.id,name:a.getAttribute('name'),label:a.getAttribute('aria-label'),text:a.textContent,tag:a.tagName,index:[...root.querySelectorAll(a.tagName)].indexOf(a),start:a.selectionStart,end:a.selectionEnd}:null;\n  const scrolling=[...root.querySelectorAll('*')].filter(n=>n.scrollTop||n.scrollLeft).map(n=>({node:n,path:trail(n),top:n.scrollTop,left:n.scrollLeft}));\n  remember();route=view;\n  if(background&&same&&root.firstChild)patch(root.firstChild,next);else{root.replaceChildren(next);dirty=false}\n  restoreDetails();painted=true;\n  if(same){\n   if(focused&&(!a.isConnected||document.activeElement!==a)){\n    const candidates=[...root.querySelectorAll(focused.tag)],target=candidates.find(n=>focused.id&&n.id===focused.id||focused.name&&n.getAttribute('name')===focused.name||focused.label&&n.getAttribute('aria-label')===focused.label)||candidates.filter(n=>n.textContent===focused.text)[0]||candidates[focused.index];\n    if(target){target.focus({preventScroll:true});if(typeof focused.start==='number')try{target.setSelectionRange(focused.start,focused.end)}catch{}}\n   }\n   for(const s of scrolling){const n=s.node.isConnected?s.node:[...root.querySelectorAll('*')].find(n=>trail(n)===s.path);if(n){n.scrollTop=s.top;n.scrollLeft=s.left}}\n   if(window.scrollX!==x||window.scrollY!==y)window.scrollTo(x,y);\n  }\n  return true;\n }\n return {paint,protected:protectedWork,dirty:()=>dirty,idle:()=>Date.now()-lastInteraction>60000};\n}\n"
+    },
+    {
+      "target": "server",
+      "old": "  if (path === \"/api/manage/snapshot\" && request.method === \"GET\")",
+      "new": "  if(path==='/api/manage/changes'&&request.method==='GET'){\n    const library=url.searchParams.get('library')==='1'?await first6('SELECT version FROM studio_library WHERE workspace_id=?',row.id):null;\n    return json3({id:row.id,key:[row.revision,row.published_revision,row.ledger_version,Math.floor(now/60000)].join(':'),libraryVersion:library?.version||0,serverNow:now},200,{'Cache-Control':'private, no-store'});\n  }\n  if (path === \"/api/manage/snapshot\" && request.method === \"GET\")"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "import{rrWeeklySettings,rrWeeklyDays}",
+      "new": "import{studioStability,STUDIO_ACTIVE_POLL_MS,STUDIO_IDLE_POLL_MS}from'./studio-stability.mjs';\nimport{rrWeeklySettings,rrWeeklyDays}"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  let data = initial,",
+      "new": "  const stability=studioStability(root);\n  let backgroundPaint=false,queuedPaint=false,lastProbe=0,changeKey='',pollTimer;\n  const snapshotKey=value=>[value.revision,value.publishedRevision,value.ledgerVersion,Math.floor(Date.parse(value.now)/60000)].join(':');\n  let data = initial,"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  async function refresh(rerender = true) {",
+      "new": "  async function refresh(rerender = true, background = false) {"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "    checking = true;\n    const refreshEpoch",
+      "new": "    if(background&&Date.now()-lastProbe<3000)return;\n    lastProbe=Date.now();checking = true;\n    const refreshEpoch"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "      const next = await request('/api/manage/snapshot?' + q);",
+      "new": "      if(background&&!pending){\n        const changes=await request('/api/manage/changes'+(view==='My Library'?'?library=1':''));\n        if(refreshEpoch!==connectionEpoch||busy)return;\n        if(changes.id!==workspace||typeof changes.key!=='string')throw new Error('Studio could not confirm saved updates. Your work is kept.');\n        connected=true;reauth=false;if(error===connectionError)error='';connectionError='';\n        if(view==='My Library')await libraryNode?.refreshBackground(changes.libraryVersion);\n        if(changes.key===(changeKey||snapshotKey(data))){\n          if(queuedPaint)paintUpdates();else chrome();return;\n        }\n      }\n      const next = await request('/api/manage/snapshot?' + q);"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "      data = next; connected = true; reauth = false;",
+      "new": "      const changed=JSON.stringify({...data,now:undefined,result:undefined,duplicate:undefined})!==JSON.stringify({...next,now:undefined,result:undefined,duplicate:undefined});\n      data = next;changeKey=snapshotKey(next); connected = true; reauth = false;"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "      if (!root.querySelector('.management') || rerender && !editing && view!=='My Library' && !orderDrag && !root.querySelector('.ms-main input[type=search]:focus') && !(view === 'Settings/Email' && root.querySelector('.ms-main input:focus')) && !(view === 'Settings/Help' && root.querySelector('.ms-help')?.contains(document.activeElement))) render(); else chrome();",
+      "new": "      if(!root.querySelector('.management'))render();else if(rerender&&(changed||queuedPaint))paintUpdates();else chrome();"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  function connectionFailure(problem) {",
+      "new": "  function paintUpdates(){\n    if(editing||view==='My Library'||view==='Settings/Help'||orderDrag||view==='Calendar'&&deadlineDirty()||view==='Marketing'&&marketingDraft||view==='Settings/Email'&&emailDraft||view==='Settings'&&settingsDirty()||stability.protected()){\n      queuedPaint=true;chrome();return;\n    }\n    queuedPaint=false;backgroundPaint=true;try{render()}finally{backgroundPaint=false}chrome();\n  }\n  root.addEventListener('focusout',()=>{if(queuedPaint)setTimeout(()=>{if(!busy&&!checking)paintUpdates()},0)});\n  function connectionFailure(problem) {"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "    const orderSave = root.querySelector('#save-product-order');",
+      "new": "    const updates=root.querySelector('#management-updates');if(updates)updates.hidden=!queuedPaint;\n    const orderSave = root.querySelector('#save-product-order');"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "button('Check connection', () => refresh(), { class: 'ms-text' })",
+      "new": "h('span',{id:'management-updates',role:'status',hidden:!queuedPaint,style:{fontSize:'13px'}},'New updates received. Your work is kept.'),button('Check connection', () => refresh(), { class: 'ms-text' })"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  function render() {",
+      "new": "  function render() {\n    if(!backgroundPaint)queuedPaint=false;"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  function canLeave() {",
+      "new": "  function canLeave() {\n    if(!editing&&(stability.dirty()||view==='Settings'&&settingsDirty())){if(!confirm('Leave this section and discard its unsaved fields?'))return false;if(view==='Settings')settingsDraft={};}"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "      data = result;",
+      "new": "      data = result;changeKey=snapshotKey(result);"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "button('Apply dates', () => refresh(),",
+      "new": "button('Apply dates', async () => {await refresh(false);render()},"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "if (deadlineDirty() || pending || editing &&",
+      "new": "if (stability.dirty() || view==='Settings'&&settingsDirty() || deadlineDirty() || pending || editing &&"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "return h('article', { class: 'ms-panel' }, h('div', { class: 'ms-row' }, h('strong', {}, pickupLabel(p))",
+      "new": "return h('article', { class: 'ms-panel','data-studio-key':'pickup:'+p.id }, h('div', { class: 'ms-row' }, h('strong', {}, pickupLabel(p))"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "{ class: 'ms-panel ms-product' }",
+      "new": "{ class: 'ms-panel ms-product','data-studio-key':'product:'+p.id }"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "    root.replaceChildren(h('div', { class: 'management' },",
+      "new": "    if(page instanceof Element)page.dataset.studioKey='view:'+view+'|'+selection;\n    root.replaceChildren(h('div', { class: 'management' },"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "through ||= from; } await refresh();",
+      "new": "through ||= from; } await refresh(false);render();"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  let weeklyContentPath='';",
+      "new": "  let settingsDraft={};\n  const settingsDirty=()=>settingsDraft.facebook!==undefined&&settingsDraft.facebook!==(data.published.business.facebookUrl||'https://www.facebook.com/share/19KVTp3sPG/?mibextid=wwXIfr')||settingsDraft.preferences&&JSON.stringify(settingsDraft.preferences)!==JSON.stringify(data.management.notifications.preferences)||!!settingsDraft.code;\n  let weeklyContentPath='';"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "    let code = '';",
+      "new": "    let code = settingsDraft.code||'';"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "let facebookUrl = data.published.business.facebookUrl || 'https://www.facebook.com/share/19KVTp3sPG/?mibextid=wwXIfr';",
+      "new": "let facebookUrl = settingsDraft.facebook ?? (data.published.business.facebookUrl || 'https://www.facebook.com/share/19KVTp3sPG/?mibextid=wwXIfr');"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "const preferences = clone(data.management.notifications.preferences);",
+      "new": "const preferences = clone(settingsDraft.preferences||data.management.notifications.preferences);"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "value => facebookUrl = value",
+      "new": "value => {facebookUrl=value;settingsDraft.facebook=value}"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "() => send('facebook-settings', {revision:data.revision,url:facebookUrl}, {successMessage:'Facebook link saved. All website Facebook links now use this address.'})",
+      "new": "async () => {if(await send('facebook-settings', {revision:data.revision,url:facebookUrl}, {successMessage:'Facebook link saved. All website Facebook links now use this address.'}))delete settingsDraft.facebook}"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "v => code = v, { maxlength: 20",
+      "new": "v => {code=v;settingsDraft.code=v}, { maxlength: 20"
+    },
+    {
+      "target": "/management.mjs",
+      "old": ".map(([key, label]) => check(label, preferences, key))",
+      "new": ".map(([key, label]) => field(label,preferences[key],value=>{preferences[key]=value;settingsDraft.preferences=clone(preferences)},{type:'checkbox'}))"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "() => send('notifications', { preferences })",
+      "new": "async () => {if(await send('notifications', { preferences }))delete settingsDraft.preferences}"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "    root.replaceChildren(h('div', { class: 'management' },",
+      "new": "    stability.paint(h('div', { class: 'management' },"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "? 'page' : undefined })))));",
+      "new": "? 'page' : undefined })))),{view:view+'|'+selection,background:backgroundPaint});"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "      h('details', { class: 'ms-panel' }, h('summary', {}, 'Order details'), o.lines.map(l => h('div', { class: 'ms-row ms-line' }, h('span', {}, l.qty + ' \u00d7 ' + l.name + ' \u00b7 ' + l.variant), h('strong', {}, money(l.qty * l.unitPrice)))), h('div', { class: 'ms-row' }, h('strong', {}, 'Total'), h('strong', {}, money(o.total)))),\n",
+      "new": "      h('section',{class:'ms-panel','aria-label':'Order details'},h('h2',{},'Order details'),o.lines.map(l=>h('div',{class:'ms-row ms-line',style:{gap:'14px',alignItems:'start',padding:'12px 0'}},h('div',{},h('strong',{},l.qty+' \u00d7 '+l.name),l.variant&&l.variant!=='Standard'?h('p',{style:{margin:'5px 0'}},l.variant):null,h('p',{style:{margin:'5px 0',fontSize:'14px'}},money(l.unitPrice)+' each')),h('strong',{},money(l.qty*l.unitPrice)))),h('div',{class:'ms-row',style:{paddingTop:'14px',borderTop:'1px solid #d6ddcf'}},h('strong',{},'Total'),h('strong',{},money(o.total)))),\n"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "{ class: 'ms-order-card' }",
+      "new": "{ class: 'ms-order-card','data-studio-key':'order:'+o.id }"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "items.map(o => h('tr', {},",
+      "new": "items.map(o => h('tr', {'data-studio-key':'order-row:'+o.id},"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "window.addEventListener('online', () => refresh());",
+      "new": "window.addEventListener('online', () => schedulePoll(150));"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "window.addEventListener('pageshow', () => refresh());",
+      "new": "window.addEventListener('pageshow', () => schedulePoll(150));"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "window.addEventListener('focus', () => refresh());",
+      "new": "window.addEventListener('focus', () => schedulePoll(150));"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });",
+      "new": "document.addEventListener('visibilitychange',()=>{clearTimeout(pollTimer);if(!document.hidden)schedulePoll(150)});"
+    },
+    {
+      "target": "/management.mjs",
+      "old": "  render(); await refresh();\n  setInterval(() => { if (!document.hidden && !busy && !disposed) void refresh(); }, 5000);",
+      "new": "  function schedulePoll(delay=stability.idle()?STUDIO_IDLE_POLL_MS:STUDIO_ACTIVE_POLL_MS){\n    clearTimeout(pollTimer);if(disposed||document.hidden)return;\n    pollTimer=setTimeout(async()=>{if(!disposed&&!document.hidden&&!busy)await refresh(true,true);schedulePoll()},delay);\n  }\n  window.addEventListener('pagehide',()=>clearTimeout(pollTimer));\n  render(); await refresh();schedulePoll();"
+    },
+    {
+      "target": "/my-library.mjs",
+      "old": "root.refresh=()=>{",
+      "new": "let backgroundLoading=false;\n root.refreshBackground=async version=>{\n  if(busy||backgroundLoading||dirty()||draft||categoryDraft||version===data.version)return;\n  backgroundLoading=true;try{const next=await request('/api/manage/library');if(next.version!==data.version){data=next;if(!dirty()&&!draft&&!categoryDraft){const x=scrollX,y=scrollY;renderList();window.scrollTo(x,y)}}}catch(e){error=e.message;status.textContent=error;throw e}finally{backgroundLoading=false}\n };\n root.refresh=()=>{"
+    }
+  ]
+}
