@@ -1,0 +1,26 @@
+{
+  "worker": 104,
+  "versionId": "74aa76f8-9cf2-4ae3-85d2-4831e99b0ddb",
+  "deploymentId": "892746bd-4117-486d-9bec-978b18f20e78",
+  "executableSHA256": "080d5f6b252a69d0413291f38650e81bf64eb9cbdfbfb3745b4eecfa3e22193f",
+  "sourceCommit": "5c57a24",
+  "rollbackWorker": 103,
+  "rollbackVersionId": "4547ecd7-2409-4936-b913-7c3b0109a9c4",
+  "checks": {
+    "passed": true,
+    "shopHTTP": 200,
+    "exactProductionModules": true,
+    "orderDetailsAlwaysVisible": true,
+    "readyCompletionControlsDeployed": true,
+    "bulkAndUndoControlsDeployed": true,
+    "stableStudioControllerDeployed": true,
+    "studioHelperAccessProtected": true,
+    "lightweightPollingDeployed": true,
+    "weeklySchedulePreserved": true,
+    "kitchenChecklistPreserved": true,
+    "productionCheckoutEnabled": true,
+    "productionEmailEnabled": true,
+    "paymentDestinationsPreserved": true,
+    "noOrdersPaymentsEmailsOrContentWrites": true
+  }
+}

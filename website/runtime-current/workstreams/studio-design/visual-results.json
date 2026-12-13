@@ -1,0 +1,1174 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: 21 Studio sections use shared readable typography, cream cards and comfortable controls without page overflow",
+    "desktop-chromium: all order filters use essential-information cards; Ready retains individual/bulk/Undo workflow",
+    "desktop-chromium: product, calendar, marketing, schedule, library and content editors remain readable; customer preview stays unstyled by Studio theme",
+    "desktop-chromium: order navigation and always-visible details remain intact with comfortable reply forms",
+    "Narrow 320px screens retain readable controls without horizontal overflow",
+    "desktop-webkit: 6 Studio sections use shared readable typography, cream cards and comfortable controls without page overflow",
+    "iphone-webkit: 21 Studio sections use shared readable typography, cream cards and comfortable controls without page overflow",
+    "iphone-webkit: all order filters use essential-information cards; Ready retains individual/bulk/Undo workflow",
+    "iphone-webkit: product, calendar, marketing, schedule, library and content editors remain readable; customer preview stays unstyled by Studio theme",
+    "iphone-webkit: order navigation and always-visible details remain intact with comfortable reply forms"
+  ],
+  "metrics": [
+    {
+      "device": "desktop-chromium",
+      "view": "Home",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Orders",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Orders/Ready",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Orders/Kitchen",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Deleted Orders",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Products",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Products/Rearrange",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Calendar",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Calendar/Weeks",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Calendar/Changes",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "My Library",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Marketing",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "The Roost",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "The Roost/Return Credits",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Website Content",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Customer Comments",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Sales Reports",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Settings",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Settings/Payments",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Settings/Email",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Settings/Help",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Orders Active",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Orders New",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Orders Preparing",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Orders Needs Attention",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Orders Awaiting Verification",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Orders History",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Product editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Pickup editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Marketing editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Weekly schedule editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Library editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Website content editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Order details",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "Reply editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "320px Home",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 320
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "320px Orders",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 320
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "320px Orders/Ready",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 320
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "320px Products/Rearrange",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 320
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "320px Settings",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 320
+    },
+    {
+      "device": "desktop-chromium",
+      "view": "320px Website Content",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 320
+    },
+    {
+      "device": "desktop-webkit",
+      "view": "Home",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-webkit",
+      "view": "Orders",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-webkit",
+      "view": "Orders/Ready",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-webkit",
+      "view": "Products/Rearrange",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-webkit",
+      "view": "Website Content",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "desktop-webkit",
+      "view": "Settings",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "18px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 1440
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Home",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Orders",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Orders/Ready",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Orders/Kitchen",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Deleted Orders",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Products",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Products/Rearrange",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Calendar",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Calendar/Weeks",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Calendar/Changes",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "My Library",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Marketing",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "The Roost",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "The Roost/Return Credits",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Website Content",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Customer Comments",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Sales Reports",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Settings",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Settings/Payments",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Settings/Email",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Settings/Help",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Orders Active",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Orders New",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Orders Preparing",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Orders Needs Attention",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Orders Awaiting Verification",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Orders History",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Product editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Pickup editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Marketing editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Weekly schedule editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Library editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Website content editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": null,
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Order details",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "Georgia, serif",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    },
+    {
+      "device": "iphone-webkit",
+      "view": "Reply editor",
+      "overflow": false,
+      "rootFont": 16,
+      "heading": "",
+      "card": {
+        "bg": "rgb(255, 253, 247)",
+        "radius": "9px",
+        "padding": "14px"
+      },
+      "badButtons": [],
+      "inputSmall": [],
+      "width": 390
+    }
+  ],
+  "warnings": [
+    {
+      "device": "iphone-webkit",
+      "message": "ResizeObserver loop completed with undelivered notifications.",
+      "existingInWorker103": true
+    }
+  ]
+}

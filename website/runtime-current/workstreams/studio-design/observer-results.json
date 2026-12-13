@@ -1,0 +1,10 @@
+{
+  "baselineWorker103": [
+    "ResizeObserver loop completed with undelivered notifications."
+  ],
+  "candidate": [
+    "ResizeObserver loop completed with undelivered notifications."
+  ],
+  "existingNonFatalWebKitPreviewWarning": true,
+  "customerPreviewSourceUnchanged": true
+}
