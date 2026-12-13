@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "Product mutations retain existing authentication and authorization",
+    "desktop-chromium: failed replacement preserves the current photograph and unsaved form",
+    "desktop-chromium: incoming background updates preserve unsaved photo editing across refresh cycles",
+    "desktop-chromium: Cookie Flight flavor photographs, selection UI, enlargement and disabled-flavor exclusion remain intact",
+    "iphone-webkit: failed replacement preserves the current photograph and unsaved form",
+    "iphone-webkit: incoming background updates preserve unsaved photo editing across refresh cycles",
+    "iphone-webkit: Cookie Flight flavor photographs, selection UI, enlargement and disabled-flavor exclusion remain intact"
+  ]
+}

@@ -570,14 +570,18 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     return s;
   }
   document.head.append(h('style', { 'data-flight-photos': true }, ".flight-photo-main{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in;border-radius:inherit}.flight-photo-main .detail-image{display:block}.flight-photo-thumbnails{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.flight-photo-thumbnails button{min-width:52px;min-height:52px;padding:3px;background:transparent;border:2px solid transparent;border-radius:8px}.flight-photo-thumbnails button[aria-pressed=true]{border-color:#73866c}.flight-photo-thumbnails img{display:block;width:64px;height:64px;object-fit:cover;border-radius:4px}.flight-flavor-photo-link{background:transparent;border:0;padding:8px 0;min-height:44px;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.flight-photo-viewer{padding:20px;background:#faf7f0;color:#273c32;border:1px solid #ccd5c5;border-radius:12px;max-width:min(1200px,94vw);max-height:94vh;overflow:auto}.flight-photo-viewer::backdrop{background:rgba(20,30,20,.75)}.flight-photo-viewer h2{font-size:22px;margin:0 48px 12px 0}.flight-photo-close{float:right;border:0;background:transparent;color:inherit;font-size:28px;min-width:44px;min-height:44px}.flight-photo-full{display:block;width:auto;height:auto;max-width:100%;max-height:74vh;object-fit:contain;margin:0 auto 12px}.flight-photo-viewer>a{display:inline-block;padding:10px 0;color:#3e5946}.flight-photo-main:focus-visible,.flight-photo-thumbnails button:focus-visible,.flight-flavor-photo-link:focus-visible{outline:3px solid #73866c;outline-offset:3px}@media(max-width:600px){.flight-photo-thumbnails img{width:52px;height:52px}.flight-photo-viewer{padding:14px}}"));
+  document.head.append(h('style',{'data-product-gallery':true},".rr-gallery-navigation{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}.rr-gallery-arrow{min-width:44px;min-height:44px;border:1px solid #c9d2bf;border-radius:7px;background:#faf7f0;color:#3e5946;font-size:28px;line-height:1;cursor:pointer}.rr-gallery-count{font-size:14px;color:#3e5946}.flight-gallery{min-width:0}.flight-photo-main{touch-action:pan-y}.flight-photo-thumbnails img{max-width:100%}"));
   function flightPhotoGallery(product) {
     const entries = product.images.map((photo, index) => ({ key: 'main-' + index, photo, label: index === 0 ? rrText("copy_6df3684bcca4",'Main photo') : 'Product photo ' + (index + 1) }));
-    for (const option of product.assortment.options) if (option.enabled && option.photo?.src) entries.push({ key: option.id, photo: option.photo, label: bound(option,"name",option.name) });
-    let current = entries[0];
+    for (const option of product.assortment?.options || []) if (option.enabled && option.photo?.src) entries.push({ key: option.id, photo: option.photo, label: bound(option,"name",option.name) });
+    if(!entries.length)return {element:img(null,'detail-image'),viewFlavor:()=>{}};
+    let current = entries[0],ignoreClickUntil=0,countLabel=null;
     const large = img(current.photo, 'detail-image');
-    const main = button(large, () => openPhoto(), { class: 'flight-photo-main', 'aria-label': 'Enlarge ' + current.label + ' for ' + product.name });
+    const main = button(large, () => {if(Date.now()>=ignoreClickUntil)openPhoto();}, { class: 'flight-photo-main', 'aria-label': 'Enlarge ' + current.label + ' for ' + product.name });
+    large.loading='eager';large.decoding='async';
     const thumbnails = [];
     const choose = entry => {
+      if(countLabel)countLabel.textContent=(entries.indexOf(entry)+1)+' / '+entries.length;
       current = entry; large.src = entry.photo.src; large.alt = entry.photo.alt || entry.label + ' — ' + product.name;
       large.style.objectPosition = `${entry.photo.x ?? 50}% ${entry.photo.y ?? 50}%`;
       bindPhotoPresentation(large,entry.photo);
@@ -598,7 +602,14 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       thumbnails.push({ entry, control }); return control;
     }));
     choose(current);
-    return { element: h('div', { class: 'flight-gallery' }, main, row), viewFlavor: option => { const entry = entries.find(item => item.key === option.id); if (entry) choose(entry); } };
+    const step=delta=>choose(entries[(entries.indexOf(current)+delta+entries.length)%entries.length]);
+    let start=null;
+    if(entries.length>1){main.style.touchAction='pan-y';main.addEventListener('touchstart',event=>{const t=event.touches[0];start=event.touches.length===1?{x:t.clientX,y:t.clientY}:null;},{passive:true});main.addEventListener('touchend',event=>{if(!start)return;const t=event.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;start=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4){ignoreClickUntil=Date.now()+600;step(dx<0?1:-1);}},{passive:true});main.addEventListener('touchcancel',()=>start=null,{passive:true});}
+    const status=countLabel=h('span',{class:'rr-gallery-count','aria-live':'polite'},'1 / '+entries.length);
+    const prev=button('‹',()=>step(-1),{'aria-label':'Previous product photograph',class:'rr-gallery-arrow'}),next=button('›',()=>step(1),{'aria-label':'Next product photograph',class:'rr-gallery-arrow'});
+    const container=h('div',{class:'flight-gallery','aria-label':'Product photographs'},main,entries.length>1?h('div',{class:'rr-gallery-navigation'},prev,status,next):null,entries.length>1?row:null);
+    main.addEventListener('keydown',event=>{if(entries.length>1&&['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();step(event.key==='ArrowLeft'?-1:1);}});
+    return { element:container, viewFlavor: option => { const entry = entries.find(item => item.key === option.id); if (entry) choose(entry); } };
   }
 
   // Disclosure content stays on the original product/variety/flavor records.
@@ -619,7 +630,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         h("h1", {}, rrText("copy_57d5d701789c","This item is unavailable.")),
         link("/shop", bound(doc.ui,"continue",doc.ui.continue)),
       );
-    const photoGallery = isFlight(p) ? flightPhotoGallery(p) : null;
+    const photoGallery = flightPhotoGallery(p);
     const varieties=customerVarieties(p);
     let variant = isFlight(p)?p.variants[0]:varieties[0]||p.variants[0];
     const ingredients=productIngredients(p,()=>variant);

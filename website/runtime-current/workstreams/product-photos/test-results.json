@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "checks": [
+    "Backend saves six photographs, rejects seven atomically, and preserves the existing photographs",
+    "desktop-chromium: thumbnails, main designation, rearrangement and individual removal preserve other photos",
+    "desktop-chromium: existing client optimizer reduces camera image to 1600px, compresses it and preserves original input",
+    "desktop-chromium: optimized multi-upload, replacement, six-photo limit and authenticated save persist after reload",
+    "desktop-chromium: Shop main photo, gallery arrows/thumbnails/keyboard, mobile swipe and enlargement work without overflow",
+    "desktop-chromium: existing single-photo products keep their appearance without gallery controls or browser errors",
+    "iphone-webkit: thumbnails, main designation, rearrangement and individual removal preserve other photos",
+    "iphone-webkit: existing client optimizer reduces camera image to 1600px, compresses it and preserves original input",
+    "iphone-webkit: optimized multi-upload, replacement, six-photo limit and authenticated save persist after reload",
+    "iphone-webkit: Shop main photo, gallery arrows/thumbnails/keyboard, mobile swipe and enlargement work without overflow",
+    "iphone-webkit: existing single-photo products keep their appearance without gallery controls or browser errors"
+  ]
+}

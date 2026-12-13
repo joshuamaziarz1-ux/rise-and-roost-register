@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "candidateSHA256": "aa5acb5306366801077d624ade1e92ed3483520d97c97cf61568e94308d41897",
+  "count": 18,
+  "checks": [
+    "Backend saves six photographs, rejects seven atomically, and preserves the existing photographs",
+    "desktop-chromium: thumbnails, main designation, rearrangement and individual removal preserve other photos",
+    "desktop-chromium: existing client optimizer reduces camera image to 1600px, compresses it and preserves original input",
+    "desktop-chromium: optimized multi-upload, replacement, six-photo limit and authenticated save persist after reload",
+    "desktop-chromium: Shop main photo, gallery arrows/thumbnails/keyboard, mobile swipe and enlargement work without overflow",
+    "desktop-chromium: existing single-photo products keep their appearance without gallery controls or browser errors",
+    "iphone-webkit: thumbnails, main designation, rearrangement and individual removal preserve other photos",
+    "iphone-webkit: existing client optimizer reduces camera image to 1600px, compresses it and preserves original input",
+    "iphone-webkit: optimized multi-upload, replacement, six-photo limit and authenticated save persist after reload",
+    "iphone-webkit: Shop main photo, gallery arrows/thumbnails/keyboard, mobile swipe and enlargement work without overflow",
+    "iphone-webkit: existing single-photo products keep their appearance without gallery controls or browser errors",
+    "Product mutations retain existing authentication and authorization",
+    "desktop-chromium: failed replacement preserves the current photograph and unsaved form",
+    "desktop-chromium: incoming background updates preserve unsaved photo editing across refresh cycles",
+    "desktop-chromium: Cookie Flight flavor photographs, selection UI, enlargement and disabled-flavor exclusion remain intact",
+    "iphone-webkit: failed replacement preserves the current photograph and unsaved form",
+    "iphone-webkit: incoming background updates preserve unsaved photo editing across refresh cycles",
+    "iphone-webkit: Cookie Flight flavor photographs, selection UI, enlargement and disabled-flavor exclusion remain intact"
+  ],
+  "scope": {
+    "changedAssets": [
+      "/app.mjs",
+      "/management.mjs",
+      "/management-theme.css"
+    ],
+    "serverChange": "Maximum product photograph count from eight to six; all production draft/published products currently have one photograph.",
+    "noSchemaOrSavedDataChanges": true,
+    "existingPhotoAssetsRetained": true,
+    "paymentOrderingEmailAndRefreshModulesUnchanged": true
+  },
+  "physicalIPhoneCameraNeedsOwnerVerification": true
+}

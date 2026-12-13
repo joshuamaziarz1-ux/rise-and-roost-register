@@ -145,3 +145,10 @@
  .management .rr-studio-order-number{color:black;text-decoration:none}
  .management .ms-main{padding:0}
 }
+
+.management .rr-product-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--studio-gap)}
+.management .rr-product-photo{min-width:0;margin:0;overflow-wrap:anywhere}
+.management .rr-product-photo-thumb{display:block;width:160px;height:140px;max-width:100%;object-fit:contain;background:var(--studio-paper);border-radius:7px}
+.management .rr-product-photo h3{margin:14px 0}
+.management .rr-product-photo .ms-actions{display:flex;flex-wrap:wrap}
+@media(max-width:600px){.management .rr-product-photos{grid-template-columns:minmax(0,1fr)}}

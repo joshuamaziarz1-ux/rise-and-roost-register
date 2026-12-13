@@ -248,7 +248,7 @@ export async function start(root, initial, newAccessKey) {
       if (!connected) connectionError = error;
     } finally { busy = false; render(); }
   }
-  async function upload(file, onDone) {
+  async function upload(file, onDone, successMessage) {
     if (!file || busy) return;
     busy = true; error = ''; contentUploadStatus = 'Preparing your photo… Your original file is unchanged.'; render();
     try {
@@ -256,7 +256,7 @@ export async function start(root, initial, newAccessKey) {
       contentUploadStatus = 'Uploading optimized photo…'; render();
       const photo = await request('/api/upload', { mime: optimized.mime, data: optimized.data });
       if (typeof photo?.src !== 'string' || !/^\/api\/assets\/[a-f0-9]{48}$/.test(photo.src)) throw new Error('The server did not confirm the new photo. Your existing photo is unchanged.');
-      onDone(photo.src); marked(); contentUploadStatus = 'Photo uploaded. Save draft to keep it, then Preview or Publish changes to update the website.'; notify(contentUploadStatus);
+      onDone(photo.src); marked(); contentUploadStatus = successMessage || 'Photo uploaded. Save draft to keep it, then Preview or Publish changes to update the website.'; notify(contentUploadStatus);
     } catch (e) { if (authenticationRequired(e)) connectionFailure(e); error = e.message + ' Your existing photo is unchanged.'; contentUploadStatus = ''; } finally { busy = false; render(); }
   }
   function actions(save, label = 'Save') {
@@ -528,6 +528,19 @@ export async function start(root, initial, newAccessKey) {
         h('p', {}, methodLabels[sellingMethod(p)]), h('p', {}, sellingMethod(p) === 'preorder' ? p.capacity + ' can be made for each pickup date' : p.available + (sellingMethod(p) === 'in-store' ? ' in the store' : ' available')),
         h('div', { class: 'ms-actions' }, button('Edit product', () => editProduct(p), { class: 'ms-primary' }), button('Duplicate', () => editProduct(p, true), { class: 'ms-secondary' }), button(hiddenProduct(p) ? 'Show Product' : 'Hide Product', () => setProductVisibility(p, !hiddenProduct(p)), { class: 'ms-secondary', disabled: busy }))))), !products.length ? empty('No products in this view.') : null,
       freshAnnouncementPanel());
+  }
+  function productPhotos(p) {
+    const move=(from,to)=>{if(busy||to<0||to>=p.images.length)return;const [photo]=p.images.splice(from,1);p.images.splice(to,0,photo);marked();render();};
+    const add=async files=>{const chosen=Array.from(files||[]);if(!chosen.length||busy)return;if(chosen.length>6-p.images.length){error='Choose no more than '+(6-p.images.length)+' additional photographs (six per product).';render();return;}for(const file of chosen){const count=p.images.length;await upload(file,src=>p.images.push({src,alt:p.name||'',x:50,y:50}),'Photograph uploaded. Save product live to keep your changes.');if(p.images.length===count)break;}};
+    return panel('Product photographs',h('p',{class:'ms-note'},'Up to six photographs. The main photograph appears in the Shop. Changes are kept when you save this product.'),
+      h('div',{class:'rr-product-photos'},p.images.map((photo,index)=>h('section',{class:'rr-product-photo rr-studio-card','aria-label':'Product photograph '+(index+1),'data-studio-key':'product-photo:'+index},
+        h('img',{src:photo.src,alt:photo.alt||p.name,loading:'lazy',class:'rr-product-photo-thumb'}),h('h3',{},index===0?'Main photograph':'Photograph '+(index+1)),
+        f('Photo description '+(index+1),photo,'alt',{maxlength:300}),
+        h('div',{class:'ms-actions'},button('Make main',()=>move(index,0),{class:'ms-secondary',disabled:busy||index===0,'aria-label':'Make photograph '+(index+1)+' main'}),button('Move earlier',()=>move(index,index-1),{class:'ms-secondary',disabled:busy||index===0,'aria-label':'Move photograph '+(index+1)+' earlier'}),button('Move later',()=>move(index,index+1),{class:'ms-secondary',disabled:busy||index===p.images.length-1,'aria-label':'Move photograph '+(index+1)+' later'})),
+        h('label',{class:'field'},'Replace photograph',h('input',{type:'file',accept:studioPhotoAccept,disabled:busy,'aria-label':'Replace photograph '+(index+1),onchange:event=>upload(event.target.files[0],src=>photo.src=src,'Photograph uploaded. Save product live to keep your changes.')})),
+        button('Remove photograph',()=>{if(busy)return;p.images.splice(index,1);marked();render();},{class:'ms-text',disabled:busy,'aria-label':'Remove photograph '+(index+1)})
+      ))),
+      p.images.length<6?h('label',{class:'field'},'Add photographs',h('input',{type:'file',accept:studioPhotoAccept,multiple:true,disabled:busy,'aria-label':'Add product photographs',onchange:event=>add(event.target.files)})):h('p',{class:'ms-note',role:'status'},'All six photograph spaces are in use. Replace or remove a photograph to add another.'));
   }
   function flightConfiguration(p) {
     const c = p.assortment; c.maxPerFlavor ??= 3;
@@ -849,7 +862,7 @@ export async function start(root, initial, newAccessKey) {
           !data.management.pickups.some(p => futurePickup(p) && isOrderingPickup(p) && !p.closed && localInstant(p.cutoffDate, p.cutoffTime) > Date.parse(data.now)) ? h('p', {}, 'No open pickup dates. Review closures and capacity in Calendar.') : null,
           h('p', {}, 'Pickup dates repeat automatically. Use Calendar for closures, special dates and quantity limits.'), button('Open pickup calendar', () => go('Calendar'), { class: 'ms-secondary' })) : null,
         hiddenProduct(p) ? h('p', { class: 'ms-warning' }, 'This product is hidden. Save changes, then use Show Product to display it again.') : null,
-        p.images.map((photo, index) => h('div', { class: 'ms-photo' }, h('img', { src: photo.src, alt: photo.alt || p.name }), f('Photo description ' + (index + 1), photo, 'alt'), h('label', { class: 'ms-secondary' }, 'Replace photo', h('input', { type: 'file', accept: studioPhotoAccept, disabled: busy, onchange: event => upload(event.target.files[0], src => photo.src = src) })))),
+        productPhotos(p),
         f('Description', p, 'description', { type: 'textarea', maxlength: 6000 }),
         f('Ingredients (optional)', p, 'ingredients', { type: 'textarea', maxlength: 6000 }),
         f('Category', p, 'categoryId', { choices: [{ value: '', label: 'No category' }, ...v.categories.map(c => ({ value: c.id, label: c.name }))] }),
