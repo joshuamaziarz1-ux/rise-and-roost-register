@@ -1,0 +1,35 @@
+{
+  "worker": 105,
+  "versionId": "6bafe7d0-2ac9-4d4d-a779-52606809c19e",
+  "deploymentId": "a4d82c07-1312-4588-8e77-720d003a46c1",
+  "executableSHA256": "aa5acb5306366801077d624ade1e92ed3483520d97c97cf61568e94308d41897",
+  "sourceCommit": "cd2fd76",
+  "rollbackWorker": 104,
+  "rollbackVersionId": "74aa76f8-9cf2-4ae3-85d2-4831e99b0ddb",
+  "checks": {
+    "passed": true,
+    "shopHTTP": 200,
+    "exactProductionModules": true,
+    "orderDetailsAlwaysVisible": true,
+    "productPhotoControlsDeployed": true,
+    "singlePhotoCompatibilityVerified": true,
+    "existingProductPhotographsPreserved": true,
+    "readyCompletionControlsDeployed": true,
+    "bulkAndUndoControlsDeployed": true,
+    "stableStudioControllerDeployed": true,
+    "studioHelperAccessProtected": true,
+    "lightweightPollingDeployed": true,
+    "weeklySchedulePreserved": true,
+    "kitchenChecklistPreserved": true,
+    "productionCheckoutEnabled": true,
+    "productionEmailEnabled": true,
+    "paymentDestinationsPreserved": true,
+    "noOrdersPaymentsEmailsOrContentWrites": true
+  },
+  "existingOrderSafety": {
+    "existingOrdersPreserved": true,
+    "agentCompletedNoOrders": true,
+    "readyBefore": 0,
+    "readyAfter": 0
+  }
+}
