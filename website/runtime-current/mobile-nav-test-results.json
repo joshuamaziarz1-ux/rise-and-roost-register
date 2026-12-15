@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": [
+    "iphone-portrait: five single-line labels, matching icons, equal buttons, sage selection, 54px targets, safe-area spacing, uncovered content and navigation actions",
+    "iphone-narrow: five single-line labels, matching icons, equal buttons, sage selection, 54px targets, safe-area spacing, uncovered content and navigation actions",
+    "iphone-landscape: five single-line labels, matching icons, equal buttons, sage selection, 54px targets, safe-area spacing, uncovered content and navigation actions",
+    "iphone-wide-landscape: five single-line labels, matching icons, equal buttons, sage selection, 54px targets, safe-area spacing, uncovered content and navigation actions",
+    "desktop 1440\u00d71000: navigation, layout and typography exactly match Worker105",
+    "desktop 932\u00d7430: navigation, layout and typography exactly match Worker105",
+    "Bottom and landscape side safe-area insets are explicitly respected; no scripts or business logic changed"
+  ],
+  "candidateSHA256": "91d8d7f45938f08d4e452150fcd6d05b86ea8ad9399a84a925928e83377e5c83",
+  "scope": "Only management-theme.css changed; backend, all JavaScript, public website and desktop computed layouts identical.",
+  "physicalIPhoneNeedsOwnerReview": true
+}

@@ -152,3 +152,22 @@
 .management .rr-product-photo h3{margin:14px 0}
 .management .rr-product-photo .ms-actions{display:flex;flex-wrap:wrap}
 @media(max-width:600px){.management .rr-product-photos{grid-template-columns:minmax(0,1fr)}}
+
+/* Mobile navigation has its own compact typography; all other Studio type is unchanged. */
+@media (max-width:900px), (orientation:landscape) and (max-height:500px) and (hover:none) and (pointer:coarse) {
+ .management.management .ms-bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;position:fixed;inset:auto 0 0;z-index:30;box-sizing:border-box;width:100%;border-top:1px solid #ccd6c4;background:#fafbf7;padding:5px max(5px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+ .management.management .ms-bottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;min-height:54px;padding:6px 2px;border:0;border-radius:7px;background:transparent;font-size:12px;line-height:1.2;letter-spacing:normal;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+ .management.management .ms-bottom button::before{content:'';display:block;flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:center/contain no-repeat var(--studio-nav-icon);mask:center/contain no-repeat var(--studio-nav-icon)}
+ .management .ms-main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .management .ms-form-actions{bottom:calc(70px + env(safe-area-inset-bottom))}
+ .management .ms-bottom button:nth-child(1){--studio-nav-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m3%2010%209-7%209%207M5%209v12h5v-7h4v7h5V9%22%2F%3E%3C%2Fsvg%3E")}
+ .management .ms-bottom button:nth-child(2){--studio-nav-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%2214%22%20height%3D%2218%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M9%208h6M9%2012h6M9%2016h4%22%2F%3E%3C%2Fsvg%3E")}
+ .management .ms-bottom button:nth-child(3){--studio-nav-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%207h14l2%2014H3L5%207Z%22%2F%3E%3Cpath%20d%3D%22M8%207V6a4%204%200%200%201%208%200v1%22%2F%3E%3C%2Fsvg%3E")}
+ .management .ms-bottom button:nth-child(4){--studio-nav-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%203v4m10-4v4M3%2011h18m-13%204h2m4%200h2%22%2F%3E%3C%2Fsvg%3E")}
+ .management .ms-bottom button:nth-child(5){--studio-nav-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2212%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2212%22%20r%3D%221.5%22%2F%3E%3C%2Fsvg%3E")}
+}
+/* Wider phone landscape still uses bottom navigation; desktop layouts are unaffected. */
+@media(min-width:901px) and (orientation:landscape) and (max-height:500px) and (hover:none) and (pointer:coarse){
+ .management .ms-sidebar{display:none}
+ .management .ms-workspace{margin-left:0}
+}
