@@ -1,0 +1,38 @@
+[
+  {
+    "key": "copy_cash_payment_notice_title",
+    "page": "Cash Payment Notice",
+    "section": "Cash Payment Notice",
+    "label": "Notice title",
+    "text": "Cash at Pickup for The Roost",
+    "source": "payment-tiles.mjs",
+    "storage": "contentCopy"
+  },
+  {
+    "key": "copy_cash_payment_notice_message",
+    "page": "Cash Payment Notice",
+    "section": "Cash Payment Notice",
+    "label": "Notice message",
+    "text": "Cash payments are available exclusively to members of The Roost. We\u2019d love to have you join our little community!",
+    "source": "payment-tiles.mjs",
+    "storage": "contentCopy"
+  },
+  {
+    "key": "copy_cash_payment_notice_join",
+    "page": "Cash Payment Notice",
+    "section": "Cash Payment Notice",
+    "label": "Registration button text",
+    "text": "Join The Roost",
+    "source": "payment-tiles.mjs",
+    "storage": "contentCopy"
+  },
+  {
+    "key": "copy_cash_payment_notice_signin",
+    "page": "Cash Payment Notice",
+    "section": "Cash Payment Notice",
+    "label": "Sign-in link wording",
+    "text": "Already a member? Sign in",
+    "source": "payment-tiles.mjs",
+    "storage": "contentCopy"
+  }
+]

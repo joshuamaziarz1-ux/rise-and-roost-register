@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "count": 16,
+  "candidateSHA256": "b2051956425962b6cfcebdd37a082b14a61eab10b5ae64a4755eb1a718b888f3",
+  "checks": [
+    "Guest and private-link-only cash selections are rejected without changing payment records, including a member-owned order without a session",
+    "Guest PayPal, Venmo and Cash App choices retain existing unverified payment behavior",
+    "Matching member email, spoofed member IDs and legacy guest cash reservations cannot bypass authenticated membership",
+    "Authenticated member cash selection persists unpaid, retains manual verification, and retries are idempotent",
+    "Existing account cash privileges/outstanding-order limits and switching to electronic payment remain enforced",
+    "Previously placed guest cash orders remain intact and readable, with no retroactive status/payment/customer changes",
+    "Owner restoration of historical guest cash orders remains functional without granting new guest cash eligibility",
+    "Expired sessions lock the frontend payload, reject payment selection and revalidate legacy cash reservations at order submission without creating orders",
+    "Valid member cash order submission remains atomic, unpaid and duplicate-safe with one confirmation notification",
+    "desktop-chromium: all four payment tiles remain visible; guest cash locked; friendly editable notice opens registration with basket intact",
+    "desktop-chromium: sign-in shortcut opens existing account flow and preserves the basket",
+    "desktop-chromium: expired session locks cash on rejection; renewed session saves cash unpaid; mobile/desktop layout has no overflow",
+    "iphone-webkit: all four payment tiles remain visible; guest cash locked; friendly editable notice opens registration with basket intact",
+    "iphone-webkit: sign-in shortcut opens existing account flow and preserves the basket",
+    "iphone-webkit: expired session locks cash on rejection; renewed session saves cash unpaid; mobile/desktop layout has no overflow",
+    "Studio four independent fields save as draft, publish live without deployment, and stay separate from Weekly Ordering Notices"
+  ],
+  "noProductionOrdersPaymentsEmailsOrDataChanges": true,
+  "productionApprovalRequired": true
+}

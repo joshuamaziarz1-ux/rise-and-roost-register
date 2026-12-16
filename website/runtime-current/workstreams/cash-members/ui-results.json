@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: all four payment tiles remain visible; guest cash locked; friendly editable notice opens registration with basket intact",
+    "desktop-chromium: sign-in shortcut opens existing account flow and preserves the basket",
+    "desktop-chromium: expired session locks cash on rejection; renewed session saves cash unpaid; mobile/desktop layout has no overflow",
+    "iphone-webkit: all four payment tiles remain visible; guest cash locked; friendly editable notice opens registration with basket intact",
+    "iphone-webkit: sign-in shortcut opens existing account flow and preserves the basket",
+    "iphone-webkit: expired session locks cash on rejection; renewed session saves cash unpaid; mobile/desktop layout has no overflow",
+    "Studio four independent fields save as draft, publish live without deployment, and stay separate from Weekly Ordering Notices"
+  ]
+}

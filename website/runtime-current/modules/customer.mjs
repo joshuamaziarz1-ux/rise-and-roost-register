@@ -156,6 +156,7 @@ export function createCustomerExperience({ workspaceId, link, navigate, render, 
       button(rrText("copy_8a55c8f7adc5",'I saved my recovery key'), () => { recoveryKey = ''; render(); }, { class: 'primary-link' }));
   }
   function roost(settings = false) {
+    if(loaded&&!member){try{const intent=sessionStorage.getItem('rr-cash-entry');if(intent){sessionStorage.removeItem('rr-cash-entry');entryView=intent==='join'?(emailLoginEnabled?'email-join':passwordLoginEnabled?'password-join':'join'):(emailLoginEnabled?'email-signin':passwordLoginEnabled?'password-signin':'signin');}}catch{}}
     if (emailLoginEnabled && emailAction) return emailEntry();
     if (!loaded) return h('main', { class: 'section-inner roost-page' }, h('h1', {}, rrText("copy_77ba0ac5f579",'The Roost')), h('p', { role: 'status' }, rrText("copy_16acd3ed75d2",'Opening your Roost…')));
     if (!member) return entry();

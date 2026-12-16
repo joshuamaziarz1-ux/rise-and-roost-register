@@ -40,7 +40,7 @@ export async function savePaymentChoice(order,method,{timeoutMs=15000,confirmUnp
   const work=async()=>{
     const response=await fetch(url.pathname.replace('/orders/','/api/order-tracking/')+'/payment-method',{method:'POST',cache:'no-store',credentials:'same-origin',keepalive:true,signal:controller.signal,headers:{Authorization:'Bearer '+new URLSearchParams(url.hash.slice(1)).get('access'),'Content-Type':'application/json'},body:JSON.stringify({method,...confirmUnpaid?{confirmUnpaid:true}:{}})});
     const next=await response.json().catch(()=>{throw new Error('The server did not confirm your payment choice. Please retry.');});
-    if(!response.ok||next?.error)throw new Error(next?.error||'Unable to save your payment choice.');
+    if(!response.ok||next?.error){if(method==='cash_pickup'&&response.status===401){order.cashPickupEligible=false;order.cashMemberAuthenticated=false;}throw Object.assign(new Error(next?.error||'Unable to save your payment choice.'),{status:response.status});}
     if(next?.id!==order.id||!Number.isSafeInteger(next.version)||next.version<(order.version||1)||next.selectedPaymentMethod!==method||method==='cash_pickup'&&next.paymentStatus!=='awaiting_cash')throw new Error('The server did not confirm the selected payment method. Please check your order and retry.');
     return next;
   };

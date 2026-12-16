@@ -84,7 +84,7 @@ export async function start(root, preview = null) {
         const result = await savePaymentChoice(order, method);
         if (!order || result.version >= order.version) order = result;
         error = '';
-      } catch (e) { error = 'Your payment-method choice was not confirmed. Keep this order page and retry after reconnecting. ' + e.message; }
+      } catch (e) { error = e.status===401 ? e.message : 'Your payment-method choice was not confirmed. Keep this order page and retry after reconnecting. ' + e.message; }
       finally { paymentMethodPending = false; render(); requestAnimationFrame(()=>revealPaymentFeedback(root)); }
     })();
   }
