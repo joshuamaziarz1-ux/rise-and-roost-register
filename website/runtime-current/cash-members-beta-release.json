@@ -1,0 +1,30 @@
+{
+  "worker": 17,
+  "versionId": "013c7a4c-1f0a-45fe-9428-986aeccea2f7",
+  "deploymentId": "a3cf170e-90e4-4bc9-8216-e4811998c209",
+  "githubSourceCommit": "89f1bc712be299f6de769bde44f6d37997b3c969",
+  "hostedSHA256": "8dc12aa0e1b3885596006677302b5e3277a5c95c5922c100f82b4f161a580649",
+  "candidateSHA256": "b2051956425962b6cfcebdd37a082b14a61eab10b5ae64a4755eb1a718b888f3",
+  "betaURL": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev/shop",
+  "betaDataUnchanged": true,
+  "productionUnchanged": true,
+  "productionVersion": "63678991-1b1a-4b19-9b72-cc5d877803f6",
+  "realEmailDisabled": true,
+  "paymentHandoffsSimulated": true,
+  "previousBetaVersion": "b4c3c44b-3f82-493d-aaaf-3b5d52045b69",
+  "checks": {
+    "passed": true,
+    "betaShopHTTP": 200,
+    "exactChangedModules": true,
+    "guestCashLocked": true,
+    "editableNoticeDeployed": true,
+    "liveBackendCashForgeryRejected": true,
+    "syntheticDOMOnlyNoOrderCreated": true,
+    "paymentHandoffsSimulated": true,
+    "emailDisabled": true,
+    "betaPINAndPrivateStudioProtectionRetained": true,
+    "noOrdersPaymentsEmailsOrContentWrites": true
+  },
+  "focusedChecks": 16,
+  "productionApprovalRequired": true
+}
