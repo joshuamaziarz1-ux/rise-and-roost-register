@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checks": [
+    "All six periods, previous equivalent periods and custom inclusive end dates",
+    "Sunday boundaries, DST 167/169-hour weeks, year/month transitions and invalid dates",
+    "Historical line prices, split payments, verified cash dates, gift liabilities and full-funding recognition reconcile exactly",
+    "Saved category/name snapshots and soft-deleted paid history survive current catalog changes; no misleading zero-base percentage",
+    "Partial payments remain prepayments without duplicating products or recognizing unpaid sales",
+    "Paid cancellations retain revenue until dated refunds; unknown refund allocations remain explicit and reconcile",
+    "In-store gift redemptions and bounded restorations reconcile without inventing product details",
+    "Missing historical verification dates/categories are disclosed rather than fabricated",
+    "All six CSV exports include dates/timezone, protect formulas and exclude full gift numbers and customer contacts",
+    "Hourly trends retain both repeated DST hours and suppress invalid percentage comparisons",
+    "Discount allocation uses exact integer/BigInt arithmetic and preserves every cent",
+    "Previous YTD and equivalent-week cutoffs resolve skipped and repeated DST clock times deterministically",
+    "Full product refunds and parent-order completion dates are counted once on their own event dates"
+  ]
+}

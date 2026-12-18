@@ -17,6 +17,9 @@ export const fulfillmentLabels = {
   get canceled(){return rrText("copy_00396b8a1d3c","Canceled");},
 };
 export const notificationLabels = {
+  get delivered(){return rrText('gift_email_delivery_confirmed','Email service confirmed delivery');},
+  get simulated(){return rrText('gift_email_beta_simulation','Beta email simulation; no customer email was sent');},
+  get review(){return rrText('gift_email_delivery_review','Email delivery needs review; use your order page for updates');},
   get quota_paused(){return rrText("copy_b5deca15f0dc","Email is temporarily paused; save your confirmation and use this order page");},
   get queued(){return rrText("copy_89f3dccfa84e","Email queued");},
   get sending(){return rrText("copy_00d7b1e2e985","Email submission pending");},

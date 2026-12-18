@@ -1,3 +1,4 @@
+import{financialDashboard}from'./financial-report.mjs';
 import{giftStudio}from'./gifts-studio.mjs';
 import{rrReadyEntries}from'./ready-data.mjs';
 import{readyPickups}from'./ready-pickups.mjs';
@@ -101,6 +102,7 @@ export async function start(root, initial, newAccessKey) {
   function canLeave() {
     if(!editing&&(stability.dirty()||view==='Settings'&&settingsDirty())){if(!confirm('Leave this section and discard its unsaved fields?'))return false;if(view==='Settings')settingsDraft={};}
     if(view==='Gift Cards'&&giftNode&&!giftNode.canLeave())return false;
+    if(view==='Sales Reports'&&financialNode&&!financialNode.canLeave())return false;
     if(view==='My Library'&&libraryNode&&!libraryNode.canLeave())return false;
     if (busy || pending) return false;
     if(deadlineDirty()&&!confirm('Leave Calendar? Unsaved ordering deadlines are kept in this tab.'))return false;
@@ -114,7 +116,9 @@ export async function start(root, initial, newAccessKey) {
   }
   function applyRoute(next) {
     const focusHelpHeading = next.view === 'Settings/Help' || view === 'Settings/Help';
+    const leavingReport=view==='Sales Reports'&&next.view!=='Sales Reports';
     ({ view, selection, filter, search, editing } = next); error = '';
+    if(leavingReport){changeKey=null;void refresh(false);}
     render(); window.scrollTo(0, 0);
     if (focusHelpHeading) { const heading = root.querySelector('.ms-main h1'); heading?.setAttribute('tabindex', '-1'); heading?.focus(); }
   }
@@ -172,6 +176,7 @@ export async function start(root, initial, newAccessKey) {
     const refreshEpoch = connectionEpoch;
     try {
       const q = new URLSearchParams({ period }); if (period === 'custom') { q.set('start', from); q.set('end', through); }
+      if(view==='Sales Reports'&&data.management&&!pending)q.set('financialOnly','1');
       if(background&&!pending){
         const changes=await request('/api/manage/changes'+(view==='My Library'?'?library=1':''));
         if(refreshEpoch!==connectionEpoch||busy)return;
@@ -184,6 +189,7 @@ export async function start(root, initial, newAccessKey) {
       }
       const next = await request('/api/manage/snapshot?' + q);
       if (refreshEpoch !== connectionEpoch || busy) return;
+      if(next.financialOnly&&view==='Sales Reports'&&next.id===workspace){financialNode?.refresh(next.ledgerVersion);changeKey=next.key;connected=true;reauth=false;chrome();return;}
       if (next.id !== workspace || !next.management) throw new Error('Studio did not confirm this workspace. Your unsaved changes are kept.');
       if (next.revision < data.revision || next.ledgerVersion < data.ledgerVersion) return;
       const changed=JSON.stringify({...data,now:undefined,result:undefined,duplicate:undefined})!==JSON.stringify({...next,now:undefined,result:undefined,duplicate:undefined});
@@ -204,6 +210,7 @@ export async function start(root, initial, newAccessKey) {
           }
         }
       }
+      if(view==='Gift Cards'&&giftNode&&!editing&&!pending){giftNode.refresh();chrome();return;}
       if(!root.querySelector('.management'))render();else if(rerender&&(changed||queuedPaint))paintUpdates();else chrome();
     } catch (e) { if (refreshEpoch === connectionEpoch && !busy) { connectionFailure(e); chrome(); } }
     finally { checking = false; }
@@ -727,17 +734,8 @@ export async function start(root, initial, newAccessKey) {
     const saved=data.management.settings.commentModeration||{enabled:true,requireApproval:true,spamProtection:true,flagLinksPhones:true,membersOnly:false,version:0,protectionReady:false},values=settingsDraft.commentModeration||clone(saved);
     const section=panel('Comment Moderation',check('Enable customer comments',values,'enabled'),check('Require approval before publishing',values,'requireApproval'),check('Enable automatic spam protection',values,'spamProtection'),check('Flag comments containing links or phone numbers',values,'flagLinksPhones'),check('Restrict comments to authenticated members of The Roost',values,'membersOnly'),h('p',{class:'ms-note'},saved.protectionReady?'Turnstile is configured.': 'Turnstile credentials are not configured. Protected submissions remain unavailable until the operator adds the site key and Worker secret.'),button('Save comment settings',async()=>{if(await send('comment-settings',{settings:values,settingsVersion:saved.version,ledgerVersion:data.ledgerVersion})){delete settingsDraft.commentModeration;render();}},{class:'ms-primary',disabled:busy}));section.addEventListener('change',()=>{settingsDraft.commentModeration=values;});return section;
   }
-  function reports() {
-    const r = data.management.reports;
-    const row = (label, value) => h('div', { class: 'ms-row ms-report-row' }, h('span', {}, label), h('strong', {}, value));
-    return h('div', {}, h('h1', {}, 'Sales Reports'), rangeControls(), panel(r.range.start + ' through ' + r.range.end,
-      row('Verified payments', money(r.verifiedSales)), row('Recorded refunds', money(r.refunds)), row('Verification corrections', money(r.verificationCorrections)), row('Net verified receipts', money(r.netVerifiedReceipts)),
-      row('Order value placed', money(r.orderValue)), row('Return credit used on these orders', money(r.returnCreditUsed || 0)), row('Orders placed', r.ordersPlaced), row('Outstanding payments', money(r.outstandingValue)), row('Canceled orders', r.canceledOrders), row('Canceled order value', money(r.canceledOrderValue)), row('Returning Roost members', r.returningMembers)),
-      panel('Sales by payment method', (r.salesByPaymentMethod || []).map(p => row(providers[p.method] || p.method, money(p.value)))),
-      panel('Popular products · verified orders', r.popularProducts.map(p => row(p.name + ' · ' + p.variant, p.quantity + ' · ' + money(p.value)))),
-      panel('How totals work', h('p', {}, 'Verified payments use the date an owner checked an independent payment record. Order value uses the order date. Voided verification records are excluded from verified payments; correction totals are disclosed separately and never deducted twice. Refunds use the date the external refund was recorded. Cancellation does not automatically issue or record a refund. Net verified receipts subtract recorded refunds. Returning customers counts identified Roost members; guest identities are not guessed. Roadside Register sales are excluded.'),
-        button('Export sales report', () => download('rise-roost-sales.csv', csv([['Range start', 'Range end', 'Verified cents', 'Refund cents', 'Net verified cents', 'Order value cents', 'Orders'], [r.range.start, r.range.end, r.verifiedSales, r.refunds, r.netVerifiedReceipts, r.orderValue, r.ordersPlaced]]), 'text/csv'), { class: 'ms-primary' }), button('Export orders', exportOrders, { class: 'ms-secondary' })));
-  }
+  let financialNode=null;
+  function reports(){if(!financialNode)financialNode=financialDashboard({request,apiPrefix:initial.productionOwnerAccess?'/studio':''});else financialNode.refresh(data.ledgerVersion);return financialNode;}
   let giftNode=null;
   function gifts(){if(!giftNode)giftNode=giftStudio({request,workspace,upload:async file=>{if(!['image/jpeg','image/png'].includes(file.type))throw Error('Choose a PNG or JPG template.');const optimized=await optimizeStudioPhoto(file);const image=await createImageBitmap(new Blob([Uint8Array.from(atob(optimized.data),c=>c.charCodeAt(0))],{type:optimized.mime})),canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').fillStyle='#faf7f0';canvas.getContext('2d').fillRect(0,0,canvas.width,canvas.height);canvas.getContext('2d').drawImage(image,0,0);const uploaded=await request('/api/upload',{mime:'image/jpeg',data:canvas.toDataURL('image/jpeg',0.9).split(',')[1]});image.close();return{src:uploaded.src,width:canvas.width,height:canvas.height};}});else giftNode.refresh();return giftNode;}
   let libraryNode=null;

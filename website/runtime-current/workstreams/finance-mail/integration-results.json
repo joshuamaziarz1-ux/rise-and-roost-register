@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "All five templates safely render dynamic fields, leading zeros and approved artwork; HTML, headers, unauthorized links and premature credentials are rejected",
+    "Owner-only template drafts, publishing, default restoration, immutable history, stale-version conflicts and independent fields preserve all existing orders and cards",
+    "Unowned branding uploads and missing provider credentials fail closed without creating cards or sending email",
+    "Explicit allowlisted owner tests use fictional credentials, are idempotent, distinguish provider acceptance from delivery and never enable beta customer email",
+    "Server-side reports, all six protected CSV exports, validation, pagination and lightweight refresh probes work without downloading order history"
+  ],
+  "emailTransport": "isolated mock; not actual delivery"
+}

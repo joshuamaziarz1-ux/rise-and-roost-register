@@ -1,0 +1,70 @@
+{
+  "worker": 26,
+  "versionId": "e5186137-0c69-45d3-b62b-697af6d23e63",
+  "deploymentId": "97ed111d-67c8-4a37-b204-6d7578161b22",
+  "candidateSHA256": "cbb762e16f193b01b36de308b1100c5b331bdf4bdbd0f0ae592f12628c17f1b2",
+  "hostedSHA256": "c2e2f20bf6932faf2988777987e343fc724a351ddcff508fde9839425f302fa2",
+  "betaURL": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev",
+  "productionUnchanged": true,
+  "productionWorker": 110,
+  "customerEmailsSimulated": true,
+  "explicitOwnerTestEmailsAllowlisted": true,
+  "rollbackBetaWorker": 25,
+  "rollbackBetaVersion": "f7e695de-ae10-46ca-bdfa-f97266c2e6fc",
+  "productionApprovalRequired": true,
+  "testedLocalCommit": "9ee0a6d0ef92c0ad287b2658f5b9edf4a25bbfcd",
+  "gitHubSaveMethod": "Exact Git blob/tree identities transferred through connected GitHub API after normal Git transport returned HTTP503",
+  "actualEmailTest": {
+    "delivered": true,
+    "recipientConfirmed": true,
+    "displayConfirmed": true,
+    "fictionalNonRedeemable": true,
+    "realGiftCardOrOrderCreated": false,
+    "approvedRecipientOnly": true,
+    "providerStateAtCheck": "accepted"
+  },
+  "migration": {
+    "betaOnly": true,
+    "databaseId": "21352b95-d7f6-406f-8527-4b8dbcebf1bf",
+    "schemaSHA256": "0b64ab7b966329a93051dc6acab90a52835f8e71b282c2753caee57b1fa8cc70",
+    "statements": 8,
+    "existingBusinessDataUnchanged": true,
+    "productionUnchanged": true
+  },
+  "smoke": {
+    "passed": true,
+    "checks": [
+      "Active beta Worker 26 exact deployed source readback and existing asset retention verified",
+      "Existing beta storefront, checkout, comments, gift cards, Studio and new modules load",
+      "Anonymous report exports, financial data, email templates and delivery status are denied",
+      "Production Worker 110, storefront, live checkout and customer email-enabled configuration remain unchanged",
+      "All prior beta secrets/bindings/configuration inherited; normal beta customer delivery remains disabled",
+      "Existing five-minute gift/scheduled-mail job retained without creating another environment or schedule",
+      "Existing beta orders, accounts, comments, content, card balances, transaction history and asset metadata unchanged"
+    ],
+    "productionUnchanged": true,
+    "existingBetaDataUnchanged": true,
+    "normalBetaCustomerEmailsDisabled": true,
+    "actualTestEmailState": "accepted",
+    "actualTestEmailDelivered": true,
+    "fakeCardOrOrderCreated": false,
+    "manualRemaining": [
+      "Owner review of financial reporting and templates",
+      "Physical iPhone/MacBook mail-client appearance"
+    ],
+    "rollbackBetaWorker": 25,
+    "rollbackBetaVersion": "f7e695de-ae10-46ca-bdfa-f97266c2e6fc",
+    "actualTestEmailVerifiedBy": "Recipient explicitly confirmed receipt and correct display in this conversation",
+    "providerAcceptanceDistinguishedFromDelivery": true
+  },
+  "productionRollback": {
+    "worker": 110,
+    "versionId": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
+    "olderWorker": 109,
+    "olderVersionId": "cd99bad9-5073-4609-9d66-689b9a76ed04"
+  },
+  "productionRequiredMigrations": [
+    "gift-cards-v1.sql (existing gift-card beta foundation; additive only)",
+    "gift-email-templates-v1.sql (this release; additive only)"
+  ]
+}

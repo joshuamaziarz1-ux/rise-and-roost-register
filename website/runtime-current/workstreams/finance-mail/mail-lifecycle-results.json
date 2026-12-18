@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "New gift purchase confirmations replace the generic receipt once, preserve private order tracking and never expose unpaid credentials",
+    "Awaiting-payment confirmation is queued once after method selection and remains inactive until independent verification",
+    "Verified purchaser delivery uses the correct immutable template snapshot and activates/sends exactly once",
+    "Physical activation queues one ready-for-pickup message without redeemable card numbers",
+    "Recipient scheduling holds delivery until due; beta customer jobs remain simulated even when an encrypted provider key exists",
+    "Mixed historical separate pickups preserve every assigned date, window, product/variant, payment summary and private contact/change-request link in the confirmation"
+  ],
+  "transport": "isolated mock; no real emails"
+}

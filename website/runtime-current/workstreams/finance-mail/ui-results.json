@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: six report periods, custom dates, server results, readable native chart and no page overflow",
+    "desktop-chromium: dirty email text, DOM identity, caret, tab and scroll survive incoming updates across two background refresh cycles",
+    "desktop-chromium: dynamic insertion, desktop/iPhone preview, draft saving, publishing and reload persistence"
+  ]
+}

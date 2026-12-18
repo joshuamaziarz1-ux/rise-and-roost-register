@@ -1,0 +1,11 @@
+{
+  "passed": 6,
+  "checks": [
+    "Mistaken verification revokes unused balance atomically; re-verification restores it once without double-counting receipts",
+    "Unused-card refund retires balance and records the original order refund without reducing product revenue twice",
+    "Full gift checkout needs no second payment; spent verification cannot be voided; bounded refunds update the associated product order",
+    "Final order, pickup capacity and card deduction commit atomically; a capacity loser keeps its funds",
+    "Transient email retries keep the same provider idempotency key; verified private delivery reveals no number in email URLs",
+    "Secure numeric generation, leading zeros, authenticated encryption binding and database-enforced code uniqueness"
+  ]
+}
