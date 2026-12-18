@@ -1,7 +1,7 @@
 {
   "passed": true,
-  "focusedPassed": 49,
-  "candidateSHA256": "ec37fa6d0497bbc787c8cc67cef5a01d4b30191542f8080a52e56725e53cfb7a",
+  "focusedPassed": 59,
+  "candidateSHA256": "a82f2f450eaf12e5927e01beaaff3feddddb2ebbe4bed982c1472c568c5607f1",
   "checks": [
     "Default design and safe public catalog",
     "Guest gift-only purchase without a baked pickup creates one inactive encrypted card",
@@ -42,16 +42,26 @@
     "iphone-webkit: live preview, cent amount, guest basket, pickup-free order and locked-until-verified cash arrangement",
     "iphone-webkit: physical card creation, explicit reveal and unsaved Studio fields survive automatic refresh",
     "iphone-webkit: all five design fields, comfortable responsive layout and no script errors",
+    "desktop-chromium: checkout preserves a typed gift number and open panel in memory without storing the credential",
     "desktop-chromium: public navigation fits; private card opens, downloads a high-resolution PNG and supports customer printing",
     "desktop-chromium: visual text dragging saves a persistent template version",
     "desktop-chromium: owner copy control is available; full gift payment shows the original order total and no second payment request",
+    "iphone-webkit: checkout preserves a typed gift number and open panel in memory without storing the credential",
     "iphone-webkit: public navigation fits; private card opens, downloads a high-resolution PNG and supports customer printing",
     "iphone-webkit: visual text dragging saves a persistent template version",
     "iphone-webkit: owner copy control is available; full gift payment shows the original order total and no second payment request",
     "Missing security credentials fail closed; forged payment fields and script content cannot activate or create an unsafe card",
     "Per-card enumeration limits survive changing IPs and devices; sensitive APIs retain CSP and no-cache protections",
     "Owner notification preferences persist and security events produce one deduplicated hourly digest, simulated safely in beta",
-    "Existing owner backup export preserves the complete gift ledger with encrypted credentials and no plaintext card numbers"
+    "Existing owner backup export preserves the complete gift ledger with encrypted credentials and no plaintext card numbers",
+    "desktop-chromium: a lost save response retains its financial reference and recovery notice across refresh",
+    "desktop-chromium: authentication expiry during recovery preserves the unresolved reference and cannot debit funds",
+    "desktop-chromium: same-reference retry returns the saved result without a duplicate deduction",
+    "desktop-chromium: stale card versions cannot submit a second financial change; saved-operation checks require owner authentication",
+    "iphone-webkit: a lost save response retains its financial reference and recovery notice across refresh",
+    "iphone-webkit: authentication expiry during recovery preserves the unresolved reference and cannot debit funds",
+    "iphone-webkit: same-reference retry returns the saved result without a duplicate deduction",
+    "iphone-webkit: stale card versions cannot submit a second financial change; saved-operation checks require owner authentication"
   ],
   "currentRegressionChecks": [
     "Guest and private-link-only cash selections are rejected without changing payment records, including a member-owned order without a session",

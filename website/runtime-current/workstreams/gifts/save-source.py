@@ -4,7 +4,7 @@ R=Path('/workspace/mixed-pickups');D=R/'source-sync/website/runtime-current';W=R
 def assets(path):
  s=path.read_text();i=s.index(mark)+len(mark);return json.JSONDecoder().raw_decode(s[i:])[0]
 before=assets(R/'comments-release/candidate.mjs');after=assets(candidate);changed=[k for k in after if after[k]!=before.get(k)];assert set(changed)=={'/app.mjs','/management.mjs','/tracking.mjs','/payment-selection.mjs','/comment-challenge.mjs','/model.mjs','/gifts-public.mjs','/gifts-studio.mjs','/gifts.css'}
-checks=[json.loads((W/(n+'-results.json')).read_text())for n in ['test','security','financial','ui','output','validation']];assert all(c['passed']for c in checks);assert sum(len(c['checks'])for c in checks)==49
+checks=[json.loads((W/(n+'-results.json')).read_text())for n in ['test','security','financial','ui','output','validation','recovery']];assert all(c['passed']for c in checks);assert sum(len(c['checks'])for c in checks)==59
 shutil.copy(candidate,D/'worker.mjs');shutil.copy(R/'gift-release/hosted-beta.mjs',D/'hosted-beta.mjs');shutil.copy(W/'patch.json',D/'patches/gifts.json')
 for name in changed:(D/'modules'/name.lstrip('/')).write_text(after[name])
 T=D/'workstreams/gifts';T.mkdir(parents=True,exist_ok=True)
