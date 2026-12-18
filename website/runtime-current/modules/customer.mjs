@@ -1,4 +1,5 @@
 import{visualPreview}from'./visual-source.mjs';
+import{commentChallenge}from'./comment-challenge.mjs';
 import {bound,pathValue,setText,sourceConcat,sourceAlias,sourceString} from './visual-source.mjs';
 import{rrMessage}from'./website-content.mjs';
 import { rrText, rrFormat, rrSetDocument, rrFacebook } from './website-content.mjs';
@@ -563,34 +564,36 @@ export function createCustomerExperience({ workspaceId, link, navigate, render, 
         return product ? productCard(product) : h('article', { class: 'gentle-empty' }, h('p', {}, rrText("copy_a5d158ee5f7d",'This saved product is currently unavailable.')), favoriteButton(id));
       })) : h('p', {}, rrText("copy_a9e31f78a555",'Save a favorite while browsing the shop and it will be waiting here.')), link('/shop', rrText("copy_eb2d581572cd",'Browse the shop'), 'primary-link'));
   }
-  let comments = null, commentError = '', commentSent = false, commentsLoading, commentsNeedRender = false;
+  let comments = null, commentConfig=null, commentSuccess='', commentError = '', commentSent = false, commentsLoading, commentsNeedRender = false;
   const commentDraft = { name: '', body: '', consent: false };
   async function loadComments(rerender = true) {
     if (commentsLoading || readOnly) return;
     commentsLoading = true;
-    try { const next = (await api('/api/comments')).comments; commentsNeedRender ||= comments === null || JSON.stringify(next) !== JSON.stringify(comments); comments = next; commentError = ''; }
+    try { const result=await api('/api/comments');const next=result.comments;commentsNeedRender ||= JSON.stringify(commentConfig)!==JSON.stringify(result.settings);commentConfig=result.settings; commentsNeedRender ||= comments === null || JSON.stringify(next) !== JSON.stringify(comments); comments = next; commentError = ''; }
     catch (e) { comments = []; commentError = e.message; }
     finally { commentsLoading = false; if (rerender && commentsNeedRender && !document.activeElement?.closest('.comment-form')) { commentsNeedRender = false; render(); } }
   }
   function commentPage() {
     if (comments === null && !commentsLoading && !readOnly) void loadComments();
+    const config=commentConfig||(readOnly?{enabled:true,spamProtection:false,protectionReady:false}:{enabled:true,spamProtection:true,protectionReady:false});
     const form = h('form', { class: 'comment-form', onsubmit: async e => {
       e.preventDefault(); const f = e.currentTarget, submit = f.querySelector('button[type=submit]'); submit.disabled = true;
       commentDraft.name = f.elements.name.value; commentDraft.body = f.elements.body.value; commentDraft.consent = f.elements.consent.checked;
       try {
-        await api('/api/comments', { name: f.elements.name.value, body: f.elements.body.value, website: f.elements.website.value, publicConsent: f.elements.consent.checked });
+        const result=await api('/api/comments', { name: f.elements.name.value, body: f.elements.body.value, website: f.elements.website.value, publicConsent: f.elements.consent.checked,turnstileToken:f.elements.turnstileToken?.value||'' });commentSuccess=result.message||rrText('copy_comment_notice_review','Thank you! Your comment has been sent to Danielle for review.');
         commentSent = true; commentError = ''; commentDraft.body = ''; commentDraft.consent = false; render();
       } catch (e) { commentError = e.message; const alert = f.querySelector('[role=alert]'); setText(alert,rrMessage(e.message)); }
-      finally { submit.disabled = false; }
+      finally { submit.disabled = false;f.querySelector('rr-comment-challenge')?.reset(); }
     } }, h('h2', {}, rrText("copy_856b253acf67",'We’d love to hear from you.')),
       h('label', { class: 'field' }, rrText("copy_b22e94f10cbe",'Your name'), h('input', { name: 'name', autocomplete: 'name', required: true, maxlength: 80, value: commentDraft.name || member?.profile.name || '', oninput: e => commentDraft.name = e.target.value })),
       h('label', { class: 'field' }, rrText("copy_fcce81c08d4b",'Your comment'), h('textarea', { name: 'body', required: true, minlength: 3, maxlength: 1000, rows: 5, value: commentDraft.body, oninput: e => commentDraft.body = e.target.value })),
       h('label', { class: 'comment-honey', 'aria-hidden': true }, rrText("copy_7b95dea84131",'Website'), h('input', { name: 'website', tabindex: -1, autocomplete: 'off' })),
-      h('label', { class: 'consent-line' }, h('input', { type: 'checkbox', name: 'consent', required: true, checked: commentDraft.consent, onchange: e => commentDraft.consent = e.target.checked }), rrText("copy_aa8bc46ee75f",'My name and comment may be shared after review.')),
+      h('label', { class: 'consent-line' }, h('input', { type: 'checkbox', name: 'consent', required: true, checked: commentDraft.consent, onchange: e => commentDraft.consent = e.target.checked }), rrText('copy_comment_notice_consent','My name and comment may be shared on the website after moderation.')),
       h('p', { class: 'small-note' }, rrText("copy_7761b60b6b42",'Please leave out private contact, payment, and order information.')),
-      h('p', { role: 'alert', class: 'form-error' }, rrMessage(commentError)), h('button', { type: 'submit', class: 'primary-link', disabled: readOnly && !visualPreview }, rrText("copy_ff99888a9e13",'Send comment')));
+      config.spamProtection&&config.protectionReady?commentChallenge(config):config.spamProtection?h('p',{role:'status'},rrText('copy_comment_notice_unavailable','Our comment form is temporarily unavailable. Please try again later.')):null,
+      h('p', { role: 'alert', class: 'form-error' }, rrMessage(commentError)), h('button', { type: 'submit', class: 'primary-link', disabled: readOnly && !visualPreview||!commentConfig&&!readOnly||config.spamProtection&&!config.protectionReady }, rrText("copy_ff99888a9e13",'Send comment')));
     return h('main', { class: 'section-inner comments-page' }, h('div', { class: 'page-intro' }, h('h1', {}, rrText("copy_6080f0fddf6f",'A word from our neighbors.')), h('p', {}, rrText("copy_65da4eadd6b4",'A kind note, a favorite bake, or a little feedback. We’re listening.'))),
-      h('div', { class: 'roost-layout' }, commentSent ? h('section', { class: 'comment-thanks', role: 'status' }, h('h2', {}, rrText("copy_0ffdb363625a",'Thank you for stopping by.')), h('p', {}, rrText("copy_7c8cb36af83c",'Your comment is waiting for Danielle’s review.')), button(rrText("copy_a67fa7f71f6f",'Leave another comment'), () => { commentSent = false; render(); }, { class: 'secondary-button' })) : form,
+      h('div', { class: 'roost-layout' }, commentSent ? h('section', { class: 'comment-thanks', role: 'status' }, h('h2', {}, rrText("copy_0ffdb363625a",'Thank you for stopping by.')), h('p', {}, commentSuccess||rrText('copy_comment_notice_review','Thank you! Your comment has been sent to Danielle for review.')), button(rrText("copy_a67fa7f71f6f",'Leave another comment'), () => { commentSent = false; render(); }, { class: 'secondary-button' })) : !commentConfig&&!readOnly?h('p',{role:'status'},rrText('copy_comment_notice_loading','Opening the comment form…')):!config.enabled?h('p',{role:'status'},rrText('copy_comment_notice_disabled','Comments are currently closed. Thank you for stopping by!')):config.membersOnly&&!member?h('section',{},h('p',{},rrText('copy_comment_notice_members','Please sign in to The Roost to leave a comment. Your message is saved.')),h('a',{href:'/roost',class:'primary-link'},rrText('copy_comment_notice_signin','Sign in to The Roost'))):form,
         h('section', { class: 'neighbor-notes', 'aria-label': rrText("copy_1432a314bf80",'Comments from our neighbors') }, h('h2', {}, rrText("copy_c54ea7e473cf",'Around the farmhouse table')),
           comments?.length ? comments.map(c => h('blockquote', {}, h('p', {}, bound(c,"body",c.body)), h('cite', {}, bound(c,"name",c.name)))) : h('p', {}, rrText("copy_bbe8a2ff0eeb",'There’s always room for a good conversation.')))));
   }

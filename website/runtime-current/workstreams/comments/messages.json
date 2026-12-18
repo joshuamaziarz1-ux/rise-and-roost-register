@@ -1,0 +1,16 @@
+[
+["disabled","Comments closed message","Comments are currently closed. Thank you for stopping by!"],
+["unavailable","Verification unavailable message","Our comment form is temporarily unavailable. Please try again later."],
+["members","Members-only message","Please sign in to The Roost to leave a comment. Your message is saved."],
+["verify","Security check prompt","Please complete the quick security check before sending your comment."],
+["failed","Security check failure","We couldn’t confirm the security check. Please try again."],
+["duplicate","Duplicate comment message","We already received that comment. Thank you!"],
+["wait","Submission limit message","Please wait a little before sending another comment."],
+["review","Review confirmation","Thank you! Your comment has been sent to Danielle for review."],
+["published","Published confirmation","Thank you for sharing a kind word with our community!"],
+["loading","Loading message","Opening the comment form…"],
+["security","Security check label","A quick security check"],
+["signin","Sign-in link text","Sign in to The Roost"],
+["retry","Submission retry message","Please try sending your comment again."],
+["consent","Sharing consent text","My name and comment may be shared on the website after moderation."]
+]

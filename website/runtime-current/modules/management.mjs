@@ -65,7 +65,7 @@ export async function start(root, initial, newAccessKey) {
   const snapshotKey=value=>[value.revision,value.publishedRevision,value.ledgerVersion,Math.floor(Date.parse(value.now)/60000)].join(':');
   let data = initial, view = 'Home', selection = '', filter = 'all', search = '', period = 'today', from = '', through = '';
   let settingsDraft={};
-  const settingsDirty=()=>settingsDraft.facebook!==undefined&&settingsDraft.facebook!==(data.published.business.facebookUrl||'https://www.facebook.com/share/19KVTp3sPG/?mibextid=wwXIfr')||settingsDraft.preferences&&JSON.stringify(settingsDraft.preferences)!==JSON.stringify(data.management.notifications.preferences)||!!settingsDraft.code;
+  const settingsDirty=()=>settingsDraft.facebook!==undefined&&settingsDraft.facebook!==(data.published.business.facebookUrl||'https://www.facebook.com/share/19KVTp3sPG/?mibextid=wwXIfr')||settingsDraft.preferences&&JSON.stringify(settingsDraft.preferences)!==JSON.stringify(data.management.notifications.preferences)||!!settingsDraft.code||settingsDraft.commentModeration&&["enabled","requireApproval","spamProtection","flagLinksPhones","membersOnly"].some(k=>settingsDraft.commentModeration[k]!==data.management.settings.commentModeration?.[k]);
   const rrReadyClient=()=>rrReadyEntries(data.orders);
   const pickupSelection=new Set();let pickupNotice=null;
   async function completePickups(rows){pickupNotice={kind:'saving'};const result=await send('pickup-complete',{items:rows.map(r=>({id:r.id,orderVersion:r.orderVersion,...r.pickupGroupId?{pickupGroupId:r.pickupGroupId,pickupGroupVersion:r.pickupGroupVersion}:{}}))},{successMessage:'Pickup results saved.'});if(result){pickupNotice=result.result.pickupCompletion;for(const key of [...(pickupNotice.succeeded||[]),...(pickupNotice.already||[])])pickupSelection.delete(key);render()}else{pickupNotice={kind:pending?'unconfirmed':'failed'};render()}}
@@ -294,7 +294,7 @@ export async function start(root, initial, newAccessKey) {
         pref.orders && a.newOrders ? menu('Review new orders', 'Orders', a.newOrders, 'pending') : null,
         pref.stock && a.lowStock ? menu('Check low inventory', 'Products', a.lowStock, 'low') : null,
         pref.pickups && a.upcoming ? menu('Prepare upcoming pickups', 'Orders', a.upcoming, 'upcoming') : null,
-        pref.comments && a.comments ? menu('Read new comments', 'Customer Comments', a.comments, 'pending') : null,
+        pref.comments && a.comments ? menu('Review comments', 'Customer Comments', a.comments, 'all') : null,
         !Object.values(a).some(Boolean) ? empty('You’re all caught up.') : ![['payments', 'payments'], ['orders', 'newOrders'], ['stock', 'lowStock'], ['pickups', 'upcoming'], ['comments', 'comments']].some(([key, count]) => pref[key] && a[count]) ? empty('Your summary cards show current activity. Attention alerts are off in Settings.') : null),
       pickupReminder(), menu('Pickup Schedule Changes', 'Calendar/Changes'), freshAnnouncementPanel(), menu('Open the pickup calendar & production lists', 'Calendar'));
   }
@@ -704,15 +704,26 @@ export async function start(root, initial, newAccessKey) {
         data.orders.filter(o => o.customer?.memberId === selected.id && o.returnCredit?.status === 'reserved').map(o => h('div', {}, h('p', {}, o.orderNumber + ' · ' + money(o.creditApplied) + ' reserved · pickup deadline ' + stamp(o.pickupDeadline)),
           Date.parse(o.pickupDeadline) < Date.parse(data.now) ? button('Review expired reservation', () => edit('credit-expire', { orderId: o.id, orderVersion: o.version, reason: '', confirmed: false }), { class: 'ms-secondary' }) : h('p', {}, 'To cancel an abandoned order, use Orders → Update fulfillment → Canceled.')))) : null);
   }
+  const commentSelection=new Set();
   function comments() {
-    const items = data.management.comments.filter(c => (filter === 'all' || c.status === filter) && [c.name, c.body].join(' ').toLowerCase().includes(search.toLowerCase()));
-    return h('div', {}, h('h1', {}, 'Customer Comments'), h('div', { class: 'ms-chips' }, ['all', 'pending', 'approved', 'hidden'].map(v => button(v === 'all' ? 'All' : v[0].toUpperCase() + v.slice(1), () => { filter = v; render(); }, { 'aria-pressed': filter === v }))),
-      h('form', { onsubmit: e => { e.preventDefault(); render(); } }, field('Search comments', search, v => search = v, { type: 'search' }), h('button', { type: 'submit', class: 'ms-secondary' }, 'Search')),
-      items.map(c => panel(c.name, pill(c.status === 'pending' ? 'New' : c.status), h('p', {}, c.body), h('p', { class: 'ms-note' }, stamp(c.created_at)), h('div', { class: 'ms-actions' },
-        button('Approve comment', () => moderate(c, 'approved'), { class: 'ms-primary', disabled: busy || c.status === 'approved' }), button('Hide comment', () => { if (confirm('Hide this comment from the website? Its original text will be retained.')) moderate(c, 'hidden'); }, { class: 'ms-secondary', disabled: busy || c.status === 'hidden' })))), !items.length ? empty('No matching comments.') : null);
+    const all=data.management.comments;for(const id of commentSelection)if(!all.some(c=>c.id===id))commentSelection.delete(id);
+    const items=all.filter(c=>(filter==='all'||c.status===filter)&&[c.name,c.body].join(' ').toLowerCase().includes(search.toLowerCase()));
+    const selected=()=>all.filter(c=>commentSelection.has(c.id));
+    const update=()=>{const n=document.querySelector('[data-comment-selection]');if(n)n.textContent=selected().length+' selected';};
+    return h('div',{},h('h1',{},'Customer Comments'),h('div',{class:'ms-chips'},['all','pending','approved','hidden','spam'].map(v=>button((v==='all'?'All':v[0].toUpperCase()+v.slice(1))+' ('+all.filter(c=>v==='all'||c.status===v).length+')',()=>{filter=v;render();},{'aria-pressed':filter===v}))),
+      h('form',{onsubmit:e=>{e.preventDefault();render();}},field('Search comments',search,v=>search=v,{type:'search'}),h('button',{type:'submit',class:'ms-secondary'},'Search')),
+      h('div',{class:'ms-actions'},h('label',{class:'field'},h('input',{type:'checkbox','aria-label':'Select all visible comments',checked:items.length>0&&items.every(c=>commentSelection.has(c.id)),onchange:e=>{for(const c of items)e.target.checked?commentSelection.add(c.id):commentSelection.delete(c.id);render();}}),'Select All'),h('span',{'data-comment-selection':true,role:'status'},selected().length+' selected'),button('Mark Selected as Spam',()=>moderateComments(selected(),'spam'),{class:'ms-secondary',disabled:busy}),button('Delete Selected',()=>moderateComments(selected(),'delete'),{class:'ms-secondary',disabled:busy})),
+      items.map(c=>h('article',{class:'ms-panel rr-studio-card',style:{overflowWrap:'anywhere'},'data-studio-key':'comment:'+c.id},h('label',{class:'field'},h('input',{type:'checkbox','aria-label':'Select comment by '+c.name,'data-studio-key':'comment-select:'+c.id,checked:commentSelection.has(c.id),onchange:e=>{e.target.checked?commentSelection.add(c.id):commentSelection.delete(c.id);update();}}),h('span',{style:{fontFamily:'var(--studio-serif,Georgia,serif)',fontSize:'var(--studio-title,22px)'}},c.name)),pill(c.status==='pending'?'Pending':c.status),h('p',{},c.body),h('p',{class:'ms-note'},stamp(c.created_at)),h('div',{class:'ms-actions'},button('Approve comment',()=>moderateComments([c],'approved'),{class:'ms-primary',disabled:busy||c.status==='approved'}),button('Hide comment',()=>moderateComments([c],'hidden'),{class:'ms-secondary',disabled:busy||c.status==='hidden'}),button('Mark as Spam',()=>moderateComments([c],'spam'),{class:'ms-secondary',disabled:busy||c.status==='spam'}),button('Restore to Pending',()=>moderateComments([c],'pending'),{class:'ms-secondary',disabled:busy||c.status==='pending'}),button('Delete Comment',()=>moderateComments([c],'delete'),{class:'ms-secondary',disabled:busy})))),!items.length?empty('No matching comments.'):null);
   }
-  async function moderate(c, status) {
-    await send('comment', { id: c.id, version: c.version, status });
+  async function moderateComments(items,status){
+    if(!items.length){notify('Select at least one comment.');return;}
+    if(status==='delete'&&!confirm('Permanently delete '+items.length+' comment'+(items.length===1?'':'s')+'? This cannot be undone.'))return;
+    const body={items:items.map(c=>({id:c.id,version:c.version})),...status==='delete'?{action:'delete',confirmDelete:true}:{status}};
+    if(await send('comment',body)){for(const c of items)commentSelection.delete(c.id);render();notify(status==='delete'?'Comments deleted.':'Comments updated.');}
+  }
+  function commentSettingsPanel(){
+    const saved=data.management.settings.commentModeration||{enabled:true,requireApproval:true,spamProtection:true,flagLinksPhones:true,membersOnly:false,version:0,protectionReady:false},values=settingsDraft.commentModeration||clone(saved);
+    const section=panel('Comment Moderation',check('Enable customer comments',values,'enabled'),check('Require approval before publishing',values,'requireApproval'),check('Enable automatic spam protection',values,'spamProtection'),check('Flag comments containing links or phone numbers',values,'flagLinksPhones'),check('Restrict comments to authenticated members of The Roost',values,'membersOnly'),h('p',{class:'ms-note'},saved.protectionReady?'Turnstile is configured.': 'Turnstile credentials are not configured. Protected submissions remain unavailable until the operator adds the site key and Worker secret.'),button('Save comment settings',async()=>{if(await send('comment-settings',{settings:values,settingsVersion:saved.version,ledgerVersion:data.ledgerVersion})){delete settingsDraft.commentModeration;render();}},{class:'ms-primary',disabled:busy}));section.addEventListener('change',()=>{settingsDraft.commentModeration=values;});return section;
   }
   function reports() {
     const r = data.management.reports;
@@ -744,6 +755,7 @@ export async function start(root, initial, newAccessKey) {
           catch (e) { error = e.message; chrome(); }
         }, { class: 'ms-primary' })),
       panel('Business days', h('p', {}, 'Set business weekdays and closures for pickup deadlines. Existing orders keep their recorded deadlines.'), button('Edit business days', () => edit('business-settings', { calendar: clone(business.calendar || defaultCalendar()), closuresText: (business.calendar?.closures || []).join('\n') }), { class: 'ms-primary' })),
+      commentSettingsPanel(),
       panel('Backup & data protection', h('p', {}, 'Download an owner-only business backup containing website revisions, orders, members, comments, and photos. It excludes sign-in credentials and recovery secrets. Keep downloads private.'),
         button('Download business backup', async () => { try { const backup = await request('/api/manage/export'); download('rise-roost-business-backup.json', JSON.stringify(backup)); notify('Business backup downloaded.'); } catch (e) { error = e.message; chrome(); } }, { class: 'ms-primary' }),
         h('p', { class: 'ms-note' }, 'Saved records are never removed automatically.')), 

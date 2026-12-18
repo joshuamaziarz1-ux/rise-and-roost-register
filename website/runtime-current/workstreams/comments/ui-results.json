@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: all statuses have Delete; Spam filter and restore update counts immediately",
+    "desktop-chromium: bulk spam, Select All, canceled confirmation, permanent bulk deletion and refresh persistence work without changing other comments",
+    "desktop-chromium: Studio settings persist; owner-disabled protection allows legitimate guest comments and keeps them private for review",
+    "desktop-chromium: protected form fails closed without credentials; Studio typography, tap targets and mobile layout stay usable",
+    "iphone-webkit: all statuses have Delete; Spam filter and restore update counts immediately",
+    "iphone-webkit: bulk spam, Select All, canceled confirmation, permanent bulk deletion and refresh persistence work without changing other comments",
+    "iphone-webkit: Studio settings persist; owner-disabled protection allows legitimate guest comments and keeps them private for review",
+    "iphone-webkit: protected form fails closed without credentials; Studio typography, tap targets and mobile layout stay usable",
+    "Customer notice fields save and publish independently through Website Content without deployment"
+  ]
+}

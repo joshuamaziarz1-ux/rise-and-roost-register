@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "checks": [
+    "320px iPhone keeps long spam content readable without overflow and preserves bulk selection during a background refresh",
+    "Unsaved comment settings survive multiple automatic refresh cycles"
+  ]
+}

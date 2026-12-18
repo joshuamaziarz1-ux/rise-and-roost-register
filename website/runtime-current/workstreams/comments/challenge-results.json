@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: mocked Turnstile widget supplies a token, failed verification preserves the draft, reset/retry succeeds once through server verification",
+    "iphone-webkit: mocked Turnstile widget supplies a token, failed verification preserves the draft, reset/retry succeeds once through server verification",
+    "120-comment bulk action remains atomic and uses fewer than 25 SQL statements, avoiding per-comment query limits"
+  ],
+  "providerVerification": "Mocked only in isolated local tests; real credentials remain required in beta."
+}

@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "candidateSHA256": "e10eb023ba0b0c2361ea062ca29444675e34bee898427070362286f762f33f53",
+  "count": 26,
+  "checks": [
+    "Defaults permit guests, require approval and protect submissions; missing Turnstile credentials fail closed without creating comments",
+    "Server verifies Turnstile secret/token, success, expected action, hostname and five-minute lifetime",
+    "Legitimate guest submission is stored Pending and remains private until approved",
+    "Links, phone numbers and spam patterns are retained for moderation, never automatically deleted or publicly exposed",
+    "HTML/script payloads are sanitized and flagged; honeypot submissions are rejected",
+    "Duplicate comments do not create new records; consumed Turnstile tokens cannot create another submission",
+    "Server-side IP burst protection rejects repeated rapid submissions",
+    "Disabled comments, member-only restrictions and expired sessions are enforced by the backend",
+    "Optional automatic approval publishes only clean comments; suspicious comments stay private regardless of approval setting",
+    "Only authenticated Studio owners can bulk mark spam and restore incorrectly flagged comments to Pending",
+    "Permanent deletion requires explicit confirmation, stale bulk changes are atomic, and confirmed bulk deletion removes only selected comments",
+    "Studio snapshots and attention counts immediately reflect the saved comment statuses",
+    "desktop-chromium: all statuses have Delete; Spam filter and restore update counts immediately",
+    "desktop-chromium: bulk spam, Select All, canceled confirmation, permanent bulk deletion and refresh persistence work without changing other comments",
+    "desktop-chromium: Studio settings persist; owner-disabled protection allows legitimate guest comments and keeps them private for review",
+    "desktop-chromium: protected form fails closed without credentials; Studio typography, tap targets and mobile layout stay usable",
+    "iphone-webkit: all statuses have Delete; Spam filter and restore update counts immediately",
+    "iphone-webkit: bulk spam, Select All, canceled confirmation, permanent bulk deletion and refresh persistence work without changing other comments",
+    "iphone-webkit: Studio settings persist; owner-disabled protection allows legitimate guest comments and keeps them private for review",
+    "iphone-webkit: protected form fails closed without credentials; Studio typography, tap targets and mobile layout stay usable",
+    "Customer notice fields save and publish independently through Website Content without deployment",
+    "desktop-chromium: mocked Turnstile widget supplies a token, failed verification preserves the draft, reset/retry succeeds once through server verification",
+    "iphone-webkit: mocked Turnstile widget supplies a token, failed verification preserves the draft, reset/retry succeeds once through server verification",
+    "120-comment bulk action remains atomic and uses fewer than 25 SQL statements, avoiding per-comment query limits",
+    "320px iPhone keeps long spam content readable without overflow and preserves bulk selection during a background refresh",
+    "Unsaved comment settings survive multiple automatic refresh cycles"
+  ],
+  "turnstileProviderTests": "Isolated mocks only. Real widget verification awaits credentials.",
+  "productionUnchanged": true,
+  "noSchemaChanges": true,
+  "unrelatedPublicCheckoutPaymentSchedulingModulesUnchanged": true,
+  "changedAssets": [
+    "/management.mjs",
+    "/customer.mjs",
+    "/website-content.mjs",
+    "/visual-parent.mjs",
+    "/comment-challenge.mjs"
+  ],
+  "configurationRequired": [
+    "TURNSTILE_SITE_KEY public text variable",
+    "TURNSTILE_SECRET_KEY encrypted Worker secret"
+  ],
+  "turnstileAPIAccessDenied403": true
+}
