@@ -192,7 +192,7 @@ export async function start(root, preview = null) {
         h("h2", {}, rrText("copy_ec4f92fdcb5b","Your order")),
         h("div", { role: "group", "aria-label": rrText("copy_737f55a01bf4","Order items") }, order.lines.map((line) => h("p", {}, `${line.qty} × ${line.name} (${line.variant}) · ${money(line.qty * line.unitPrice)}`))),
         order.creditApplied ? h('div', {}, h('p', {}, rrFormat("copy_52369e93395a","Order subtotal: {value1}",[money(order.subtotal)])), h('p', {}, rrFormat("copy_060da0125d80","Return credit: −{value1} · {value2}",[money(order.creditApplied),order.returnCredit.status])), order.total === 0 ? h('p', {}, rrText("copy_4a9a7c52a1e4",'Covered by return credit. No external payment is needed.')) : null) : null,
-        h("p", {}, h("strong", {}, rrFormat("copy_1ea641ddeb41","Total: {value1}",[money(order.total)]))));
+        h("p", {}, h("strong", {}, rrFormat("copy_1ea641ddeb41","Total: {value1}",[money(order.giftAppliedCents?order.subtotal:order.total)]))));
       if (order.paidReceipt) {
         const receipt = order.paidReceipt;
         appendMain(h("section", { class: "sub-card paid-receipt", "aria-label": rrText("copy_aefb20a82d13","Paid receipt") },

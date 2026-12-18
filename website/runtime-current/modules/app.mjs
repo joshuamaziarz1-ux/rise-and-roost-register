@@ -1,3 +1,4 @@
+import{giftPage,giftView,giftProducts,giftCheckout}from'./gifts-public.mjs';
 import{rrWeeklyState,rrWeeklyBaked,rrWeeklyRestricted,rrWeeklyWording}from'./weekly-ordering.mjs';
 import {storyContent,storyCSS} from './our-story.mjs';
 import{visualPreview}from'./visual-source.mjs';
@@ -43,7 +44,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     receipt,
     notificationsEnabled = false,
     checkoutEmail = "";
-  let marketingSignupEnabled=false;
+  let marketingSignupEnabled=false,giftPageNode,giftViewNode;
   const subscriptionPanel=location.pathname==='/subscribe'?subscriptionAction():null;
   let commerceEnabled = false, policyAccepted = false, productionMode = false, checkoutEnabled = true;
   let automaticCalendar = false, serverOffset = 0, calendarTimer;
@@ -233,7 +234,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
 
   const weeklyState=()=>rrWeeklyState(doc.weeklyOrdering,calendarNow());
   const weeklyText=(key,fallback)=>rrWeeklyWording(rrText('copy_weekly_ordering_'+key,fallback),doc.weeklyOrdering,calendarNow());
-  const pickupUnavailable=(p,qty=1)=>!(rrWeeklyBaked(p,doc)&&!weeklyState().open)&&!!p?.orderingAvailability&&!p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=qty);
+  const pickupUnavailable=(p,qty=1)=> p.giftCard?false:!(rrWeeklyBaked(p,doc)&&!weeklyState().open)&&!!p?.orderingAvailability&&!p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=qty);
   const breadDeadlinePassed=p=>false;
   function kitchenNote(){
     if(document.querySelector('[data-kitchen-note]'))return;
@@ -779,7 +780,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         ) : null,
         h('section', { 'aria-label': rrText("copy_21e8db3fe788",'Order summary') }, h('h2', { style: { fontSize: '1.5rem' } }, rrText("copy_4e4b491cbfc8",'Your order')),
           receipt.pickupGroups?.length ? receipt.pickupGroups.map(group=>h('section',{'data-pickup-group':group.id},h('h3',{},pickupLabel(group.pickup)),(group.lines||group.lineIndexes.map(index=>receipt.lines[index])).map(line=>h('p',{},`${line.qty} × ${line.name} (${line.variant}) · ${money(line.qty * line.unitPrice)}`)))) : receipt.lines.map(line => h('p', {}, `${line.qty} × ${line.name} (${line.variant}) · ${money(line.qty * line.unitPrice)}`)),
-          h('strong', {}, rrFormat("copy_4e903e5a0137","Total: {value1}",[money(receipt.total)]))),
+          h('strong', {}, rrFormat("copy_4e903e5a0137","Total: {value1}",[money(receipt.giftAppliedCents?receipt.subtotal:receipt.total)]))),
         commerceEnabled ? paymentSelection(receipt, chooseReceiptPayment, receiptPaymentPending, receiptPaymentError) : null,
         receipt.creditApplied ? h('p', {}, rrFormat("copy_b80de60682cc","Subtotal: {value1} · Return credit: −{value2}",[money(receipt.subtotal),money(receipt.creditApplied)]) + rrText("copy_1a7ae45e3876",' · Remaining payment: ') + money(receipt.total)) : null,
         receipt.trackingPath ? h("p", {}, h("a", { href: receipt.trackingPath, class: "primary-link" }, "View & Manage Order")) : null,
@@ -788,6 +789,8 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         h('p', {class:'small-note'}, h('a',{href:'/terms#order-policy'},'Sales, cancellation & pickup policy')),
       );
     if(cart.orderAttempt)return h('main',{class:'section-inner empty-state'},h('h1',{},'Check your saved order'),h('p',{},'Your order request was sent, but its confirmation is still unknown. Check it before placing another order. Your basket and contact details are saved.'),orderRecoveryError?h('p',{role:'alert'},orderRecoveryError):null,button(orderRecoveryBusy?'Checking saved order…':'Check saved order',()=>void recoverOrderAttempt(),{class:'primary-link',disabled:orderRecoveryBusy}));
+    const giftOnly=cart.lines.length>0&&cart.lines.every(l=>l.productId.startsWith('gift-'));
+    let giftPanel;
     const checkoutProducts=checkoutHasPayment(cart.checkout)?cart.checkout.server.products||doc.products:doc.products;
     const lines = cart.lines
       .map((l) => ({
@@ -802,8 +805,8 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       (n, l) => n + l.qty * flightPrice(l.p, l.v),
       0,
     );
-    const appliedCredit = checkoutMode === 'member' && customer?.member && customer.credits.enabled ? Math.min(creditChoice, customer.credits.available, total) : 0;
-    const remainingDue = total - appliedCredit;
+    const appliedCredit = !lines.some(l=>l.p.giftCard)&&checkoutMode === 'member' && customer?.member && customer.credits.enabled ? Math.min(creditChoice, customer.credits.available, total) : 0;
+    const remainingDue = total - appliedCredit - (cart.giftReservation?.amountCents||0);
     const weeklyBlocked=rrWeeklyRestricted(doc,cart.lines,calendarNow());
     const invalidBasket = !(checkoutHasPayment(cart.checkout)) && (cart.lines.length !== lines.length || lines.some(l =>
       !visibleProduct(l.p) || sellingMethod(l.p) === 'in-store' || soldOut(l.p) || pickupUnavailable(l.p,lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)) || !!flightIssue(l.p, l.selections) ||
@@ -815,7 +818,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     const checkoutLocked=checkoutHasPayment(cart.checkout)||cart.checkout?.busy===true;
     const reservedPickup=checkoutHasPayment(cart.checkout)&&cart.checkout.server.active&&cart.checkout.server.expiresAt>Date.now()?cart.checkout.server.pickup:null;
     if(reservedPickup)doc={...doc,pickups:[...doc.pickups.filter(p=>p.id!==reservedPickup.id),reservedPickup]};
-    const pickupOptions=rrPickupOptions(doc,cart.lines,calendarNow());
+    const pickupOptions=rrPickupOptions(doc,cart.lines.filter(l=>!l.productId.startsWith('gift-')),calendarNow());
     const eligiblePickups=reservedPickup?[reservedPickup]:pickupOptions.together;
     const pickupClosed=p=>!p||!eligiblePickups.some(option=>option.id===p.id);
     let pickupStateChanged=false;
@@ -843,13 +846,15 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     const pickupChoices=pickupButtons(eligiblePickups);
     const chosen=eligiblePickups.find(p=>p.id===cart.pickupId);
     const selectedGroups=pickupOptions.groups.map(group=>({...group,pickup:group.pickups.find(p=>p.id===cart.pickupSelections[group.id])}));
-    const scheduleReady=separatePickups?selectedGroups.length>1&&selectedGroups.every(group=>group.pickup):!!chosen&&!pickupClosed(chosen);
+    const scheduleReady=giftOnly|| (separatePickups?selectedGroups.length>1&&selectedGroups.every(group=>group.pickup):!!chosen&&!pickupClosed(chosen));
     const pickupModeChoices=canSeparate?h('div',{class:'checkout-mode','aria-label':'Pickup options'},[['together','Pick up everything together'],['separate','Pick up items as they become available']].map(([mode,label])=>button(label,()=>{if(orderSubmitting||checkoutLocked)return;cart.pickupMode=mode;cart.requestId=crypto.randomUUID();pickupSelectionNotice=false;saveCart();render();},{class:cart.pickupMode===mode?'active':'','aria-pressed':cart.pickupMode===mode,disabled:orderSubmitting}))):null;
     const separateChoices=separatePickups?pickupOptions.groups.map(group=>h('section',{'data-checkout-pickup-group':group.id},h('h3',{},group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)?.name).filter(Boolean).join(', ')),pickupButtons(group.pickups,group),group.pickups.some(p=>p.id===cart.pickupSelections[group.id])?h('p',{class:'small-note'},'Order by '+orderByLabel({...group.pickups.find(p=>p.id===cart.pickupSelections[group.id]),...rrBasketDeadline(group.pickups.find(p=>p.id===cart.pickupSelections[group.id]),group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)),doc)})):null)):null;
     const checkoutBody=()=>cart.checkout?.ref&&cart.checkout.server?.state==='pending'?{...cart.checkout.server.snapshot,workspaceId:workspace,storefront:'main'}:({
       storefront:prefix.startsWith('/demo/')?'demo':'main',workspaceId:workspace,revision,requestId:cart.requestId,pickupId:cart.pickupId,...(separatePickups?{pickupMode:'separate',pickupSelections:{...cart.pickupSelections}}:{}),customerDetails:structuredClone(checkoutProfile),total,
+      ...(cart.giftReservation?{giftReservation:cart.giftReservation}:{}),...(cart.lines.some(l=>l.productId.startsWith("gift-"))?{giftTurnstileToken:giftPanel?.token()||""}:{}),
       ...(commerceEnabled?{policyAccepted,policyVersion:rrPolicy(doc).version}:{}),...(experience?{checkoutMode,creditCents:appliedCredit}:{}),
-      lines:lines.map(l=>({productId:l.productId,variantId:l.variantId,qty:l.qty,unitPrice:flightPrice(l.p,l.v),...(isFlight(l.p)?{selections:l.selections.map(({optionId,qty})=>({optionId,qty}))}:{})}))});
+      lines:lines.map(l=>({productId:l.productId,variantId:l.variantId,qty:l.qty,unitPrice:flightPrice(l.p,l.v),...(l.p.giftCard?{giftReference:{key:cart.giftItems?.[l.productId]?.key}}:{}),...(isFlight(l.p)?{selections:l.selections.map(({optionId,qty})=>({optionId,qty}))}:{})}))});
+    giftPanel=giftCheckout({cart,body:checkoutBody,siteKey:window.__rrGiftSiteKey||'',changed:()=>{saveCart();render();}});
     let paymentPanel;
     const customerFields = h("div", { class: "checkout-details" },
       h("h2", {}, rrText("copy_17bd38f9c07a","Contact information")),
@@ -869,7 +874,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         validate(checkoutTouched.has(key));
         return h("label", { class: "field" }, rrFormat("copy_542391273f38","{value1} (required)",[label]), input, rrMessage(error));
       }));
-    const checkoutBaseInvalid = () => weeklyBlocked || orderSubmitting || !checkoutEnabled || doc.orderingPaused&&!checkoutLocked || !scheduleReady || invalidBasket || !lines.length || isPreview || editing ||
+    const checkoutBaseInvalid = () => weeklyBlocked || orderSubmitting || !checkoutEnabled || doc.orderingPaused&&!checkoutLocked&&!giftOnly || !scheduleReady || invalidBasket || !lines.length || isPreview || editing ||
       commerceEnabled && !policyAccepted ||
       Object.keys(checkoutContact(checkoutProfile).errors).length > 0 || [...customerFields.querySelectorAll('input')].some(input => !input.checkValidity());
     const checkoutInvalid=()=>checkoutBaseInvalid();
@@ -967,7 +972,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
               {},
               paymentPanel?.recoveryNode,
               customerFields,
-              h('section', { class: 'checkout-pickup', 'aria-label': rrText("copy_a49650c1075d",'Pickup details') },
+              h('section', { hidden:giftOnly, class: 'checkout-pickup', 'aria-label': rrText("copy_a49650c1075d",'Pickup details') },
                 h("h2", {}, bound(doc.ui,"pickup",doc.ui.pickup)),
                 pickupModeChoices,
                 pickupSelectionNotice && (eligiblePickups.length||separatePickups) ? h('p', { class: 'small-note', role: 'status' }, 'Your selected pickup is no longer available for this basket. Please choose another date.') : null,
@@ -995,6 +1000,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
               !experience ? h("span", { class: "eyebrow" }, "SIMULATION ONLY") : null,
               h('h2', { style: { fontSize: '1.5rem' } }, rrText("copy_4e4b491cbfc8",'Your order')),
               separatePickups ? selectedGroups.filter(group=>group.pickup).map(group=>h('p',{class:'checkout-selected-pickup'},h('strong',{},group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)?.name).filter(Boolean).join(', ')+' · '),pickupLabel(group.pickup))) : chosen ? h('p', { class: 'checkout-selected-pickup' }, h('strong', {}, rrText("copy_f9938cb72745",'Pickup · ')), pickupLabel(chosen)) : null,
+              giftOnly?h('p',{class:'rg-gift-notice'},'Gift cards: delivery or pickup arrangements are confirmed after payment verification.'):null,
               h('div', { class: 'checkout-products' },
               lines.map((l) =>
                 h(
@@ -1077,6 +1083,8 @@ if (!location.pathname.startsWith('/studio/preview/') && (
                 h('label', { class: 'field' }, h('input', { type: 'checkbox', checked: policyAccepted, required: true, onchange: e => { policyAccepted = e.target.checked; saveCart(); updateActionValidity(); }, 'aria-label': rrText("copy_224f416a2e05",'I have read and acknowledge the Rise & Roost Sales, Cancellation & Pickup Policy, including the no-refund terms') }), rrText("copy_224f416a2e05",'I have read and acknowledge the Rise & Roost Sales, Cancellation & Pickup Policy, including the no-refund terms'))) : null,
               weeklyBlocked?h('p',{class:'small-note',role:'status','data-weekly-checkout':true},weeklyText('checkout',"Our baked goods ordering window is closed. Ordering reopens {reopening}. Your basket is saved. You can remove baked goods and continue with eligible regularly stocked products.")):null,
               weeklyBlocked?null:paymentPanel?.node,
+              giftPanel,
+              cart.giftReservation?h('p',{},'Remaining amount due: '+money(remainingDue)):null,
               action,
               h(
                 "p",
@@ -1104,7 +1112,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     return page.sections.map(s => renderSection(s, page));
   }
   function render() {
-    if (!doc) return; storyScroll=document.querySelector('.rr-story-scroll')?.scrollTop??storyScroll;rrSetDocument(doc);
+    if (!doc) return; giftProducts(doc,path==='/cart'?cart:{lines:[]}); storyScroll=document.querySelector('.rr-story-scroll')?.scrollTop??storyScroll;rrSetDocument(doc);
     const t = doc.theme;
     const pageTitle = path === "/" ? "Home" : path === "/roost/settings" ? "Account Settings" : path === "/roost" ? "The Roost" : path === "/comments" ? "Leave a Comment" : path === "/cart" ? "Basket" : path.startsWith("/product/") ? doc.products.find(p => p.id === path.split("/")[2])?.name : doc.pages.find(p => p.slug === (shopRoute()?'/shop':path))?.title;
     document.title = doc.business.name + (experience ? " · " + (pageTitle || "Page") : " · Website beta");
@@ -1150,7 +1158,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         experience && path === "/" ? null : h(
           "nav",
           { "aria-label": rrText("copy_5e697ebffde6","Main navigation") },
-          experience ? [["/shop", rrText("copy_2a18134c3d9a","Shop")], ["/roost", rrText("copy_0a896aceb228","The Roost")], ["/about", "Our Story"], ["/comments", rrText("copy_52fece3d30ad","Comments")]].filter(([href])=>href!=="/about"||canShowStory()).map(([href, title]) => {
+          experience ? [["/shop", rrText("copy_2a18134c3d9a","Shop")], ["/roost", rrText("copy_0a896aceb228","The Roost")], ["/about", "Our Story"], ["/comments", rrText("copy_52fece3d30ad","Comments")],["/gift-cards","Gift Cards"]].filter(([href])=>href!=="/about"||canShowStory()).map(([href, title]) => {
             if(href==='/shop')return shopNavigation(title);
             if(href==='/about')return button('Our Story',()=>openOurStory(),{class:'rr-story-nav','data-our-story':true,'aria-haspopup':'dialog'});
             const active = path === href || (href === "/shop" && path.startsWith("/product/"));
@@ -1176,6 +1184,8 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       ),
     );
     if (path === "/subscribe") site.append(h("main", {class:"section-inner"}, subscriptionPanel || (marketingSignupEnabled ? subscriptionForm() : h("p", {}, rrText("copy_57986421a5ee","Bakery email signup will be available soon.")))));
+    else if(path==='/gift-cards')site.append(giftPageNode||=giftPage({workspace,onAdd:async intent=>{if(cart.giftReservation){await request('/api/gifts/release',cart.giftReservation);delete cart.giftReservation;}cart.giftItems||={};const productId='gift-'+intent.id;cart.giftItems[productId]=intent;cart.lines.push({productId,variantId:'gift',qty:1});cart.requestId=crypto.randomUUID();saveCart();const badge=document.querySelector('.basket-count');if(badge)badge.textContent=cart.lines.reduce((n,l)=>n+l.qty,0);}}));
+    else if(path.startsWith('/gift-cards/view/'))site.append(giftViewNode||=giftView({id:path.split('/')[3]}));
     else if (path === "/cart") site.append(renderCart());
     else if (experience && ["/roost", "/roost/settings"].includes(path)) site.append(customer.roost(path === "/roost/settings"));
     else if (experience && path === "/comments") site.append(customer.commentPage());
@@ -1328,7 +1338,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       (result.revision === revision && result.availabilityRevision < availabilityRevision))) return;
     const storyVisibilityChanged=!visualPreview&&(result.ourStoryEnabled===true)!==ourStoryEnabled;
     const changed = result.id !== workspace || result.revision !== revision;
-    if (!force && !changed && !storyVisibilityChanged && result.availabilityRevision === availabilityRevision && JSON.stringify(result.document.pickups) === JSON.stringify(doc.pickups) && JSON.stringify(result.document.orderingDeadlines) === JSON.stringify(doc.orderingDeadlines) && JSON.stringify(result.document.products.map(p=>p.orderingAvailability))===JSON.stringify(doc.products.map(p=>p.orderingAvailability))) {
+    if (!force && !changed && !storyVisibilityChanged && result.availabilityRevision === availabilityRevision && JSON.stringify(result.document.pickups) === JSON.stringify(doc.pickups) && JSON.stringify(result.document.orderingDeadlines) === JSON.stringify(doc.orderingDeadlines) && JSON.stringify(result.document.products.map(p=>p.orderingAvailability))===JSON.stringify(doc.products.filter(p=>!p.giftCard).map(p=>p.orderingAvailability))) {
       await refreshCheckout();
       if (experience && await customer.refresh(false)) render();
       else if(cart.checkout?.ref)render();
@@ -1354,6 +1364,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     revision = result.revision || 1;
     availabilityRevision = result.availabilityRevision || 0;
     workspace = result.id || workspace;
+    if(!window.__rrGiftSiteKey)try{window.__rrGiftSiteKey=(await request('/api/gifts/catalog')).siteKey;}catch{}
     ensureCustomer();
     studioPath = result.studioPath || (result.id ? "/studio?workspace=" + result.id : "/studio");
     if (!force && experience) await customer.refresh(false);
@@ -1361,6 +1372,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       await customer.refreshComments(changed ? false : true);
       if (!changed && !storyVisibilityChanged) return;
     }
+    if(!force&&(path==='/gift-cards'||path.startsWith('/gift-cards/view/')))return;
     await refreshCheckout();
     render();
     if (!force && changed) notify(rrText("copy_9ea7692f9a38","The published website has updated. Please review your basket before requesting."));

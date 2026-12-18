@@ -10,6 +10,7 @@ import { paymentTiles } from './payment-tiles.mjs?v=combined-20261110';
 export function paymentSelection(order, onChoose, busy = false, error = "") {
   if (!document.querySelector('link[href="/tracking.css?v=combined-20261110"]')) document.head.append(h('link', { rel: 'stylesheet', href: '/tracking.css?v=combined-20261110' }));
   if (order.deletedAt) return null;
+  if(order.giftAppliedCents&&order.total===0)return h('section',{class:'sub-card'},h('h2',{},'Paid with Gift Card'),h('p',{},money(order.giftAppliedCents)+' applied from '+order.giftCardNumber+'. No further payment is due.'));
   if (order.paymentVerifiedAt || order.paidReceipt || ["verified","refunded","partially_refunded"].includes(order.paymentStatus)) return h('section', { class: 'sub-card', 'aria-label': rrText("copy_35fcd45318c2",'Payment status') },
     h('h2', {}, rrText("copy_8e8450cd5fd7",'Paid')), h('p', {}, rrText("copy_6a611a2fbd2f",'Danielle confirmed your payment. No further payment is due.')));
   if(order.checkoutReference&&(order.paymentOpenedAt||order.paymentReportedAt||order.paymentStatus==='reported'))return h('section',{class:'sub-card','aria-label':'Payment status'},h('h2',{},'Payment pending verification'),h('p',{role:'status'},order.paymentReportedAt||order.paymentStatus==='reported'?'You reported payment. Awaiting Danielle’s verification. Do not send another payment.':'Your previous payment session may already have started. Check your payment app before paying again.'),
@@ -19,9 +20,10 @@ export function paymentSelection(order, onChoose, busy = false, error = "") {
   const cash = order.selectedPaymentMethod === 'cash_pickup';
   return h('section', { class: 'sub-card', 'aria-label': rrText("copy_d5ad0c86ad70",'Payment options') },
     h('h2', { style: { fontSize: '1.5rem' } }, rrText("copy_1088a623c603",'Choose how to pay')), h('strong', {}, rrFormat("copy_017eeef5f573","Amount due: {value1}",[money(order.total)])),
-    h('p', {role:'status','aria-live':'polite','data-payment-feedback':true}, busy ? 'Saving payment choice…' : cash ? 'Cash at Pickup selected. Please pay when you pick up your order.' :
+    h('p', {role:'status','aria-live':'polite','data-payment-feedback':true}, busy ? 'Saving payment choice…' : cash ? order.giftOnly?'Cash arrangement selected. Contact Danielle to arrange payment. Your gift card remains inactive until payment is verified.':'Cash at Pickup selected. Please pay when you pick up your order.' :
       order.selectedPaymentMethod ? providers[order.selectedPaymentMethod] + ' selected. Awaiting payment verification.' : 'Unpaid — choose a payment method.'),
     error ? h('p',{role:'alert',class:'deadline','data-payment-error':true},error) : null,
+    order.giftAppliedCents?h('p',{},'Gift card applied: '+money(order.giftAppliedCents)+' from '+order.giftCardNumber):null,
     paymentTiles(order, onChoose, busy),
     !cash ? h('p',{class:'small-note'},'For app payments, use '+order.orderNumber+' as your payment note.') : null);
 }

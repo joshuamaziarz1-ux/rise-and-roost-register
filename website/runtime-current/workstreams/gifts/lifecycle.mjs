@@ -1,0 +1,7 @@
+async function rrGiftVerificationCorrections(db,env,row,ledger,claim){
+ const before=JSON.parse(row.ledger_json).orders,targets=ledger.orders.filter(o=>o.giftPurchaseCents&&!o.paymentVerifiedAt&&before.find(p=>p.id===o.id)?.paymentVerifiedAt);const statements=[],guards=[],args=[];if(!targets.length)return{statements,guards:'',args};await RG.ready(db,env);ledger.lastGiftCorrection=claim;const committed="EXISTS(SELECT 1 FROM workspaces WHERE id=? AND json_extract(ledger_json,'$.lastGiftCorrection')=?)",ca=[row.id,claim];
+ for(const o of targets){for(const c of await RG.all(db,"SELECT * FROM rr_gift_cards WHERE workspace_id=? AND order_id=?",row.id,o.id)){
+  if(!['active','suspended'].includes(c.status)||c.balance_cents!==c.face_cents||c.reserved_cents)RG.fail('A gift card from this payment has been used, reserved or replaced. Review its financial history before correcting verification.',409);
+  guards.push('EXISTS(SELECT 1 FROM rr_gift_cards WHERE id=? AND version=? AND balance_cents=face_cents AND reserved_cents=0)');args.push(c.id,c.version);statements.push(RG.q(db,"UPDATE rr_gift_cards SET status='pending',balance_cents=0,payment_verified_at=NULL,version=version+1,last_op=? WHERE id=? AND "+committed,claim,c.id,...ca),RG.transaction(db,row.id,c,'activation_correction',c.face_cents,-c.face_cents,0,'Mistaken order payment verification corrected',{kind:'owner-verification-correction'},'verify-correction-'+o.id+'-'+o.version+'-'+c.id,claim,committed,ca));
+ }}return{statements,guards:guards.length?' AND '+guards.join(' AND '):'',args};
+}

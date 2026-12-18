@@ -1,3 +1,4 @@
+import{giftStudio}from'./gifts-studio.mjs';
 import{rrReadyEntries}from'./ready-data.mjs';
 import{readyPickups}from'./ready-pickups.mjs';
 import{studioStability,STUDIO_ACTIVE_POLL_MS,STUDIO_IDLE_POLL_MS}from'./studio-stability.mjs';
@@ -20,7 +21,7 @@ import { sellingMethod, inventoryMode } from './selling.mjs';
 import {rrDeadlineDocument,rrDeadlineSettings,rrProductDeadline,rrPickupOrderingOpen} from './ordering-deadlines.mjs';
 
 const primary = ['Home', 'Orders', 'Products', 'Calendar', 'More'];
-const secondary = ['My Library', 'Marketing', 'The Roost', 'Website Content', 'Customer Comments', 'Sales Reports', 'Settings'];
+const secondary = ['My Library', 'Marketing', 'The Roost', 'Website Content', 'Customer Comments', 'Gift Cards', 'Sales Reports', 'Settings'];
 const id = () => crypto.randomUUID();
 const navigationIcon = kind => {
   const namespace = 'http://www.w3.org/2000/svg';
@@ -99,6 +100,7 @@ export async function start(root, initial, newAccessKey) {
   const homeRoute = () => ({ view: 'Home', selection: '', filter: 'all', search: '', editing: null });
   function canLeave() {
     if(!editing&&(stability.dirty()||view==='Settings'&&settingsDirty())){if(!confirm('Leave this section and discard its unsaved fields?'))return false;if(view==='Settings')settingsDraft={};}
+    if(view==='Gift Cards'&&giftNode&&!giftNode.canLeave())return false;
     if(view==='My Library'&&libraryNode&&!libraryNode.canLeave())return false;
     if (busy || pending) return false;
     if(deadlineDirty()&&!confirm('Leave Calendar? Unsaved ordering deadlines are kept in this tab.'))return false;
@@ -345,7 +347,7 @@ export async function start(root, initial, newAccessKey) {
       h('div',{class:'rr-studio-order-heading'},h('h2',{},o.customer?.name||'Guest customer'),pill(fulfillmentLabels[o.status])),
       h('div',{class:'rr-studio-order-meta'},h('a',{class:'rr-studio-order-number',href:'#Orders',onclick:e=>{e.preventDefault();go('Orders',o.id)}},o.orderNumber),h('span',{class:'rr-studio-order-pickup'},pickupArrangement(o))),attentionPills(o),
       h('ul',{class:'rr-studio-order-products'},o.lines.map(l=>h('li',{},l.qty+' × '+l.name+(l.variant&&l.variant!=='Standard'?' · '+l.variant:'')))),
-      h('div',{class:'rr-studio-order-footer'},h('span',{class:'ms-note'},(o.selectedPaymentMethod==='cash_pickup'?'Cash at Pickup · ':'')+(paymentLabels[o.paymentStatus]||'Awaiting Payment')),h('strong',{class:'rr-studio-total'},'Order total: '+money(o.total)),button('Open order',()=>go('Orders',o.id),{class:'ms-secondary','aria-label':'Open '+(o.customer?.name||'customer')+' order '+o.orderNumber}))
+      h('div',{class:'rr-studio-order-footer'},h('span',{class:'ms-note'},(o.selectedPaymentMethod==='cash_pickup'?'Cash at Pickup · ':'')+(paymentLabels[o.paymentStatus]||'Awaiting Payment')),h('strong',{class:'rr-studio-total'},'Order total: '+money(o.giftAppliedCents?o.subtotal:o.total)),button('Open order',()=>go('Orders',o.id),{class:'ms-secondary','aria-label':'Open '+(o.customer?.name||'customer')+' order '+o.orderNumber}))
     )))];
   }
   function attentionPills(o) {
@@ -362,7 +364,7 @@ export async function start(root, initial, newAccessKey) {
       h('div', { class: 'ms-heading' }, h('h1', {}, o.orderNumber), pill(fulfillmentLabels[o.status])),
       o.pickupChange ? panel('Pickup schedule change',h('p',{},o.pickupChange.message),h('p',{},o.pickupChange.replacement?pickupLabel(o.pickupChange.replacement):'Awaiting makeup date'),h('p',{},o.pickupChange.acknowledgement?.response||'Not responded'),button('Review schedule changes',()=>go('Calendar/Changes'),{class:'ms-secondary'}),h('details',{},h('summary',{},'Earlier pickup notices and responses'),(o.pickupChangeHistory||[]).map(c=>h('p',{},'Notice '+c.version+' · '+(c.replacement?pickupLabel(c.replacement):'Date To Be Announced')+' · '+c.message+' · '+(c.acknowledgement?.response||'No response'))))) : null,
       attentionPills(o),
-      panel('Payment', h('h3', {}, o.customer?.name || 'Guest customer'), o.checkoutReference?h('p',{},'Payment reference: '+o.checkoutReference):null, o.selectedPaymentMethod === 'cash_pickup' ? h('p', {}, 'Cash Due: ' + money(o.paymentVerifiedAt || o.status === 'canceled' || o.resolution ? 0 : o.total)) : null, h('strong', {}, (o.selectedPaymentMethod === 'cash_pickup' ? 'Cash amount: ' : 'Remaining payment: ') + money(o.total)), o.creditApplied ? h('p', {}, 'Order subtotal: ' + money(o.subtotal) + ' · Return credit: ' + money(o.creditApplied) + ' (' + o.returnCredit.status + ')') : null, pill(paymentLabels[o.paymentStatus] || 'Awaiting Payment'), h('p', {}, 'Selected method: ' + (o.selectedPaymentMethod === 'cash_pickup' ? 'Cash at Pickup' : providers[o.selectedPaymentMethod] || providers[o.verification?.method] || o.verification?.method || 'Not chosen yet')),
+      panel('Payment', h('h3', {}, o.customer?.name || 'Guest customer'), o.checkoutReference?h('p',{},'Payment reference: '+o.checkoutReference):null, o.selectedPaymentMethod === 'cash_pickup' ? h('p', {}, 'Cash Due: ' + money(o.paymentVerifiedAt || o.status === 'canceled' || o.resolution ? 0 : o.total)) : null, h('strong', {}, (o.selectedPaymentMethod === 'cash_pickup' ? 'Cash amount: ' : 'Remaining payment: ') + money(o.total)), o.giftAppliedCents?h('p',{},'Order total: '+money(o.subtotal)+' · Gift card: '+money(o.giftAppliedCents)+' from '+o.giftCardNumber+(o.giftRestoredCents?' · Restored: '+money(o.giftRestoredCents):'')):null, o.creditApplied ? h('p', {}, 'Order subtotal: ' + money(o.subtotal) + ' · Return credit: ' + money(o.creditApplied) + ' (' + o.returnCredit.status + ')') : null, pill(paymentLabels[o.paymentStatus] || 'Awaiting Payment'), h('p', {}, 'Selected method: ' + (o.selectedPaymentMethod === 'cash_pickup' ? 'Cash at Pickup' : providers[o.selectedPaymentMethod] || providers[o.verification?.method] || o.verification?.method || 'Not chosen yet')),
         o.total > 0 && !o.paymentVerifiedAt && o.status !== 'canceled' && !o.resolution ? o.selectedPaymentMethod === 'cash_pickup' ? button('Mark Cash Received', () => edit('cash-received', { orderId: o.id, orderVersion: o.version, amount: o.total, confirmed: false }), { class: 'ms-primary' }) : button('Verify payment', () => edit('payment', { orderId: o.id, orderVersion: o.version, method: o.selectedPaymentMethod || 'paypal', evidence: '', independentlyVerified: false }), { class: 'ms-primary' }) : null,
         o.paymentVerifiedAt ? h('p', {}, 'Verified ' + stamp(o.paymentVerifiedAt)) : null,
         o.paymentVerifiedAt ? button('Correct a mistaken verification', () => edit('payment-correction', { orderId: o.id, orderVersion: o.version, reason: '', independentlyChecked: false }), { class: 'ms-text' }) : null,
@@ -736,6 +738,8 @@ export async function start(root, initial, newAccessKey) {
       panel('How totals work', h('p', {}, 'Verified payments use the date an owner checked an independent payment record. Order value uses the order date. Voided verification records are excluded from verified payments; correction totals are disclosed separately and never deducted twice. Refunds use the date the external refund was recorded. Cancellation does not automatically issue or record a refund. Net verified receipts subtract recorded refunds. Returning customers counts identified Roost members; guest identities are not guessed. Roadside Register sales are excluded.'),
         button('Export sales report', () => download('rise-roost-sales.csv', csv([['Range start', 'Range end', 'Verified cents', 'Refund cents', 'Net verified cents', 'Order value cents', 'Orders'], [r.range.start, r.range.end, r.verifiedSales, r.refunds, r.netVerifiedReceipts, r.orderValue, r.ordersPlaced]]), 'text/csv'), { class: 'ms-primary' }), button('Export orders', exportOrders, { class: 'ms-secondary' })));
   }
+  let giftNode=null;
+  function gifts(){if(!giftNode)giftNode=giftStudio({request,upload:async file=>{if(!['image/jpeg','image/png'].includes(file.type))throw Error('Choose a PNG or JPG template.');const optimized=await optimizeStudioPhoto(file);const image=await createImageBitmap(new Blob([Uint8Array.from(atob(optimized.data),c=>c.charCodeAt(0))],{type:optimized.mime})),canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').fillStyle='#faf7f0';canvas.getContext('2d').fillRect(0,0,canvas.width,canvas.height);canvas.getContext('2d').drawImage(image,0,0);const uploaded=await request('/api/upload',{mime:'image/jpeg',data:canvas.toDataURL('image/jpeg',0.9).split(',')[1]});image.close();return{src:uploaded.src,width:canvas.width,height:canvas.height};}});else giftNode.refresh();return giftNode;}
   let libraryNode=null;
   function library(){if(!libraryNode)libraryNode=createMyLibrary({request});else libraryNode.refresh();return libraryNode;}
   function content() {
@@ -995,7 +999,7 @@ export async function start(root, initial, newAccessKey) {
   function render() {
     if(!backgroundPaint)queuedPaint=false;
     if (!data.management) { root.replaceChildren(h('main', { class: 'ms-loading' }, 'Opening Rise & Roost Website Studio…')); return; }
-    const page = editing ? editForm() : view === 'My Library' ? library() : view === 'Marketing' ? marketing() : view === 'Home' ? home() : view === 'Deleted Orders' ? deletedOrders() : view === 'Orders/Ready' ? readyList() : view === 'Orders/Kitchen' ? kitchen() : view === 'Orders' ? orders() : view === 'Products' ? products() : view === 'Products/Rearrange' ? rearrangeProducts() : view === 'Calendar/Weeks' ? pickupWeeks() : view === 'Calendar/Changes' ? scheduleChanges() : view === 'Calendar' ? calendar() : view === 'The Roost/Return Credits' ? returnCredits() : view === 'The Roost' ? members() : view === 'Website Content' ? content() : view === 'Customer Comments' ? comments() : view === 'Sales Reports' ? reports() : view === 'Settings/Email' ? emailSettings() : view === 'Settings/Help' ? helpGuide() : view === 'Settings/Payments' ? payments() : view === 'Settings' ? settings() : h('div', {}, h('h1', {}, 'More'), secondary.map(label => menu(label, label)));
+    const page = editing ? editForm() : view === 'Gift Cards' ? gifts() : view === 'My Library' ? library() : view === 'Marketing' ? marketing() : view === 'Home' ? home() : view === 'Deleted Orders' ? deletedOrders() : view === 'Orders/Ready' ? readyList() : view === 'Orders/Kitchen' ? kitchen() : view === 'Orders' ? orders() : view === 'Products' ? products() : view === 'Products/Rearrange' ? rearrangeProducts() : view === 'Calendar/Weeks' ? pickupWeeks() : view === 'Calendar/Changes' ? scheduleChanges() : view === 'Calendar' ? calendar() : view === 'The Roost/Return Credits' ? returnCredits() : view === 'The Roost' ? members() : view === 'Website Content' ? content() : view === 'Customer Comments' ? comments() : view === 'Sales Reports' ? reports() : view === 'Settings/Email' ? emailSettings() : view === 'Settings/Help' ? helpGuide() : view === 'Settings/Payments' ? payments() : view === 'Settings' ? settings() : h('div', {}, h('h1', {}, 'More'), secondary.map(label => menu(label, label)));
     if(page instanceof Element)page.dataset.studioKey='view:'+view+'|'+selection;
     stability.paint(h('div', { class: 'management' },
       h('aside', { class: 'ms-sidebar' }, h('a', { href: initial.studioPath, class: 'ms-brand' }, h('img', { src: '/assets/logo.webp', alt: 'Rise & Roost' }), h('span', {}, 'Rise & Roost', h('small', {}, 'Website Studio'))),
