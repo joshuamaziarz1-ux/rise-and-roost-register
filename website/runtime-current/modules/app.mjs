@@ -1,4 +1,5 @@
 import{giftPage,giftView,giftProducts,giftCheckout}from'./gifts-public.mjs';
+import{rrNavDecorate}from'./navigation-appearance.mjs';
 import{rrWeeklyState,rrWeeklyBaked,rrWeeklyRestricted,rrWeeklyWording}from'./weekly-ordering.mjs';
 import {storyContent,storyCSS} from './our-story.mjs';
 import{visualPreview}from'./visual-source.mjs';
@@ -1159,10 +1160,10 @@ if (!location.pathname.startsWith('/studio/preview/') && (
           "nav",
           { "aria-label": rrText("copy_5e697ebffde6","Main navigation") },
           experience ? [["/shop", rrText("copy_2a18134c3d9a","Shop")], ["/roost", rrText("copy_0a896aceb228","The Roost")], ["/about", "Our Story"], ["/comments", rrText("copy_52fece3d30ad","Comments")],["/gift-cards","Gift Cards"]].filter(([href])=>href!=="/about"||canShowStory()).map(([href, title]) => {
-            if(href==='/shop')return shopNavigation(title);
+            if(href==='/shop')return rrNavDecorate(shopNavigation(title),href);
             if(href==='/about')return button('Our Story',()=>openOurStory(),{class:'rr-story-nav','data-our-story':true,'aria-haspopup':'dialog'});
             const active = path === href || (href === "/shop" && path.startsWith("/product/"));
-            const item = link(href, title, active ? "active" : "");
+            const item = rrNavDecorate(link(href, title, active ? "active" : ""),href);
             if (active) item.setAttribute("aria-current", "page");
             return item;
           }) : doc.pages

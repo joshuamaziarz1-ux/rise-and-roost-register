@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "candidateSHA256": "2546892b9b8700e63c2fc34eaef8bdede457f1bd620952384a4c9b76dfcbf3c1",
+  "serverIdenticalToTestedGiftCardRelease": true,
+  "changedAssets": [
+    "/app.mjs",
+    "/navigation-appearance.mjs"
+  ],
+  "checks": [
+    "desktop-chromium 1440px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "desktop-chromium 1024px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "desktop-chromium 768px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "desktop-chromium: Shop menu and navigation links retain their behavior",
+    "iphone-webkit 390px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "iphone-webkit 320px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "iphone-webkit 844px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "iphone-webkit: Shop menu and navigation links retain their behavior"
+  ],
+  "humanGiftChallenge": {
+    "passed": true,
+    "evidence": "User confirmed a $100 card was added to the beta basket after the live challenge; guest checkout displayed correctly. No order or payment was requested."
+  },
+  "productionMutated": false,
+  "productionWorker": 110,
+  "rollbackVersionId": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
+  "finalApprovalRequired": true
+}

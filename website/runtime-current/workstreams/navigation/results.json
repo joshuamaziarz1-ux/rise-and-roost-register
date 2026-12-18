@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium 1440px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "desktop-chromium 1024px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "desktop-chromium 768px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "desktop-chromium: Shop menu and navigation links retain their behavior",
+    "iphone-webkit 390px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "iphone-webkit 320px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "iphone-webkit 844px: correct font/weight, matching outlined icon, alignment and no overlap",
+    "iphone-webkit: Shop menu and navigation links retain their behavior"
+  ]
+}
