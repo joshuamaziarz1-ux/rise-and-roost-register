@@ -1,0 +1,51 @@
+{
+  "worker": 111,
+  "versionId": "c3120bb7-e6cb-4fc8-a763-4dd4620d2e66",
+  "deploymentId": "1b85caea-ff5a-47e6-927c-48fe2a28e761",
+  "sourceSHA256": "084ffc16949761ce4b178253a715b55e4eb3d038c7111792f7bff9b632493b1c",
+  "rollbackWorker": 110,
+  "rollbackVersion": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
+  "productionApproved": true,
+  "githubSourceCommit": "94b73ced5388549567cead0e1a6058501c6e6d9f",
+  "website": "https://rise-and-roost.com",
+  "smoke": {
+    "passed": true,
+    "checks": [
+      "Active production executable exactly matches the approved GitHub-backed candidate",
+      "Storefront, checkout, comments, gift cards, navigation and full protected policy resources load",
+      "Live checkout and production customer email availability remain enabled",
+      "Gift catalog, default design, existing Turnstile site key and no-cache response work",
+      "Missing and invalid Turnstile tokens are rejected before financial record creation",
+      "Gift administration, financial exports, email templates and Studio APIs deny unauthenticated access",
+      "Existing routes and five-minute scheduled delivery trigger retained without billing or hosting changes",
+      "Existing content, drafts, settings, customer/order details, pickup groups and photograph metadata preserved"
+    ],
+    "worker": 111,
+    "versionId": "c3120bb7-e6cb-4fc8-a763-4dd4620d2e66",
+    "deploymentId": "1b85caea-ff5a-47e6-927c-48fe2a28e761",
+    "githubCommit": "94b73ced5388549567cead0e1a6058501c6e6d9f",
+    "productionTestOrdersCardsPaymentsEmailsCreated": false,
+    "existingDataPreserved": true,
+    "normalProductionEmailsEnabled": true,
+    "regulatoryBasis": "Owner-supplied preliminary external review; no independent legal verification claimed",
+    "rollbackWorker": 110,
+    "rollbackVersion": "683b2042-d9a0-444d-995d-d5d42ffb42c8"
+  },
+  "migration": {
+    "passed": true,
+    "additiveStatements": 28,
+    "existingContentAssetsSettingsAndOrdersPreserved": true,
+    "betaDataCopied": false
+  },
+  "completedTestsRetained": true,
+  "newProtectedDisclosureChecks": 6,
+  "previousBetaEmailRecipientConfirmed": true,
+  "productionFictionalSalesCardsPaymentsOrEmailsCreated": false,
+  "existingBindingsSecretsAssetsSettingsPreserved": true,
+  "newProductionOnlyEncryptedGiftKeys": true,
+  "regulatoryReview": "Owner-supplied external preliminary review; no independent current legal verification claimed",
+  "manualNotes": [
+    "Legally required refund/cash exceptions require owner handling",
+    "Production Send Test Email is locked until an approved recipient allowlist is configured; normal customer delivery is enabled"
+  ]
+}
