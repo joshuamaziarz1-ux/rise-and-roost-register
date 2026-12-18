@@ -1,0 +1,123 @@
+{
+  "worker": 24,
+  "versionId": "25fc4ded-53ea-4d91-ac67-4431b28e69b8",
+  "deploymentId": "cd0ec633-d6a8-4308-b4f5-e7fad47ff737",
+  "githubSourceCommit": "4082447eb169c7184a63f1038785c3aba334bc63",
+  "candidateSHA256": "a82f2f450eaf12e5927e01beaaff3feddddb2ebbe4bed982c1472c568c5607f1",
+  "hostedSHA256": "fab7af662d486a16ede521eaf644333f4b135340f7cb3d021a325378ed8bf47f",
+  "betaURL": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev/gift-cards",
+  "productionWorker": 110,
+  "productionVersionId": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
+  "productionUnchanged": true,
+  "emailsSimulated": true,
+  "paymentsSynthetic": true,
+  "previousBetaVersion": "90ab27e0-9a67-4ae5-9971-0583dce97992",
+  "cryptoSecretsAddedBetaOnly": [
+    "GIFT_CARD_ENCRYPTION_KEY_V1",
+    "GIFT_CARD_LOOKUP_KEY_V1"
+  ],
+  "migration": {
+    "betaOnly": true,
+    "databaseId": "21352b95-d7f6-406f-8527-4b8dbcebf1bf",
+    "schemaSHA256": "53a66a42137dbfe511c8a766135e517499023a86485283f74a7483cc3bdaed87",
+    "statements": 20,
+    "objects": [
+      {
+        "type": "table",
+        "name": "rr_gift_alerts"
+      },
+      {
+        "type": "table",
+        "name": "rr_gift_cards"
+      },
+      {
+        "type": "index",
+        "name": "rr_gift_cards_order"
+      },
+      {
+        "type": "table",
+        "name": "rr_gift_designs"
+      },
+      {
+        "type": "index",
+        "name": "rr_gift_due_mail"
+      },
+      {
+        "type": "index",
+        "name": "rr_gift_due_reservations"
+      },
+      {
+        "type": "index",
+        "name": "rr_gift_expirations"
+      },
+      {
+        "type": "index",
+        "name": "rr_gift_history"
+      },
+      {
+        "type": "trigger",
+        "name": "rr_gift_history_no_delete"
+      },
+      {
+        "type": "trigger",
+        "name": "rr_gift_history_no_update"
+      },
+      {
+        "type": "table",
+        "name": "rr_gift_intents"
+      },
+      {
+        "type": "table",
+        "name": "rr_gift_operations"
+      },
+      {
+        "type": "table",
+        "name": "rr_gift_outbox"
+      },
+      {
+        "type": "index",
+        "name": "rr_gift_recent_cards"
+      },
+      {
+        "type": "index",
+        "name": "rr_gift_recent_transactions"
+      },
+      {
+        "type": "table",
+        "name": "rr_gift_reservations"
+      },
+      {
+        "type": "table",
+        "name": "rr_gift_schema"
+      },
+      {
+        "type": "table",
+        "name": "rr_gift_settings"
+      },
+      {
+        "type": "table",
+        "name": "rr_gift_transactions"
+      }
+    ],
+    "existingBusinessDataUnchanged": true,
+    "productionUnchanged": true
+  },
+  "cron": "*/5 * * * *",
+  "productionApprovalRequired": true,
+  "smokePassed": true,
+  "isolation": {
+    "separateDatabases": true,
+    "separateWorkspaces": true,
+    "productionRealCheckoutPreserved": true,
+    "productionEmailsEnabled": true,
+    "betaEmailsDisabled": true,
+    "newGiftSecretsAbsentFromProduction": true
+  },
+  "rollbackProcedure": "Pause gift transactions if needed; restore retained beta Worker23 version; retain additive tables and encrypted-key-bearing Worker24; remove only the newly added five-minute cron. Production Worker110 is unchanged.",
+  "productionGates": [
+    "Explicit production approval",
+    "Human beta gift Turnstile verification",
+    "Controlled real-provider delivery verification",
+    "Indiana/federal compliance review"
+  ]
+}

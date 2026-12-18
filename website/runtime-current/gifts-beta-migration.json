@@ -1,0 +1,86 @@
+{
+  "betaOnly": true,
+  "databaseId": "21352b95-d7f6-406f-8527-4b8dbcebf1bf",
+  "schemaSHA256": "53a66a42137dbfe511c8a766135e517499023a86485283f74a7483cc3bdaed87",
+  "statements": 20,
+  "objects": [
+    {
+      "type": "table",
+      "name": "rr_gift_alerts"
+    },
+    {
+      "type": "table",
+      "name": "rr_gift_cards"
+    },
+    {
+      "type": "index",
+      "name": "rr_gift_cards_order"
+    },
+    {
+      "type": "table",
+      "name": "rr_gift_designs"
+    },
+    {
+      "type": "index",
+      "name": "rr_gift_due_mail"
+    },
+    {
+      "type": "index",
+      "name": "rr_gift_due_reservations"
+    },
+    {
+      "type": "index",
+      "name": "rr_gift_expirations"
+    },
+    {
+      "type": "index",
+      "name": "rr_gift_history"
+    },
+    {
+      "type": "trigger",
+      "name": "rr_gift_history_no_delete"
+    },
+    {
+      "type": "trigger",
+      "name": "rr_gift_history_no_update"
+    },
+    {
+      "type": "table",
+      "name": "rr_gift_intents"
+    },
+    {
+      "type": "table",
+      "name": "rr_gift_operations"
+    },
+    {
+      "type": "table",
+      "name": "rr_gift_outbox"
+    },
+    {
+      "type": "index",
+      "name": "rr_gift_recent_cards"
+    },
+    {
+      "type": "index",
+      "name": "rr_gift_recent_transactions"
+    },
+    {
+      "type": "table",
+      "name": "rr_gift_reservations"
+    },
+    {
+      "type": "table",
+      "name": "rr_gift_schema"
+    },
+    {
+      "type": "table",
+      "name": "rr_gift_settings"
+    },
+    {
+      "type": "table",
+      "name": "rr_gift_transactions"
+    }
+  ],
+  "existingBusinessDataUnchanged": true,
+  "productionUnchanged": true
+}

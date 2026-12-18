@@ -9,7 +9,7 @@
   "parentSourceCommit": "431f0ffae1a88ba5fd96f03025f18d9292c9ddb1",
   "productionDeploymentAuthorized": false,
   "release": "complete-gift-cards",
-  "status": "beta-ready-production-approval-required",
+  "status": "beta-live-awaiting-approval",
   "baselineWorker": 97,
   "baselineVersionId": "e9e90aba-9538-41a9-8c88-d18bd0114685",
   "candidateSHA256": "a82f2f450eaf12e5927e01beaaff3feddddb2ebbe4bed982c1472c568c5607f1",
@@ -22,11 +22,14 @@
   "productionWorker": 110,
   "productionVersionId": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
   "productionDeploymentId": "5806b084-1989-43b9-b679-11f334a16b65",
-  "betaWorker": 18,
-  "betaVersionId": "208319bc-eb18-4bd0-b545-00404088210e",
-  "betaDeploymentId": "f452c434-9c65-44b9-ad59-9e08a94c2b24",
+  "betaWorker": 24,
+  "betaVersionId": "25fc4ded-53ea-4d91-ac67-4431b28e69b8",
+  "betaDeploymentId": "cd0ec633-d6a8-4308-b4f5-e7fad47ff737",
   "rollbackWorker": 110,
   "rollbackVersionId": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
   "olderRollbackWorker": 109,
-  "olderRollbackVersionId": "cd99bad9-5073-4609-9d66-689b9a76ed04"
+  "olderRollbackVersionId": "cd99bad9-5073-4609-9d66-689b9a76ed04",
+  "githubSourceCommit": "4082447eb169c7184a63f1038785c3aba334bc63",
+  "betaURL": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev/gift-cards",
+  "previousBetaVersionId": "90ab27e0-9a67-4ae5-9971-0583dce97992"
 }
