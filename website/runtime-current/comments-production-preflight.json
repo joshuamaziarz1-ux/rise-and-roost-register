@@ -1,0 +1,38 @@
+{
+  "status": "production-approved-live-verification-blocked",
+  "productionDeploymentPerformed": false,
+  "productionWorker": 109,
+  "productionVersionId": "cd99bad9-5073-4609-9d66-689b9a76ed04",
+  "productionDeploymentId": "e49eb6c4-b49e-4df2-b8e7-7a2a78899729",
+  "rollbackRecorded": true,
+  "githubSourceCommit": "cd7b63d",
+  "candidateSHA256": "e10eb023ba0b0c2361ea062ca29444675e34bee898427070362286f762f33f53",
+  "securityRegressionChecksPassed": 12,
+  "liveBetaMissingAndInvalidTokensRejected": true,
+  "productionModerationAuthorization": {
+    "passed": true,
+    "productionSnapshotAndModerationEndpointsRequireAuthentication": true,
+    "checks": [
+      {
+        "path": "/studio/api/manage/snapshot",
+        "status": 0
+      },
+      {
+        "path": "/studio/api/manage/comment",
+        "status": 0
+      },
+      {
+        "path": "/studio/api/manage/comment-settings",
+        "status": 0
+      }
+    ],
+    "noWrites": true
+  },
+  "migrationsRequired": false,
+  "encryptedTurnstileBindingsPresent": true,
+  "publicSiteKeysMatch": true,
+  "secretValuesReadPrintedRotatedOrReplaced": false,
+  "userManualBetaPositiveVerificationConfirmed": true,
+  "independentLivePositiveVerification": "Blocked by Codex Cloud outbound allowlist for challenges.cloudflare.com; change confirmation did not complete.",
+  "dataOrSettingsWrites": false
+}
