@@ -1,0 +1,75 @@
+{
+  "worker": 110,
+  "versionId": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
+  "deploymentId": "5806b084-1989-43b9-b679-11f334a16b65",
+  "executableSHA256": "e10eb023ba0b0c2361ea062ca29444675e34bee898427070362286f762f33f53",
+  "sourceCommit": "cd7b63d",
+  "approvedCheckpoint": "9c78a62",
+  "rollbackWorker": 109,
+  "rollbackVersionId": "cd99bad9-5073-4609-9d66-689b9a76ed04",
+  "automatedSmoke": {
+    "passed": true,
+    "shopHTTP": 200,
+    "exactProductionModules": true,
+    "cashMembershipEnforced": true,
+    "cashNoticeControlsDeployed": true,
+    "commentModerationDeployed": true,
+    "turnstileConfigured": true,
+    "orderDetailsAlwaysVisible": true,
+    "productPhotoControlsDeployed": true,
+    "singlePhotoCompatibilityVerified": true,
+    "existingProductPhotographsPreserved": true,
+    "readyCompletionControlsDeployed": true,
+    "bulkAndUndoControlsDeployed": true,
+    "stableStudioControllerDeployed": true,
+    "studioHelperAccessProtected": true,
+    "lightweightPollingDeployed": true,
+    "weeklySchedulePreserved": true,
+    "kitchenChecklistPreserved": true,
+    "productionCheckoutEnabled": true,
+    "productionEmailEnabled": true,
+    "paymentDestinationsPreserved": true,
+    "noOrdersPaymentsEmailsOrContentWrites": true
+  },
+  "httpSecuritySmoke": {
+    "passed": true,
+    "liveMissingTokenRejected": true,
+    "liveInvalidTokenRejected": true,
+    "turnstileConfigured": true,
+    "shopHTTP": 200,
+    "basketHTTP": 200,
+    "existingProductBasketRendered": true,
+    "checkoutEnabled": true,
+    "emailEnabled": true,
+    "noOrdersOrPaymentsPlaced": true,
+    "noAcceptedTestCommentsCreated": true,
+    "interactiveProductionTurnstileSubmissionModeration": "User confirmed successful live challenge, submission, Pending status, Spam, restoration and permanent deletion; deletion persisted in production."
+  },
+  "dataPreservationAndManualSmoke": {
+    "passed": true,
+    "existingCommentsPreservedOrExplicitlyModeratedByOwner": true,
+    "testCommentRemoved": true,
+    "negativeTokenProbesCreatedNoComments": true,
+    "existingOrdersUnchanged": true,
+    "draftsPublishedContentAndHistoryUnchanged": true,
+    "settingsUnchanged": true,
+    "ownerModerationAudit": [
+      {
+        "action": "1 customer comment permanently deleted",
+        "kind": "comment",
+        "count": 1
+      },
+      {
+        "action": "1 customer comment permanently deleted",
+        "kind": "comment",
+        "count": 1
+      }
+    ],
+    "humanVerifiedProductionChallengeSubmissionPendingSpamRestoreDelete": true
+  },
+  "existing26ChecksReused": true,
+  "schemaMigrationRequired": false,
+  "secretsBindingsAndEnvironmentPreserved": true,
+  "manualBetaAndProductionTurnstileVerifiedByUser": true,
+  "unresolvedFunctionalIssues": []
+}

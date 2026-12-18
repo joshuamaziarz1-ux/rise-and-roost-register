@@ -1,6 +1,6 @@
 {
-  "status": "production-approved-live-verification-blocked",
-  "productionDeploymentPerformed": false,
+  "status": "completed-production-live",
+  "productionDeploymentPerformed": true,
   "productionWorker": 109,
   "productionVersionId": "cd99bad9-5073-4609-9d66-689b9a76ed04",
   "productionDeploymentId": "e49eb6c4-b49e-4df2-b8e7-7a2a78899729",
@@ -33,6 +33,9 @@
   "publicSiteKeysMatch": true,
   "secretValuesReadPrintedRotatedOrReplaced": false,
   "userManualBetaPositiveVerificationConfirmed": true,
-  "independentLivePositiveVerification": "Blocked by Codex Cloud outbound allowlist for challenges.cloudflare.com; change confirmation did not complete.",
-  "dataOrSettingsWrites": false
+  "independentLivePositiveVerification": "User confirmed real production Turnstile challenge, successful submission and all requested moderation/deletion steps. Cloud browser automation could not complete the challenge; no bypass was used.",
+  "dataOrSettingsWrites": false,
+  "deployedWorker": 110,
+  "deployedVersionId": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
+  "secretsValuesReadPrintedRotatedOrReplaced": false
 }

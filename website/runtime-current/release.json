@@ -9,7 +9,7 @@
   "parentSourceCommit": "431f0ffae1a88ba5fd96f03025f18d9292c9ddb1",
   "productionDeploymentAuthorized": true,
   "release": "comment-moderation-turnstile",
-  "status": "production-approved-live-verification-blocked",
+  "status": "production-live",
   "baselineWorker": 97,
   "baselineVersionId": "e9e90aba-9538-41a9-8c88-d18bd0114685",
   "candidateSHA256": "e10eb023ba0b0c2361ea062ca29444675e34bee898427070362286f762f33f53",
@@ -18,14 +18,13 @@
   "hostedBetaSHA256": "d80a0a33a089d270e2044beaca4b9c69ab63d6a0d22178d86a55005925c42c29",
   "existingBetaHost": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev",
   "sourceBaseCommit": "460af49",
-  "authorization": "User approved production release after final checks. Approval persists; live verification currently blocked by Codex Cloud network allowlist.",
-  "productionWorker": 109,
-  "productionVersionId": "cd99bad9-5073-4609-9d66-689b9a76ed04",
-  "productionDeploymentId": "e49eb6c4-b49e-4df2-b8e7-7a2a78899729",
+  "authorization": "User approved production release. Exact tested candidate deployed; automated checks and user-confirmed real production Turnstile/submission/moderation/deletion checks passed.",
+  "productionWorker": 110,
+  "productionVersionId": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
+  "productionDeploymentId": "5806b084-1989-43b9-b679-11f334a16b65",
   "betaWorker": 18,
   "betaVersionId": "208319bc-eb18-4bd0-b545-00404088210e",
   "betaDeploymentId": "f452c434-9c65-44b9-ad59-9e08a94c2b24",
   "rollbackWorker": 109,
-  "rollbackVersionId": "cd99bad9-5073-4609-9d66-689b9a76ed04",
-  "configurationBlocker": "Turnstile bindings now present. Remaining blocker: challenges.cloudflare.com is denied by the Codex Cloud network allowlist; grant confirmation did not complete."
+  "rollbackVersionId": "cd99bad9-5073-4609-9d66-689b9a76ed04"
 }

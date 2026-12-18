@@ -6,25 +6,12 @@ Settings → Comment Moderation stores enabled, manual approval, automatic prote
 
 All new customer messages use independent `copy_comment_notice_*` keys in Website Content → Comment Moderation Notices. Existing Save Draft / Publish controls apply. Public APIs return only approved comments. Suspicious content is kept in Spam for owner review, not deleted. Honeypot, rate limits, duplicate checks, length bounds and plain-text sanitization remain server-side. Optional automatic approval applies only to clean comments.
 
-## Turnstile configuration still required
+## Production configuration and verification
 
-The configured Cloudflare API token receives HTTP 403 for the account Turnstile widget endpoint. No Turnstile Worker bindings or task-environment credentials are present. The integration intentionally fails closed with protection enabled; there are no deployed test keys, fake verification or skipped checks.
+Turnstile is configured on the beta and production Workers. `TURNSTILE_SITE_KEY` is a public text variable; `TURNSTILE_SECRET_KEY` is an encrypted Worker Secret. Never put secret values in source, Studio content, logs or Git. The final release inherited all existing bindings and secrets without reading, rotating or replacing their values.
 
-Create a free Managed Turnstile widget in Cloudflare. Allow these hostnames:
+The server validates Turnstile success, action `customer_comment`, hostname and a five-minute challenge lifetime. Provider replay protection rejects reused tokens. Hostname validation defaults to the request hostname; a comma-separated `TURNSTILE_HOSTNAMES` binding is available only for an intentional proxy configuration. The site CSP permits the Cloudflare challenge host. Missing credentials fail closed while protection is enabled.
 
-- `rise-roost-experience-preview.joshua-maziarz1.workers.dev` (existing approval beta)
-- `rise-and-roost.com`
-- `www.rise-and-roost.com`
+The release reused 26 passing isolated checks. Production checks rejected missing/invalid tokens, confirmed configured protection and preserved private unapproved comments. The user completed the real production Turnstile challenge, submitted a Pending comment, tested Spam and restoration, and permanently deleted the test comment with confirmation. Production persistence checks confirmed removal. No test order or payment was placed.
 
-For the beta Worker `rise-roost-experience-preview`, configure:
-
-- `TURNSTILE_SITE_KEY`: public text variable with the widget site key.
-- `TURNSTILE_SECRET_KEY`: Worker **Secret**, never public text, source, Studio content or Git.
-
-The server validates success, action `customer_comment`, hostname and a five-minute challenge lifetime. Hostname validation defaults to the request hostname; use a comma-separated `TURNSTILE_HOSTNAMES` text binding only if an intentional proxy needs explicit hostnames. The CSP allows only the required Cloudflare challenge host. Uploads, orders, checkout and payments are unrelated and unchanged.
-
-Alternatively, provide the configured API token with the Cloudflare account **Turnstile Sites Read/Edit** permission so the operator can create the widget and store its secret securely. Do not paste secret keys in chat. Configure production secrets only as part of the separately approved production release.
-
-Local tests mock the external Turnstile service and widget to cover successful/rejected verification, wrong action/hostname, expired/reused tokens and safe retry. These mocks are not deployed. Real end-to-end CAPTCHA acceptance remains a configuration blocker. Moderation, settings and missing-key fail-closed behavior can be reviewed on beta in the meantime.
-
-Keep the current production Worker 107 and previous beta version for rollback. Do not copy beta comments, data, simulated payment destinations or disabled email settings into production.
+Worker 110 is live with Worker 109 retained for rollback. Existing production comments, customer accounts, orders, products, photographs, drafts, settings, pickup schedules, payment destinations and email configuration were preserved, apart from explicit owner comment moderation. No database migration was needed. Beta data and disabled email settings were not copied into production.
