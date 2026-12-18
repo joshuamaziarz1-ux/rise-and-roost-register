@@ -1,0 +1,24 @@
+{
+  "productionWorker": 110,
+  "productionVersionId": "683b2042-d9a0-444d-995d-d5d42ffb42c8",
+  "productionUnchanged": true,
+  "betaNavigationDeploymentPerformed": false,
+  "finalApprovalRequired": true,
+  "navigationChecksPassed": 8,
+  "existingGiftChecksPassed": 59,
+  "currentRegressionChecksPassed": 15,
+  "humanGiftTurnstilePassed": true,
+  "productionCheckoutAndEmailsEnabled": true,
+  "existingProviderAcceptedNotifications": 47,
+  "liveGiftEmailSent": false,
+  "candidateSHA256": "2546892b9b8700e63c2fc34eaef8bdede457f1bd620952384a4c9b76dfcbf3c1",
+  "remainingVerification": [
+    "Current federal/Indiana legal sources inaccessible under published network policy",
+    "No controlled live gift-delivery email sent; delivery/retry/idempotency covered by isolated tests"
+  ],
+  "productionChangesPreparedButNotApplied": [
+    "Additive gift-card migration",
+    "Production-specific encrypted gift-card keys",
+    "Candidate deployment preserving assets/bindings/secrets and reusing the existing five-minute cron"
+  ]
+}
