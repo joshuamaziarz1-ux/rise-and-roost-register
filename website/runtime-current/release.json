@@ -7,13 +7,13 @@
   "baselineSource": "Cloudflare active production version readback",
   "parentSourceBranch": "feature/roost-coordinated-release",
   "parentSourceCommit": "431f0ffae1a88ba5fd96f03025f18d9292c9ddb1",
-  "productionDeploymentAuthorized": false,
+  "productionDeploymentAuthorized": true,
   "release": "sales-reports-gift-email-templates",
-  "status": "beta-ready-awaiting-final-production-approval",
+  "status": "approved-production-release-prepared",
   "baselineWorker": 97,
   "baselineVersionId": "e9e90aba-9538-41a9-8c88-d18bd0114685",
-  "candidateSHA256": "cbb762e16f193b01b36de308b1100c5b331bdf4bdbd0f0ae592f12628c17f1b2",
-  "candidateBytes": 3408989,
+  "candidateSHA256": "084ffc16949761ce4b178253a715b55e4eb3d038c7111792f7bff9b632493b1c",
+  "candidateBytes": 3411172,
   "sourceBaselineCommit": "977ab7a235808d710b13b7ecf1e366d79e7a7a95",
   "hostedBetaSHA256": "c2e2f20bf6932faf2988777987e343fc724a351ddcff508fde9839425f302fa2",
   "existingBetaHost": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev",
@@ -38,5 +38,7 @@
   "actualFictionalEmailDeliveryVerified": true,
   "normalBetaCustomerEmailsDisabled": true,
   "rollbackBetaWorker": 25,
-  "rollbackBetaVersion": "f7e695de-ae10-46ca-bdfa-f97266c2e6fc"
+  "rollbackBetaVersion": "f7e695de-ae10-46ca-bdfa-f97266c2e6fc",
+  "policyReviewBasis": "Owner-supplied external preliminary review and explicit policy; independent current legal verification not claimed",
+  "protectedPolicyTestsPassed": 6
 }

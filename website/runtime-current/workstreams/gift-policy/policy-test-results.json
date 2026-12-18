@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "delivery_purchaser: mandatory policy survives blank editable text and rejects attempts to override protected terms",
+    "delivery_recipient: mandatory policy survives blank editable text and rejects attempts to override protected terms",
+    "purchase_confirmation: mandatory policy survives blank editable text and rejects attempts to override protected terms",
+    "awaiting_payment: mandatory policy survives blank editable text and rejects attempts to override protected terms",
+    "physical_ready: mandatory policy survives blank editable text and rejects attempts to override protected terms",
+    "New gift orders retain an immutable policy snapshot without editing existing orders"
+  ]
+}

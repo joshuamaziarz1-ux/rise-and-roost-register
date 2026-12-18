@@ -1,3 +1,7 @@
+# Current disposition
+
+The prior preliminary review blocker is resolved on the owner-supplied external review and explicit policy, with protected disclosures and six new passing narrow tests. See production-gift-policy-review.md. Production deployment is explicitly approved. Prior evidence below is historical; the real fictional beta delivery was subsequently recipient-confirmed.
+
 # Gift cards and navigation: production preparation
 
 Production remains Worker 110, version `683b2042-d9a0-444d-995d-d5d42ffb42c8`. No production source, database, secret, binding, schedule, route or asset was changed during this preparation. The user explicitly requested final approval before deployment.
