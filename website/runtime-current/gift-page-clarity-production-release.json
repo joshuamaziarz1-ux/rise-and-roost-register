@@ -1,0 +1,27 @@
+{
+  "worker": 112,
+  "versionId": "21814916-9957-4aa4-94be-3b97227d5be2",
+  "deploymentId": "d7efe7b9-34fe-4bb6-934b-2b0dd62da4ce",
+  "sourceSHA256": "f2816bc8016dff1b8ec572fdd8a725a9d231ed9e5ea7135f491d9624368bfe41",
+  "rollbackWorker": 111,
+  "rollbackVersion": "c3120bb7-e6cb-4fc8-a763-4dd4620d2e66",
+  "productionDataOrBackendChanged": false,
+  "liveChecks": {
+    "passed": true,
+    "checks": [
+      "Live checkout and customer email availability remain enabled",
+      "Live purchaser explanation and full-policy modal open and close correctly"
+    ],
+    "noPurchasesPaymentsEmailsOrDataChanges": true
+  },
+  "localChecks": {
+    "passed": true,
+    "checks": [
+      "desktop-chromium: purchaser-only note, existing email field, full-policy modal, keyboard dismissal/focus restoration, both close controls and responsive sizing passed",
+      "iphone-webkit: purchaser-only note, existing email field, full-policy modal, keyboard dismissal/focus restoration, both close controls and responsive sizing passed"
+    ]
+  },
+  "purchaserEmailSource": "Existing purchaser checkout email; no duplicate field added",
+  "protectedServerAndEmailPolicyUnchanged": true,
+  "allExistingBindingsSecretsAssetsInherited": true
+}

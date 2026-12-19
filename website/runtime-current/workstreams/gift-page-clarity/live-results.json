@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "Live checkout and customer email availability remain enabled",
+    "Live purchaser explanation and full-policy modal open and close correctly"
+  ],
+  "noPurchasesPaymentsEmailsOrDataChanges": true
+}

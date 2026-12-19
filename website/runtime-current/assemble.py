@@ -4,7 +4,7 @@ p=argparse.ArgumentParser();p.add_argument('--out',required=True);args=p.parse_a
 base=subprocess.check_output(['git','show','977ab7a235808d710b13b7ecf1e366d79e7a7a95:website/runtime-current/worker.mjs'],cwd=root)
 assert hashlib.sha256(base).hexdigest()=='8ffc32d882c3f4a1c117b6cfd4233462f18b6311e1f31eb3ae003b32131fd0eb'
 s=base.decode();marker='const postOrderAssets = ';i=s.index(marker)+len(marker);assets,n=json.JSONDecoder().raw_decode(s[i:]);prefix,suffix=s[:i],s[i+n:];actions=[]
-for owner in ['scheduling','checkout','orders','intro','availability','notice-editor','category','kitchen','weekly','stability','pickup-completion','studio-design','product-photos','mobile-nav','cash-members','comments','gifts','navigation','finance-mail','gift-policy']:
+for owner in ['scheduling','checkout','orders','intro','availability','notice-editor','category','kitchen','weekly','stability','pickup-completion','studio-design','product-photos','mobile-nav','cash-members','comments','gifts','navigation','finance-mail','gift-policy','gift-page-clarity']:
  for op in json.loads((root/'patches'/(owner+'.json')).read_text())['operations']:
   target=op['target']
   if target=='manage-action':actions.append(op);continue

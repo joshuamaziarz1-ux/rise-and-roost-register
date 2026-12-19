@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: purchaser-only note, existing email field, full-policy modal, keyboard dismissal/focus restoration, both close controls and responsive sizing passed",
+    "iphone-webkit: purchaser-only note, existing email field, full-policy modal, keyboard dismissal/focus restoration, both close controls and responsive sizing passed"
+  ]
+}
