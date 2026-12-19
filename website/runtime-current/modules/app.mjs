@@ -344,6 +344,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
   const soldOut = (p) => p.soldOut === true || !rrWeeklyBaked(p,doc)&&p.stock === 0;
   const availabilityLabel = (p) =>
     soldOut(p) ? rrText("copy_f9fdcb901b90",'Sold Out') : sellingMethod(p) === 'in-store' ? rrText("copy_49a9a11abae6",'Available in Store') : sellingMethod(p) === 'online' ? rrText("copy_a13cf1f337f9",'Available for Pickup') : doc.ui.preorder;
+  document.head.append(h('style',{'data-home-header':true},".experience .site-header.rr-home-header{display:flex;justify-content:center}.experience .rr-home-header .brand{max-width:100%;justify-content:center}.experience .rr-home-header .brand img{width:75.6px;height:75.6px;flex-shrink:0}.experience .rr-home-header .brand span{font-size:29.9px}@media(max-width:760px){.experience .rr-home-header .brand img{width:52.8px;height:52.8px}.experience .rr-home-header .brand span{font-size:24.15px}}@media(max-width:360px){.experience .rr-home-header .brand img{width:43.2px;height:43.2px}.experience .rr-home-header .brand span{font-size:19.55px}}"));
   const shopRoute=()=>path==='/shop'||path.startsWith('/shop/category/');
   const shopCategories=()=> (doc.productCategories||[]).filter(category=>doc.products.some(p=>visibleProduct(p)&&p.categoryId===category.id));
   const selectedShopCategory=()=>shopCategories().find(category=>path==='/shop/category/'+encodeURIComponent(category.id))||null;
@@ -1147,7 +1148,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       h("div", { class: "announcement" }, bound(doc.ui,"announcement",doc.ui.announcement)),
       h(
         "header",
-        { class: "site-header section-inner" },
+        { class: "site-header section-inner"+(experience&&path==="/"?" rr-home-header":"") },
         link(
           "/",
           [
@@ -1170,7 +1171,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
             .filter((p) => p.showInNav && (p.slug!=="/about"||canShowStory()))
             .map((p) => link(p.slug, bound(p,"title",p.title), path === p.slug ? "active" : "")),
         ),
-        link(
+        experience && path === "/" ? null : link(
           "/cart",
           [
             experience ? rrText("copy_fed406e8cb0a","Basket") : bound(doc.ui,"cart",doc.ui.cart),

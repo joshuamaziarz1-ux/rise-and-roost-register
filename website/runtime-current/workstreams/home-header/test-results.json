@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: centered homepage brand, 20% logo and 15% name increase, unchanged artwork/fonts/colors/tagline; basket retained on Shop, Gift Cards and checkout with saved contents",
+    "iphone-webkit: centered homepage brand, 20% logo and 15% name increase, unchanged artwork/fonts/colors/tagline; basket retained on Shop, Gift Cards and checkout with saved contents"
+  ],
+  "smallMobileAndLandscapeChecked": true,
+  "noOrdersPaymentsOrEmailsCreated": true
+}

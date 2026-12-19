@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "checks": [
+    "Only the app module header class, homepage basket rendering and homepage-only styles change; all server code and other modules identical",
+    "No basket storage, navigation, content, artwork, announcement or transaction logic changed"
+  ]
+}

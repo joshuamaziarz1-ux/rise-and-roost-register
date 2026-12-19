@@ -1,0 +1,11 @@
+{
+  "worker": 117,
+  "versionId": "6919799a-c290-4b02-9134-70222d0f3657",
+  "deploymentId": "31a220e8-0951-4f2e-9a44-de3dc02d514a",
+  "sourceSHA256": "d2718bfc17be30d206a8b589bc77175ba98e382d35de7b4136d3ca5c1e811e3a",
+  "rollbackWorker": 116,
+  "rollbackVersion": "d2be4dc5-dbb9-4e22-8069-101d829d1b8a",
+  "productionDataChanged": false,
+  "financialPaymentSecurityAndEmailLogicUnchanged": true,
+  "homepageHeaderOnly": true
+}
