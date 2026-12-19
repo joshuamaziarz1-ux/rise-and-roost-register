@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "Guest digital cash selection rejected without changing the order or gift balance",
+    "All three electronic payment options remain selectable",
+    "Guest physical-card cash arrangement remains available and unpaid",
+    "Authenticated members, mixed digital/physical orders, stale cash selections and Studio cash verification cannot bypass the rule",
+    "Authenticated member cash checkout for ordinary products is unchanged"
+  ],
+  "noRealPaymentsOrEmails": true
+}

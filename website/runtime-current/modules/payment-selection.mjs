@@ -1,3 +1,4 @@
+import{rrHasDigitalGift}from'./gift-payment-rules.mjs';
 import {bound,pathValue,setText,sourceConcat,sourceAlias,sourceString} from './visual-source.mjs';
 import{rrMessage}from'./website-content.mjs';
 import { rrText, rrFormat, rrSetDocument, rrFacebook } from './website-content.mjs';
@@ -17,6 +18,7 @@ export function paymentSelection(order, onChoose, busy = false, error = "") {
     !order.paymentReportedAt&&order.paymentStatus!=='reported'?button('I confirmed no payment was sent',async()=>{if(!confirm('Check your payment app first. Continue only if you independently confirmed NO payment was sent. Reopen payment options?'))return;try{await savePaymentChoice(order,order.selectedPaymentMethod,{confirmUnpaid:true});location.assign(privateOrderUrl(order,location.origin));}catch(e){alert(e.message);}}):null);
   if (order.total === 0) return h('p', {}, 'No payment is required for this order.');
   if (order.status === 'canceled' || order.resolution) return null;
+  if(rrHasDigitalGift(order)&&order.selectedPaymentMethod==='cash_pickup')order={...order,selectedPaymentMethod:undefined,cashPickupEligible:false};
   const cash = order.selectedPaymentMethod === 'cash_pickup';
   return h('section', { class: 'sub-card', 'aria-label': rrText("copy_d5ad0c86ad70",'Payment options') },
     h('h2', { style: { fontSize: '1.5rem' } }, rrText("copy_1088a623c603",'Choose how to pay')), h('strong', {}, rrFormat("copy_017eeef5f573","Amount due: {value1}",[money(order.total)])),

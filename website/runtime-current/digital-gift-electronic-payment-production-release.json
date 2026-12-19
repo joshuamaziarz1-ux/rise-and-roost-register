@@ -1,0 +1,39 @@
+{
+  "worker": 113,
+  "versionId": "67603496-5a21-41a9-9721-d5d7dff0be5d",
+  "deploymentId": "59a740e5-eaed-4a44-ba4f-0af1887e4319",
+  "sourceSHA256": "f2b7a909159fe6d448733f3f23fb27efd50ed4224aee9df9f6f3ad257d9acb5e",
+  "rollbackWorker": 112,
+  "rollbackVersion": "21814916-9957-4aa4-94be-3b97227d5be2",
+  "productionDataChanged": false,
+  "targetedBackendCashValidationChanged": true,
+  "liveChecks": {
+    "passed": true,
+    "checks": [
+      "Active production source and all inherited settings/secrets/assets verified",
+      "Live checkout, gift catalog and customer email availability remain enabled",
+      "Live frontend serves digital cash lock and clear electronic-payment notice"
+    ],
+    "noProductionOrdersCardsPaymentsEmailsOrDataCreated": true
+  },
+  "apiChecks": {
+    "passed": true,
+    "checks": [
+      "Guest digital cash selection rejected without changing the order or gift balance",
+      "All three electronic payment options remain selectable",
+      "Guest physical-card cash arrangement remains available and unpaid",
+      "Authenticated members, mixed digital/physical orders, stale cash selections and Studio cash verification cannot bypass the rule",
+      "Authenticated member cash checkout for ordinary products is unchanged"
+    ],
+    "noRealPaymentsOrEmails": true
+  },
+  "uiChecks": {
+    "passed": true,
+    "checks": [
+      "desktop-chromium: digital cash locked with accurate notice and three electronic options; stale selection cleared visually; physical/member cash and guest membership notice preserved",
+      "iphone-webkit: digital cash locked with accurate notice and three electronic options; stale selection cleared visually; physical/member cash and guest membership notice preserved"
+    ]
+  },
+  "existingOrdersAndPaymentsPreserved": true,
+  "physicalAndOrdinaryCashRulesPreserved": true
+}

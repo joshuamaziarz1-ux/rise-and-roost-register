@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "Active production source and all inherited settings/secrets/assets verified",
+    "Live checkout, gift catalog and customer email availability remain enabled",
+    "Live frontend serves digital cash lock and clear electronic-payment notice"
+  ],
+  "noProductionOrdersCardsPaymentsEmailsOrDataCreated": true
+}
