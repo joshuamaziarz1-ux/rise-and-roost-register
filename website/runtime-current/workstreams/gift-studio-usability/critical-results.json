@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "Read-only summary totals, safe pending-card data and owner authorization",
+    "desktop-chromium: correct pending amount, no horizontal overflow, advanced pause controls persist and restore without changing balances or card records",
+    "desktop-webkit: correct pending amount, no horizontal overflow, advanced pause controls persist and restore without changing balances or card records",
+    "iphone-webkit: correct pending amount, no horizontal overflow, advanced pause controls persist and restore without changing balances or card records"
+  ]
+}

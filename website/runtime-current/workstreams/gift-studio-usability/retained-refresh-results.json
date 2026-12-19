@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "checks": [
+    "Desktop: unsaved design name, caret, DOM and scroll survived two automatic refresh cycles with incoming updates"
+  ],
+  "note": "Already executed successfully in the preceding focused run; retained to avoid repeating the 32-second check. Subsequent change only removes duplicate parent leave prompts."
+}

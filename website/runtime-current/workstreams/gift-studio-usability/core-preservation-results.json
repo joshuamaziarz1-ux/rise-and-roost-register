@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "unchangedRegions": [
+    "async function rrGiftCheckout(",
+    "async function rrGiftActivation(",
+    "const RRF=(()=>{",
+    "const RRE=(()=>{",
+    "async function rrEmailTemplate("
+  ],
+  "noDatabaseMigration": true,
+  "allOtherServerBytesUnchanged": true,
+  "onlyServerChanges": [
+    "Read-only awaiting-payment card list",
+    "Read-only awaiting-payment total",
+    "Register seven new Website Content fields"
+  ]
+}

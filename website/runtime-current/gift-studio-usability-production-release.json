@@ -1,0 +1,11 @@
+{
+  "worker": 115,
+  "versionId": "c0571d31-6f63-48a4-a81f-b566a9726dc7",
+  "deploymentId": "2f5d48c0-b2d9-43f9-a218-03a1f39bee17",
+  "sourceSHA256": "2ef457df96d4ab613c8ed5cf11ff7732230cdfb1dd5e29d9703d5cefea7ec0e3",
+  "rollbackWorker": 113,
+  "rollbackVersion": "67603496-5a21-41a9-9721-d5d7dff0be5d",
+  "productionDataChanged": false,
+  "financialPaymentSecurityAndEmailLogicUnchanged": true,
+  "readOnlyPresentationSupportAdded": true
+}

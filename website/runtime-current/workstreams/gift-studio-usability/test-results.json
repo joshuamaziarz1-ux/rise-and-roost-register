@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "checks": [
+    "Read-only summary totals, safe pending-card data and owner authorization",
+    "desktop-chromium: exactly five tabs, four readable totals and no technical overview fields",
+    "desktop-chromium: existing payment verification, balance display and authorized number reveal/copy controls work",
+    "desktop-chromium: visual design thumbnails and existing versioned design editor save correctly",
+    "Existing optimized upload and owned image assets save through the new design thumbnails",
+    "desktop-chromium: friendly settings, collapsed advanced controls and notification persistence",
+    "Prominent Create Gift Card action creates an inactive physical card and opens it in Manage Cards",
+    "desktop-chromium: five friendly email choices, readable fields, draft/publish and isolated test sending preserve underlying tokens",
+    "Existing Website Content editor independently saves and publishes Gift Cards wording while retaining protected payment and policy notices",
+    "iphone-webkit: exactly five tabs, four readable totals and no technical overview fields",
+    "iphone-webkit: existing payment verification, balance display and authorized number reveal/copy controls work",
+    "iphone-webkit: visual design thumbnails and existing versioned design editor save correctly",
+    "iphone-webkit: friendly settings, collapsed advanced controls and notification persistence",
+    "iPhone: unsaved email wording, caret, DOM and scroll survive two automatic refresh cycles",
+    "iphone-webkit: five friendly email choices, readable fields, draft/publish and isolated test sending preserve underlying tokens"
+  ],
+  "noRealEmailsOrOrders": true
+}

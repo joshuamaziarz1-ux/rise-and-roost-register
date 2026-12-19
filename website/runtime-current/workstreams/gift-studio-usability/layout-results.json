@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "checks": [
+    "Read-only summary totals, safe pending-card data and owner authorization",
+    "iPhone: compact readable heading/action row, five comfortable tabs and no horizontal overflow"
+  ]
+}

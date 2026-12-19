@@ -1,0 +1,11 @@
+# Gift Cards Studio usability update
+
+Exactly five tabs: Overview, Manage Cards, Card Designs, Email Templates and Settings. Create Gift Card remains prominent. Four Overview totals reuse existing gift calculations; only the awaiting-payment amount and safe pending-card list add read-only queries. Technical event/status names are translated, advanced controls are collapsed, designs have visual thumbnails, and emails have five friendly choices and readable dynamic-field placeholders. Original placeholder tokens are preserved when saving.
+
+Seven unique public wording keys use the existing Website Content save/publish editor. Mandatory policy and payment text are outside these fields. All server code outside two read-only presentation queries and content-field registration is byte-identical; no database migration is required. Financial, gift purchase/redemption, payment verification, protected email rendering, authentication and transaction mutation logic are retained.
+
+Focused isolated checks cover five tabs/four totals, owner authorization, payment verification, number reveal/copy, optimized design upload and versioned save, notification/emergency pause controls, email draft/publish/test sending, and public wording Save Draft/Publish. Desktop design editing and iPhone email editing retain text, caret, scroll and DOM across two incoming-update polling cycles. Mac Safari, desktop Chromium and iPhone WebKit layouts/advanced controls were checked. All artificial data and mail-provider mocks remain isolated; no production data or beta environment was used for tests.
+
+Gift Cards handles its own dirty forms on navigation. Explicit list reloads are serialized rather than lost when a prior read is in flight. Foreground saves lock their own controls until completion, and disclosure states/scroll are retained.
+
+Production: Worker 115, version c0571d31-6f63-48a4-a81f-b566a9726dc7, deployment 2f5d48c0-b2d9-43f9-a218-03a1f39bee17. Non-destructive smoke checks passed. Worker 113 remains the immediate rollback. No schema migration, beta deployment, test production records or customer email. Final presentation checks hide internal restoration identifiers and translate pending test-email status.

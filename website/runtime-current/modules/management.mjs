@@ -100,7 +100,7 @@ export async function start(root, initial, newAccessKey) {
   const route = () => ({ view, selection, filter, search, editing });
   const homeRoute = () => ({ view: 'Home', selection: '', filter: 'all', search: '', editing: null });
   function canLeave() {
-    if(!editing&&(stability.dirty()||view==='Settings'&&settingsDirty())){if(!confirm('Leave this section and discard its unsaved fields?'))return false;if(view==='Settings')settingsDraft={};}
+    if(!editing&&view!=='Gift Cards'&&(stability.dirty()||view==='Settings'&&settingsDirty())){if(!confirm('Leave this section and discard its unsaved fields?'))return false;if(view==='Settings')settingsDraft={};}
     if(view==='Gift Cards'&&giftNode&&!giftNode.canLeave())return false;
     if(view==='Sales Reports'&&financialNode&&!financialNode.canLeave())return false;
     if(view==='My Library'&&libraryNode&&!libraryNode.canLeave())return false;
@@ -737,7 +737,7 @@ export async function start(root, initial, newAccessKey) {
   let financialNode=null;
   function reports(){if(!financialNode)financialNode=financialDashboard({request,apiPrefix:initial.productionOwnerAccess?'/studio':''});else financialNode.refresh(data.ledgerVersion);return financialNode;}
   let giftNode=null;
-  function gifts(){if(!giftNode)giftNode=giftStudio({request,workspace,upload:async file=>{if(!['image/jpeg','image/png'].includes(file.type))throw Error('Choose a PNG or JPG template.');const optimized=await optimizeStudioPhoto(file);const image=await createImageBitmap(new Blob([Uint8Array.from(atob(optimized.data),c=>c.charCodeAt(0))],{type:optimized.mime})),canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').fillStyle='#faf7f0';canvas.getContext('2d').fillRect(0,0,canvas.width,canvas.height);canvas.getContext('2d').drawImage(image,0,0);const uploaded=await request('/api/upload',{mime:'image/jpeg',data:canvas.toDataURL('image/jpeg',0.9).split(',')[1]});image.close();return{src:uploaded.src,width:canvas.width,height:canvas.height};}});else giftNode.refresh();return giftNode;}
+  function gifts(){if(!giftNode)giftNode=giftStudio({request,workspace,openOrder:id=>go('Orders',id),openContent:()=>{weeklyContentPath='/gift-cards-content';go('Website Content')},openReports:()=>go('Sales Reports'),upload:async file=>{if(!['image/jpeg','image/png'].includes(file.type))throw Error('Choose a PNG or JPG template.');const optimized=await optimizeStudioPhoto(file);const image=await createImageBitmap(new Blob([Uint8Array.from(atob(optimized.data),c=>c.charCodeAt(0))],{type:optimized.mime})),canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').fillStyle='#faf7f0';canvas.getContext('2d').fillRect(0,0,canvas.width,canvas.height);canvas.getContext('2d').drawImage(image,0,0);const uploaded=await request('/api/upload',{mime:'image/jpeg',data:canvas.toDataURL('image/jpeg',0.9).split(',')[1]});image.close();return{src:uploaded.src,width:canvas.width,height:canvas.height};}});else giftNode.refresh();return giftNode;}
   let libraryNode=null;
   function library(){if(!libraryNode)libraryNode=createMyLibrary({request});else libraryNode.refresh();return libraryNode;}
   function content() {

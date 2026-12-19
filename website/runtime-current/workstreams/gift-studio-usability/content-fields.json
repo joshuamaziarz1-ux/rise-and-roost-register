@@ -1,0 +1,65 @@
+[
+  {
+    "key": "copy_gift_page_heading",
+    "page": "Gift Cards",
+    "section": "Gift Cards Page",
+    "label": "Page Heading",
+    "text": "Gift Cards",
+    "source": "gifts-public.mjs",
+    "storage": "contentCopy"
+  },
+  {
+    "key": "copy_gift_page_intro",
+    "page": "Gift Cards",
+    "section": "Gift Cards Page",
+    "label": "Introduction",
+    "text": "A little Rise & Roost goodness to share.",
+    "source": "gifts-public.mjs",
+    "storage": "contentCopy"
+  },
+  {
+    "key": "copy_gift_page_instructions",
+    "page": "Gift Cards",
+    "section": "Gift Cards Page",
+    "label": "Friendly Instructions",
+    "text": "Choose a gift card amount and design, then select digital delivery or a physical card.",
+    "source": "gifts-public.mjs",
+    "storage": "contentCopy"
+  },
+  {
+    "key": "copy_gift_page_purchase_button",
+    "page": "Gift Cards",
+    "section": "Gift Cards Page",
+    "label": "Add to Basket Button",
+    "text": "Add to Basket",
+    "source": "gifts-public.mjs",
+    "storage": "contentCopy"
+  },
+  {
+    "key": "copy_gift_page_balance_heading",
+    "page": "Gift Cards",
+    "section": "Gift Cards Page",
+    "label": "Balance Check Heading",
+    "text": "Check a gift card balance",
+    "source": "gifts-public.mjs",
+    "storage": "contentCopy"
+  },
+  {
+    "key": "copy_gift_page_balance_button",
+    "page": "Gift Cards",
+    "section": "Gift Cards Page",
+    "label": "Check Balance Button",
+    "text": "Check Balance",
+    "source": "gifts-public.mjs",
+    "storage": "contentCopy"
+  },
+  {
+    "key": "copy_gift_page_policy_button",
+    "page": "Gift Cards",
+    "section": "Gift Cards Page",
+    "label": "Policy Button",
+    "text": "Gift Card Policy",
+    "source": "gifts-public.mjs",
+    "storage": "contentCopy"
+  }
+]

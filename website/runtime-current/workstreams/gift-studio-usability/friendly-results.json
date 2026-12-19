@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "checks": [
+    "Read-only summary totals, safe pending-card data and owner authorization",
+    "Recent activity hides internal restoration references; pending email updates use friendly status wording"
+  ]
+}
