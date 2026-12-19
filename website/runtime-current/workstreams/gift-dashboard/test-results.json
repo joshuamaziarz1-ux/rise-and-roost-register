@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "Empty state uses zero server totals and owner authorization remains required",
+    "Verified gift revenue is separate from product sales; pending, failed delivery and physical pickup items use safe server data",
+    "Indiana midnight boundaries, both DST transitions, corrections, complimentary cards and workspace isolation",
+    "Targeted card links retrieve the authorized card outside the current filtered results without financial mutations",
+    "iphone-webkit: matching dashboard cards, direct filtered/card links, gift sidebar icon and no mobile overflow",
+    "Resolved payment, delivery and physical collection items disappear on the next snapshot; product sales remain unchanged",
+    "Retained passing desktop Chromium and desktop WebKit dashboard, navigation and direct-card checks from preceding run"
+  ],
+  "noRealOrdersCardsPaymentsOrEmails": true,
+  "noDatabaseMigration": true
+}

@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "Reversing only the new read-only summary, selected-card read and two UI asset changes exactly reproduces Worker 115",
+    "No schema, transaction mutations, email delivery, gift balances, security, checkout or product-sales calculations changed"
+  ],
+  "sha256": "3133f062b2beeae904e619b00acede66cca3b7d7745d5ebd26281ca440eb1be8"
+}
