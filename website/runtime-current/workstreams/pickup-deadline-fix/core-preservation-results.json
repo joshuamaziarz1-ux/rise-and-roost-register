@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "Exact reversal reproduces Worker 117: only shared deadline family calculation, category-correct Calendar labels, Calendar action-grid styles and Add eligibility check changed",
+    "No schema, production records, settings, weekly rules, pickup capacity/approvals, gift card, payment or email mutations changed",
+    "Production saved policy confirmed: sourdough 2 days at noon, other preorders 1 day at noon"
+  ]
+}

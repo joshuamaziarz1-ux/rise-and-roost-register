@@ -1,0 +1,11 @@
+{
+  "worker": 118,
+  "versionId": "7c0a46ea-c1c5-47fd-b95d-7a57ec3e15a1",
+  "deploymentId": "1a2391e3-bfe3-4488-b6e9-f0650c5b5e15",
+  "sourceSHA256": "1cecef08eca39575ac2ad9a43f1be4d24453baf4692f753bb9b3e9e14aa88e94",
+  "rollbackWorker": 117,
+  "rollbackVersion": "6919799a-c290-4b02-9134-70222d0f3657",
+  "productionDataChanged": false,
+  "financialPaymentSecurityAndEmailLogicUnchanged": true,
+  "targetedDeadlineAndCalendarFix": true
+}

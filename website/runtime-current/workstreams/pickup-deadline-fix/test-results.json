@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    "All sourdough-category products, including a differently named goodie, use two calendar days at Indiana noon across DST; other preorders use one",
+    "Existing and generated pickup metadata, Calendar policy calculation, category reassignment and mixed-basket earliest cutoff agree",
+    "Exact Monday-noon boundary rejects sourdough and mixed baskets in quotes and real isolated order endpoint without writing orders; cookies remain eligible",
+    "Tuesday-noon other-preorder boundary and existing Wednesday weekly closure are enforced without changing saved orders or settings",
+    "desktop-chromium: Calendar deadlines and readable five-button grid, unavailable sourdough blocked at Add to Basket while cookies still add",
+    "iphone-webkit: Calendar deadlines and readable five-button grid, unavailable sourdough blocked at Add to Basket while cookies still add"
+  ],
+  "isolatedOnly": true,
+  "noProductionOrdersPaymentsOrEmails": true
+}

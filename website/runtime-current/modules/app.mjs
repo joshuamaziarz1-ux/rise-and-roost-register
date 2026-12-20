@@ -257,6 +257,9 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       notify(rrText("copy_ad965340aa1b",'This item is unavailable for online ordering.'), true);
       return;
     }
+    if(!product.giftCard&&product.orderingAvailability?.policy&&!product.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=quantity)){
+      notify(rrText("copy_ad965340aa1b",'This item is unavailable for online ordering.'),true);return;
+    }
     if (isFlight(product)) {
       if (!selections) { navigate('/product/' + product.id); return; }
       const issue = flightIssue(product, selections); if (issue) { notify(issue, true); return; }

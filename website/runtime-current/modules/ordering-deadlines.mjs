@@ -22,13 +22,14 @@ function rrOrderingFamily(product,document={}){
  return sellingMethod(product)==='preorder'||product.productType==='assortment'?'other':null;
 }
 export function rrOrderingDays(product,document={}){const family=rrOrderingFamily(product,document);return family?rrPolicy(document)[family].days:null;}
-export function rrProductDeadline(pickup,product,document={}){
- const family=rrOrderingFamily(product,document),policy=family?{...rrPolicy(document)[family],time:rrPolicy(document).bread.time}:null;
+export function rrFamilyDeadline(pickup,family,document={}){
+ const policy=['bread','other'].includes(family)?rrPolicy(document)[family]:null;
  const cutoffDate=policy?rrShiftDate(pickup.date,-policy.days):pickup.cutoffDate,cutoffTime=policy?policy.time:pickup.cutoffTime;
  const deadline=policy?rrDeadlineTime(cutoffDate,cutoffTime):{cutoffDate,cutoffTime,cutoffAt:localInstant(cutoffDate,cutoffTime)};
  if(policy&&pickup.start){const startAt=localInstant(pickup.date,pickup.start);if(deadline.cutoffAt>startAt)return {cutoffDate:pickup.date,cutoffTime:pickup.start,cutoffAt:startAt};}
  return deadline;
 }
+export function rrProductDeadline(pickup,product,document={}){return rrFamilyDeadline(pickup,rrOrderingFamily(product,document),document);}
 export function rrBasketDeadline(pickup,products,document={}){
  const deadlines=products.filter(Boolean).map(p=>rrProductDeadline(pickup,p,document));
  return deadlines.length?deadlines.reduce((a,b)=>a.cutoffAt<=b.cutoffAt?a:b):rrProductDeadline(pickup,null,document);
