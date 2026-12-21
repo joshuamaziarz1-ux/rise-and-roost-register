@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    "Order creation requires contact/pickup/policy but no payment selection; guest cash denied and three electronic selections save unverified",
+    "Confirmed external handoff is recorded without verification; gift application and method changes are blocked until safe unpaid recovery",
+    "Private-order full/partial gift payment, real remaining amount, balance checks, authorization, Turnstile, idempotent retries and exactly-once cancellation restoration",
+    "Stale ledger CAS changes neither balance nor order; concurrent gift applications commit exactly once",
+    "desktop-chromium: simple checkout, post-order QR-only selection and gift option, no guest cash, external handoff waits for server confirmation",
+    "iphone-webkit: simple checkout, post-order QR-only selection and gift option, no guest cash, external handoff waits for server confirmation"
+  ],
+  "isolatedOnly": true,
+  "noProductionOrdersPaymentsOrEmails": true
+}

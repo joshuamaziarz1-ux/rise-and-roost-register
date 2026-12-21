@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "Studio selection/verification labels, authenticated member cash and physical gift-only arranged-cash exception preserved; gift balances cannot buy gifts",
+    "desktop-chromium: gift number entry, Turnstile widget integration, balance check, full/partial application, refresh persistence and no handoff on failed save",
+    "iphone-webkit: gift number entry, Turnstile widget integration, balance check, full/partial application, refresh persistence and no handoff on failed save"
+  ],
+  "isolatedOnly": true
+}

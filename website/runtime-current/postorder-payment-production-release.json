@@ -1,0 +1,11 @@
+{
+  "worker": 121,
+  "versionId": "e0a80a0a-7e8b-499d-816a-6e7911966395",
+  "deploymentId": "d561fc55-24f7-4565-9986-563cc8651f58",
+  "sourceSHA256": "16c7a6e650b6a2cbbbe18fefc9e7f8cac11177031d56ca89c1c6a84b7563854d",
+  "rollbackWorker": 120,
+  "rollbackVersion": "f2b5107e-fdd1-4935-a0d9-091aba63b55b",
+  "productionDataChanged": false,
+  "giftBalancesSchedulingEmailAndExistingRecordsPreserved": true,
+  "twoStepCheckoutAndAtomicPostOrderGiftPayment": true
+}

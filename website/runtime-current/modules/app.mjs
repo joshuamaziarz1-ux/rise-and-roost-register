@@ -8,7 +8,7 @@ import{sampleOrder}from'./sample-state.mjs';
 import {bound,pathValue,setText,sourceConcat,sourceAlias,sourceString,bindPhotoPresentation} from './visual-source.mjs';
 import{rrMessage}from'./website-content.mjs';
 import { rrText, rrFormat, rrSetDocument, rrFacebook, rrPolicy, previewMessages } from './website-content.mjs';
-import { paymentSelection, savePaymentChoice, revealPaymentFeedback } from './payment-selection.mjs?v=post-order-20261110';
+import { paymentSelection, savePaymentChoice, confirmedPaymentLink, revealPaymentFeedback } from './payment-selection.mjs?v=post-order-20261110';
 import { subscriptionForm, subscriptionAction } from './subscribe.mjs';
 import { checkoutContact } from './checkout-contact.mjs';
 import {rrPickupOptions} from './pickup-groups.mjs';
@@ -724,19 +724,11 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     if (!response.ok || result.error) throw new Error(result.error || 'Unable to save your payment choice.');
     return result;
   }
-  function chooseReceiptPayment(method, event) {
-    if (receiptPaymentPending) { event.preventDefault(); return; }
-    receiptPaymentPending = true; receiptPaymentError = '';
-    // Preserve the native external app/link activation before replacing its node.
-    if(method==='cash_pickup')render();else setTimeout(()=>{if(receiptPaymentPending)render();},0);
-    void (async () => {
-      try {
-        const next = await savePaymentChoice(receipt, method);
-        if (next.id !== receipt.id || !Number.isSafeInteger(next.version)) throw new Error('The server did not confirm this order.');
-        if (next.version >= receipt.version) receipt = next;
-      } catch (e) { receiptPaymentError = 'Your order is saved, but your payment choice was not confirmed. ' + e.message; }
-      finally { receiptPaymentPending = false; render(); requestAnimationFrame(()=>revealPaymentFeedback(root)); }
-    })();
+  function chooseReceiptPayment(method,event){
+    event.preventDefault();if(receiptPaymentPending)return;
+    const handoff=method!=='cash_pickup'?window.open('about:blank','_blank'):null;if(handoff)handoff.opener=null;
+    receiptPaymentPending=true;receiptPaymentError='';render();
+    void(async()=>{try{const next=await savePaymentChoice(receipt,method,{openPayment:method!=='cash_pickup'});if(next.version>=receipt.version)receipt=next;if(method!=='cash_pickup'){const url=confirmedPaymentLink(next,method);if(!url)throw Error('The saved payment destination is unavailable.');if(handoff)handoff.location.href=url;else location.assign(url);}}catch(e){handoff?.close();receiptPaymentError='Your payment choice was not confirmed. No payment link was opened. '+e.message;}finally{receiptPaymentPending=false;render();requestAnimationFrame(()=>revealPaymentFeedback(root));}})();
   }
   async function refreshReceipt() {
     if (!receipt?.trackingPath || document.hidden || receiptPaymentPending || receiptRefreshPending) return;
@@ -786,7 +778,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         h('section', { 'aria-label': rrText("copy_21e8db3fe788",'Order summary') }, h('h2', { style: { fontSize: '1.5rem' } }, rrText("copy_4e4b491cbfc8",'Your order')),
           receipt.pickupGroups?.length ? receipt.pickupGroups.map(group=>h('section',{'data-pickup-group':group.id},h('h3',{},pickupLabel(group.pickup)),(group.lines||group.lineIndexes.map(index=>receipt.lines[index])).map(line=>h('p',{},`${line.qty} × ${line.name} (${line.variant}) · ${money(line.qty * line.unitPrice)}`)))) : receipt.lines.map(line => h('p', {}, `${line.qty} × ${line.name} (${line.variant}) · ${money(line.qty * line.unitPrice)}`)),
           h('strong', {}, rrFormat("copy_4e903e5a0137","Total: {value1}",[money(receipt.giftAppliedCents?receipt.subtotal:receipt.total)]))),
-        commerceEnabled ? paymentSelection(receipt, chooseReceiptPayment, receiptPaymentPending, receiptPaymentError) : null,
+        commerceEnabled ? paymentSelection(receipt, chooseReceiptPayment, receiptPaymentPending, receiptPaymentError,next=>{if(next.version>=receipt.version)receipt=next;render();}) : null,
         receipt.creditApplied ? h('p', {}, rrFormat("copy_b80de60682cc","Subtotal: {value1} · Return credit: −{value2}",[money(receipt.subtotal),money(receipt.creditApplied)]) + rrText("copy_1a7ae45e3876",' · Remaining payment: ') + money(receipt.total)) : null,
         receipt.trackingPath ? h("p", {}, h("a", { href: receipt.trackingPath, class: "primary-link" }, "View & Manage Order")) : null,
         h('p', {class:'small-note',role:'status','data-confirmation-email':true}, confirmationEmailStatus(receipt)),
@@ -811,7 +803,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       0,
     );
     const appliedCredit = !lines.some(l=>l.p.giftCard)&&checkoutMode === 'member' && customer?.member && customer.credits.enabled ? Math.min(creditChoice, customer.credits.available, total) : 0;
-    const remainingDue = total - appliedCredit - (cart.giftReservation?.amountCents||0);
+    const remainingDue = total - appliedCredit;
     const weeklyBlocked=rrWeeklyRestricted(doc,cart.lines,calendarNow());
     const invalidBasket = !(checkoutHasPayment(cart.checkout)) && (cart.lines.length !== lines.length || lines.some(l =>
       !visibleProduct(l.p) || sellingMethod(l.p) === 'in-store' || soldOut(l.p) || pickupUnavailable(l.p,lines.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)) || !!flightIssue(l.p, l.selections) ||
@@ -855,11 +847,11 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     const pickupModeChoices=canSeparate?h('div',{class:'checkout-mode','aria-label':'Pickup options'},[['together','Pick up everything together'],['separate','Pick up items as they become available']].map(([mode,label])=>button(label,()=>{if(orderSubmitting||checkoutLocked)return;cart.pickupMode=mode;cart.requestId=crypto.randomUUID();pickupSelectionNotice=false;saveCart();render();},{class:cart.pickupMode===mode?'active':'','aria-pressed':cart.pickupMode===mode,disabled:orderSubmitting}))):null;
     const separateChoices=separatePickups?pickupOptions.groups.map(group=>h('section',{'data-checkout-pickup-group':group.id},h('h3',{},group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)?.name).filter(Boolean).join(', ')),pickupButtons(group.pickups,group),group.pickups.some(p=>p.id===cart.pickupSelections[group.id])?h('p',{class:'small-note'},'Order by '+orderByLabel({...group.pickups.find(p=>p.id===cart.pickupSelections[group.id]),...rrBasketDeadline(group.pickups.find(p=>p.id===cart.pickupSelections[group.id]),group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)),doc)})):null)):null;
     const checkoutBody=()=>cart.checkout?.ref&&cart.checkout.server?.state==='pending'?{...cart.checkout.server.snapshot,workspaceId:workspace,storefront:'main'}:({
-      storefront:prefix.startsWith('/demo/')?'demo':'main',workspaceId:workspace,revision,requestId:cart.requestId,selectedPaymentMethod:cart.checkout?.server?.method||cart.paymentMethod,pickupId:cart.pickupId,...(separatePickups?{pickupMode:'separate',pickupSelections:{...cart.pickupSelections}}:{}),customerDetails:structuredClone(checkoutProfile),total,
-      ...(cart.giftReservation?{giftReservation:cart.giftReservation}:{}),...(cart.lines.some(l=>l.productId.startsWith("gift-"))?{giftTurnstileToken:giftPanel?.token()||""}:{}),
+      storefront:prefix.startsWith('/demo/')?'demo':'main',workspaceId:workspace,revision,requestId:cart.requestId,pickupId:cart.pickupId,...(separatePickups?{pickupMode:'separate',pickupSelections:{...cart.pickupSelections}}:{}),customerDetails:structuredClone(checkoutProfile),total,
+      ...(cart.lines.some(l=>l.productId.startsWith("gift-"))?{giftTurnstileToken:giftPanel?.token()||""}:{}),
       ...(commerceEnabled?{policyAccepted,policyVersion:rrPolicy(doc).version}:{}),...(experience?{checkoutMode,creditCents:appliedCredit}:{}),
       lines:lines.map(l=>({productId:l.productId,variantId:l.variantId,qty:l.qty,unitPrice:flightPrice(l.p,l.v),...(l.p.giftCard?{giftReference:{key:cart.giftItems?.[l.productId]?.key}}:{}),...(isFlight(l.p)?{selections:l.selections.map(({optionId,qty})=>({optionId,qty}))}:{})}))});
-    giftPanel=giftCheckout({cart,body:checkoutBody,siteKey:window.__rrGiftSiteKey||'',changed:()=>{saveCart();render();}});
+    giftPanel=lines.some(l=>l.p.giftCard)?giftCheckout({cart,body:checkoutBody,siteKey:window.__rrGiftSiteKey||'',changed:()=>{saveCart();render();}}):null;
     let paymentPanel;
     const customerFields = h("div", { class: "checkout-details" },
       h("h2", {}, rrText("copy_17bd38f9c07a","Contact information")),
@@ -882,15 +874,9 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     const checkoutBaseInvalid = () => weeklyBlocked || orderSubmitting || !checkoutEnabled || doc.orderingPaused&&!checkoutLocked&&!giftOnly || !scheduleReady || invalidBasket || !lines.length || isPreview || editing ||
       commerceEnabled && !policyAccepted ||
       Object.keys(checkoutContact(checkoutProfile).errors).length > 0 || [...customerFields.querySelectorAll('input')].some(input => !input.checkValidity());
-    const cashAllowed=!lines.some(l=>l.p.giftCard&&l.p.delivery==='digital')&&(giftOnly&&lines.every(l=>l.p.delivery==='physical')||checkoutMode==='member'&&!!customer?.member&&customer.cashPickup?.eligible===true);
-    const method=()=>cart.checkout?.server?.method||cart.paymentMethod;
-    const methodValid=()=>remainingDue<=0||(method()==='cash_pickup'?cashAllowed:Object.hasOwn(providers,method()||'')&&!!paymentDestinations[method()]);
-    const methodNotice=h('p',{role:'status','data-checkout-method-required':true},'Please select a payment method to complete your order.');
-    const methodChoice=h('section',{class:'sub-card','aria-label':'Payment method'},h('h2',{},'Payment method'),h('p',{class:'small-note'},'Choose how you will pay. Danielle verifies payment separately.'),h('label',{class:'field'},'Payment method',h('select',{'aria-label':'Payment method',value:method()||'',disabled:!!cart.checkout?.server?.externalStartedAt,onchange:e=>{cart.paymentMethod=e.target.value;saveCart();updateActionValidity();}},h('option',{value:'',selected:!method()},'Select a payment method'),...Object.entries(providers).filter(([key])=>paymentDestinations[key]).map(([key,label])=>h('option',{value:key,selected:method()===key},label)),cashAllowed?h('option',{value:'cash_pickup',selected:method()==='cash_pickup'},giftOnly?'Cash arrangement — contact Danielle first':'Cash at Pickup'):null)),methodNotice,giftOnly&&cashAllowed?h('p',{class:'small-note'},'For a physical gift card cash arrangement, please contact Danielle first. The card stays inactive until payment is verified.'):null);
-    const checkoutInvalid=()=>checkoutBaseInvalid()||!methodValid();
+    const checkoutInvalid=()=>checkoutBaseInvalid();
     const updateActionValidity = () => {
       paymentPanel?.update();
-      methodNotice.hidden=methodValid();
       action.disabled = checkoutInvalid();
       action.textContent = weeklyBlocked ? weeklyText('disabled',"Ordering reopens {reopening}") : orderSubmitting ? 'Placing your order…' : experience ? 'Place Order' : doc.ui.checkout;
       action.setAttribute('aria-busy', String(orderSubmitting));
@@ -908,7 +894,6 @@ if (!location.pathname.startsWith('/studio/preview/') && (
           if (fields.some(input => !input.reportValidity())) return;
           for (const key of [rrText("copy_6bd49754b4bf","name"), rrText("copy_9ebdf8e1d90e","email"), "phone"]) checkoutProfile[key] = customerFields.querySelector('[name="checkout-' + key + '"]').value;
         }
-        if(!methodValid())throw new Error("Please select a payment method to complete your order.");
         orderSubmitting = true;
         updateActionValidity();
         try {
@@ -950,7 +935,6 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         "aria-busy": orderSubmitting,
       },
     );
-    methodNotice.hidden=methodValid();
     if(productionMode && cart.checkout?.ref){
       paymentPanel=checkoutPaymentPanel({state:cart.checkout,workspace,snapshot:checkoutBody,onChange:redraw=>{saveCart();if(redraw)render();else updateActionValidity();},onRecovered:async()=>{cart.requestId=crypto.randomUUID();saveCart();await load(true);},onCompleted:async next=>{completeCheckout(next);render();}});
       if(checkoutLocked){customerFields.querySelectorAll('input').forEach(input=>input.disabled=true);pickupChoices.querySelectorAll('button').forEach(input=>input.disabled=true);}
@@ -1097,8 +1081,6 @@ if (!location.pathname.startsWith('/studio/preview/') && (
               weeklyBlocked?h('p',{class:'small-note',role:'status','data-weekly-checkout':true},weeklyText('checkout',"Our baked goods ordering window is closed. Ordering reopens {reopening}. Your basket is saved. You can remove baked goods and continue with eligible regularly stocked products.")):null,
               weeklyBlocked?null:paymentPanel?.node,
               giftPanel,
-              remainingDue>0?methodChoice:null,
-              cart.giftReservation?h('p',{},'Remaining amount due: '+money(remainingDue)):null,
               action,
               h(
                 "p",
@@ -1346,6 +1328,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     const sequence = ++loadSequence;
     const result = productionMode||cart.checkout?.ref ? await checkoutFetch(siteEndpoint(),undefined,checkoutHeaders(cart)) : await request(siteEndpoint());
     if (sequence !== loadSequence) return;
+    if(path==='/cart'&&cart.giftReservation){await request('/api/gifts/release',cart.giftReservation);delete cart.giftReservation;saveCart();}
     if (editing && previewDocumentReceived) return;
     serverOffset = (result.serverNow || Date.now()) - Date.now();
     if (result.id === workspace && (result.revision < revision ||

@@ -10,7 +10,7 @@ import { h, button, guard, field } from "./dom.mjs";
 import { money, pickupLabel, orderByLabel, customerTime, customerTimestamp, seed } from "./model.mjs";
 import { paymentLabels, fulfillmentLabels, stages, notificationLabels, eventLabels } from "./orders.mjs";
 import { pickupLocation } from "./pickup-location.mjs";
-import { paymentSelection, savePaymentChoice, revealPaymentFeedback } from './payment-selection.mjs?v=post-order-20261110';
+import { paymentSelection, savePaymentChoice, confirmedPaymentLink, revealPaymentFeedback } from './payment-selection.mjs?v=post-order-20261110';
 
 export async function start(root, preview = null) {
   const match = /^\/orders\/([a-f0-9]{48})\/([a-f0-9]{48})\/?$/.exec(location.pathname);
@@ -72,21 +72,11 @@ export async function start(root, preview = null) {
     }
     finally { busy = false; render(); }
   }
-  function choosePayment(method, event) {
-    if (paymentMethodPending || busy) { event.preventDefault(); return; }
-    paymentMethodPending = true; error = '';
-    if(method==='cash_pickup')render();else setTimeout(()=>{if(paymentMethodPending)render();},0);
-    // Leave the ordinary link's native app handoff intact. Start the private
-    // metadata save without replacing the clicked link before its activation.
-    // The original order tab/link remains open; this never verifies payment.
-    void (async () => {
-      try {
-        const result = await savePaymentChoice(order, method);
-        if (!order || result.version >= order.version) order = result;
-        error = '';
-      } catch (e) { error = e.status===401 ? e.message : 'Your payment-method choice was not confirmed. Keep this order page and retry after reconnecting. ' + e.message; }
-      finally { paymentMethodPending = false; render(); requestAnimationFrame(()=>revealPaymentFeedback(root)); }
-    })();
+  function choosePayment(method,event){
+    event.preventDefault();if(paymentMethodPending||busy)return;
+    const handoff=method!=='cash_pickup'?window.open('about:blank','_blank'):null;if(handoff)handoff.opener=null;
+    paymentMethodPending=true;error='';render();
+    void(async()=>{try{const next=await savePaymentChoice(order,method,{openPayment:method!=='cash_pickup'});if(next.version>=order.version)order=next;if(method!=='cash_pickup'){const url=confirmedPaymentLink(next,method);if(!url)throw Error('The saved payment destination is unavailable.');if(handoff)handoff.location.href=url;else location.assign(url);}}catch(e){handoff?.close();error='Your payment choice was not confirmed. No payment link was opened. '+e.message;}finally{paymentMethodPending=false;render();requestAnimationFrame(()=>revealPaymentFeedback(root));}})();
   }
   async function refresh() {
     const sequence = ++refreshSequence;
@@ -157,7 +147,7 @@ export async function start(root, preview = null) {
         order.paymentCorrectedAt ? h('p', {}, rrText("copy_850bd882aab7",'An owner corrected a mistaken payment-verification record. Payment is awaiting independent verification; the previous receipt is no longer valid.')) : null,
         order.selectedPaymentMethod === 'cash_pickup' ? h('div', {}, h('strong', {}, rrText("copy_be76754c194b",'Payment: Cash at Pickup')), h('p', {}, rrFormat("copy_094aa56244cf","Cash Due: {value1}",[money(order.paymentVerifiedAt || order.status === 'canceled' || order.resolution ? 0 : order.total)])), h('p', {}, order.paymentVerifiedAt ? rrText("copy_07aded073f60",'Danielle confirmed your cash payment.') : order.status === 'canceled' || order.resolution ? rrText("copy_6661c9decdfa",'This cash order is closed.') : rrText("copy_3260a1ce6a71",'Please bring your payment when you pick up your order.'))) : order.total === 0 ? h('p', {}, 'No payment is required for this order.') : !order.paymentVerifiedAt ? h('p', {}, rrText("copy_3e98b5c929d0",'Danielle will check her payment account and confirm receipt. You do not need to report that you paid.')) : h('p', {}, rrText("copy_fd58304abe89",'Danielle independently verified your payment.')),
         order.status === 'canceled' ? h('p', {}, rrText("copy_fed09c6d5dd2",'This order was canceled. Contact Danielle about any payment or refund.')) : null));
-      appendMain(paymentSelection(order, choosePayment, busy || paymentMethodPending));
+      appendMain(paymentSelection(order, choosePayment, busy || paymentMethodPending,"",next=>{if(next.version>=order.version)order=next;render();}));
       appendMain(button(rrText("copy_9cdf89f8f210",'Contact Danielle'), () => { messaging = !messaging; rememberMessage(); render(); root.querySelector('#contact-message')?.focus(); }, { class: 'primary-link' }),
         order.attention?.customerContacted ? h('p', { role: 'status' }, rrText("copy_b68c86b12e72",'Customer Contacted — awaiting owner review. Your current pickup time stays unchanged until Danielle approves an arrangement.')) : null,
         order.attention?.extensionApproved ? h('p', { role: 'status' }, rrText("copy_213a76cb545f",'Extension Approved — new arrangement confirmed')) : null,
