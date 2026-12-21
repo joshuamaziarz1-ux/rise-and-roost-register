@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: Studio summary labels and owner correction form work without verifying payment or filling historical blanks",
+    "iphone-webkit: Studio summary labels and owner correction form work without verifying payment or filling historical blanks"
+  ]
+}

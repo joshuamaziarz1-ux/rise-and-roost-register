@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": [
+    "Missing, empty, forged and invalid payment methods fail server-side before any order or number is committed",
+    "PayPal, Venmo and Cash App are saved at creation, remain unverified and retries do not duplicate orders",
+    "Guest and expired-session cash fail; authenticated eligible member cash is unpaid and outstanding-cash restrictions remain enforced",
+    "Full gift funding needs no external method; split gift payments require and save the remainder method without premature verification or balance loss",
+    "Digital gift purchases continue to require electronic payment",
+    "Owner-only versioned payment correction saves without verification or additional notification",
+    "desktop-chromium: Place Order disabled until selection, clear notice, locked guest cash, persistent selection and readable layout",
+    "iphone-webkit: Place Order disabled until selection, clear notice, locked guest cash, persistent selection and readable layout"
+  ],
+  "isolatedOnly": true,
+  "noRealOrdersPaymentsOrEmails": true
+}

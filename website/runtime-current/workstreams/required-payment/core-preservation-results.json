@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "Exact targeted patch reproduces the candidate from Worker 118; no scheduling, gift-balance, Turnstile, email-delivery or schema changes",
+    "Validation precedes order CAS; legacy idempotent recovery remains before new-order validation",
+    "Owner payment correction uses authenticated versioned ledger mutation without verification or notification",
+    "Production RR-115 has no selected payment method; no historical backfill"
+  ]
+}

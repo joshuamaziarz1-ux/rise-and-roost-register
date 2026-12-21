@@ -1,0 +1,1 @@
+export function orderPaymentLabel(o){const names={paypal:'PayPal',venmo:'Venmo',cashapp:'Cash App',cash_pickup:'Cash at Pickup',gift_card:'Gift Card',bank_record:'Bank Payment',cash_record:'Cash',external_record:'Independent Payment'};const selected=names[o?.selectedPaymentMethod]||'Not selected';return (o?.giftAppliedCents?'Gift Card'+(o.total>0?' + '+selected:''):selected);}
