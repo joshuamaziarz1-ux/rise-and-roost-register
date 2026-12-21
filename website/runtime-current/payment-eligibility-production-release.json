@@ -1,0 +1,11 @@
+{
+  "worker": 120,
+  "versionId": "f2b5107e-fdd1-4935-a0d9-091aba63b55b",
+  "deploymentId": "f14819e0-621f-405c-8996-fed8b860f67c",
+  "sourceSHA256": "c1fc242fe0ac22e61fb67c4b47258c2d91165fa73a416d20384d9e4acc0a243a",
+  "rollbackWorker": 119,
+  "rollbackVersion": "161d9184-b390-4a77-8456-de77cd432d9a",
+  "productionDataChanged": false,
+  "giftBalancesSchedulingEmailAndExistingRecordsPreserved": true,
+  "strictGuestCashPresentationAndMissingMethodFlags": true
+}

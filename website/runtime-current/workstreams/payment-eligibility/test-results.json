@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Server denies guest regular/mixed cash and missing methods; physical gift-only cash arrangement remains unpaid; digital gift cash remains prohibited",
+    "desktop-chromium: regular guest checkout has no cash choice; eligible signed-in member has cash; Place Order requires selection; historical missing-method badge visible",
+    "iphone-webkit: regular guest checkout has no cash choice; eligible signed-in member has cash; Place Order requires selection; historical missing-method badge visible"
+  ],
+  "retainedPriorReleaseChecks": "Worker 119 missing/invalid methods, three electronic options, expired/outstanding cash, full and split gifts, correction without verification and refresh persistence remain valid: server code unchanged",
+  "isolatedOnly": true
+}
