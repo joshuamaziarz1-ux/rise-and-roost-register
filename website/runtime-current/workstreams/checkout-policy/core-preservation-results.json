@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "serverByteIdenticalToWorker121": true,
+  "singleChangedModule": "/app.mjs",
+  "checks": [
+    "Only checkout policy paragraph presentation changed; exact same rrPolicy provider, wording, content keys and acknowledgment controls",
+    "Payment, gift cards, pickup scheduling, Studio editors and all backend validation unchanged",
+    "Focused desktop, iPhone and iPad dialog, wording, editing-provider and acknowledgment tests passed"
+  ]
+}

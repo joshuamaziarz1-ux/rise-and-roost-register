@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "Existing server acknowledgment and policy-version validation still reject bypass attempts without creating orders",
+    "desktop-chromium: compact link, exact complete policy, Close/X/Escape, focus return, preserved checkbox/contact and required Place Order gating",
+    "Existing editable policy title/body flow into the popup unchanged; long policies scroll inside the popup",
+    "iphone-webkit: compact link, exact complete policy, Close/X/Escape, focus return, preserved checkbox/contact and required Place Order gating",
+    "ipad-webkit: compact link, exact complete policy, Close/X/Escape, focus return, preserved checkbox/contact and required Place Order gating"
+  ],
+  "noProductionOrdersPaymentsOrEmails": true
+}

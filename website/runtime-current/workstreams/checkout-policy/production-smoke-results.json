@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Exact production candidate, existing bindings/secrets and retained assets verified",
+    "Live policy link/dialog module served; checkout and customer email availability remain enabled",
+    "Live checkout page responds normally; backend policy and payment logic byte-identical to Worker 121"
+  ],
+  "noProductionDataOrOrdersPaymentsEmailsChanged": true,
+  "rollbackWorker": 121
+}

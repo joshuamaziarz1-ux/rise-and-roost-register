@@ -758,6 +758,13 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       if([400,404,409,422].includes(error.status)&&cart.orderAttempt===attempt){delete cart.orderAttempt;saveCart();notify(orderRecoveryError,true);}
     }finally{orderRecoveryBusy=false;render();}
   }
+  function openCheckoutPolicy(){
+    if(document.querySelector('dialog[data-checkout-policy]'))return;
+    const previous=document.activeElement,policy=rrPolicy(doc,receipt);
+    if(!document.querySelector('style[data-checkout-policy-style]'))document.head.append(h('style',{'data-checkout-policy-style':true},'.rr-checkout-policy-dialog{box-sizing:border-box;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:24px;border:1px solid #c9d2bf;border-radius:9px;background:#faf7f0;color:#263b30}.rr-checkout-policy-dialog::backdrop{background:#263b3080}.rr-checkout-policy-dialog h2{font:26px Georgia,serif;margin:0 40px 18px 0}.rr-checkout-policy-dialog .rr-policy-scroll{max-height:55vh;max-height:55dvh;overflow:auto;overscroll-behavior:contain;line-height:1.65;font-size:16px}.rr-checkout-policy-dialog .rr-policy-scroll p{margin:0 0 16px}.rr-checkout-policy-dialog button{min-height:44px;min-width:44px}.rr-policy-x{position:absolute;top:8px;right:8px;border:0;background:transparent;color:inherit;font-size:28px;cursor:pointer}.rr-policy-close{margin-top:18px}'));
+    const dialog=h('dialog',{class:'rr-checkout-policy-dialog','data-checkout-policy':true,'aria-labelledby':'checkout-policy-title'},button('×',()=>dialog.close(),{class:'rr-policy-x','aria-label':'Close policy'}),h('h2',{id:'checkout-policy-title'},policy.title),h('div',{class:'rr-policy-scroll'},policy.paragraphs.map((paragraph,i)=>h('p',{},i===2?h('strong',{},paragraph):paragraph))),button('Close',()=>dialog.close(),{class:'secondary-link rr-policy-close'}));
+    dialog.addEventListener('close',()=>{dialog.remove();if(previous?.isConnected)previous.focus();},{once:true});document.body.append(dialog);dialog.showModal();
+  }
   function renderCart() {
     if (receipt)
       return h(
@@ -1076,7 +1083,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
               h("p", { class: "small-note" }, notificationsEnabled
                 ? rrText("copy_3a503e3e709d","Your confirmation and order updates will be emailed automatically to your contact email above. No marketing messages. You can always save or print your confirmation.")
                 : experience ? rrText("copy_e615f4729354","Email confirmations are not available yet. Your order number and private tracking link will appear on your confirmation. Save or print it for your records.") : "Email is not connected for this beta site. You will receive a private order tracking link instead."),
-              commerceEnabled ? h('div', { class: 'checkout-policy' }, h('h3', {}, rrText("copy_f2f5e883aba7",'Sales, cancellation & pickup policy')), rrPolicy(doc, receipt).paragraphs.map((paragraph, i) => h('p', {}, i === 2 ? h('strong', {}, paragraph) : paragraph)),
+              commerceEnabled ? h('div', { class: 'checkout-policy' }, h('a',{href:'#checkout-policy','aria-haspopup':'dialog',style:{display:'inline-flex',alignItems:'center',minHeight:'44px',textDecoration:'underline',color:'inherit'},onclick:e=>{e.preventDefault();openCheckoutPolicy();}},rrText("copy_f2f5e883aba7",'Sales, Cancellation & Pickup Policy')),
                 h('label', { class: 'field' }, h('input', { type: 'checkbox', checked: policyAccepted, required: true, onchange: e => { policyAccepted = e.target.checked; saveCart(); updateActionValidity(); }, 'aria-label': rrText("copy_224f416a2e05",'I have read and acknowledge the Rise & Roost Sales, Cancellation & Pickup Policy, including the no-refund terms') }), rrText("copy_224f416a2e05",'I have read and acknowledge the Rise & Roost Sales, Cancellation & Pickup Policy, including the no-refund terms'))) : null,
               weeklyBlocked?h('p',{class:'small-note',role:'status','data-weekly-checkout':true},weeklyText('checkout',"Our baked goods ordering window is closed. Ordering reopens {reopening}. Your basket is saved. You can remove baked goods and continue with eligible regularly stocked products.")):null,
               weeklyBlocked?null:paymentPanel?.node,
