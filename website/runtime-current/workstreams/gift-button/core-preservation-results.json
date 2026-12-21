@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "serverByteIdenticalToWorker122": true,
+  "singleChangedModule": "/order-gift-payment.mjs",
+  "giftFormAndPaymentHandlersByteIdentical": true,
+  "checks": [
+    "Only gift toggle CSS, icon markup and label markup changed",
+    "Native details toggle and all gift form, balance, payment and checkout behavior preserved"
+  ]
+}

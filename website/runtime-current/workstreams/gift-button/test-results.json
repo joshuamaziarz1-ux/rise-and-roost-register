@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: full-width sage control below unchanged QR tiles, centered 48px outlined gift icon and bold label only, edge tap and keyboard preserve existing gift form",
+    "iphone-webkit: full-width sage control below unchanged QR tiles, centered 48px outlined gift icon and bold label only, edge tap and keyboard preserve existing gift form"
+  ],
+  "noOrdersPaymentsEmailsOrRealCardDataUsed": true
+}

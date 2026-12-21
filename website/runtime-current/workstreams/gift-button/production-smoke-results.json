@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Exact production candidate, existing bindings/secrets and retained assets verified",
+    "Live sage gift-card control module served; checkout and customer email availability remain enabled",
+    "Live checkout page responds normally; backend policy and payment logic byte-identical to Worker 122"
+  ],
+  "noProductionDataOrOrdersPaymentsEmailsChanged": true,
+  "rollbackWorker": 122
+}
