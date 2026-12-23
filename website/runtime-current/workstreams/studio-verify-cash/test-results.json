@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    "All four owner verification methods work for guest orders regardless of original PayPal choice; full confirmation/amount, authorization, versioned idempotency and historical record types preserved",
+    "A cash-selected order can be verified using another actual method; original customer selection is preserved and guest self-selection remains blocked",
+    "Owner can record actually received cash without membership restrictions; customer digital-cash protection and normal gift activation remain intact",
+    "Existing financial reporting recognizes the cash method without changing historical records or report calculations",
+    "desktop-chromium: four plain-English choices and actual Cash verification work for guest/unselected and cash-selected orders",
+    "iphone-webkit: four plain-English choices and actual Cash verification work for guest/unselected and cash-selected orders"
+  ],
+  "isolatedOnly": true,
+  "noProductionOrdersPaymentsEmailsOrBalancesChanged": true
+}
