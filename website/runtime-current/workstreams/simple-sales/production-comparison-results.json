@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "readOnly": true,
+  "periodsChecked": [
+    "today",
+    "week",
+    "month",
+    "year",
+    "ytd",
+    "custom"
+  ],
+  "verifiedFinancialAmountsUnchanged": true,
+  "deletedOrdersExcludedFromNormalRows": true,
+  "noProductionWrites": true
+}

@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "Actual Worker report endpoint retains owner authorization and serves corrected non-deleted rows/counts with separate archive",
+    "desktop-chromium: four readable totals, simple product/order lists, all six periods/exports, deleted archive, stable expanded sections and protected unsaved dates",
+    "iphone-webkit: four readable totals, simple product/order lists, all six periods/exports, deleted archive, stable expanded sections and protected unsaved dates"
+  ],
+  "isolatedOnly": true
+}

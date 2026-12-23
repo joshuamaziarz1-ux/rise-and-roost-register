@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "All six periods exclude deleted orders from operational counts, pending amounts, normal rows and exports while preserving verified sales, refunds, cash and gift calculations",
+    "Restoring an order returns its count and unpaid amount exactly once; no historical records are rewritten",
+    "Empty reporting periods return clear zero totals"
+  ],
+  "isolatedOnly": true
+}

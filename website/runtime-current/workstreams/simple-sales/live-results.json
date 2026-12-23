@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "Exact deployed source, all production settings, assets, bindings and secrets preserved",
+    "Updated report assets served live; anonymous report access denied",
+    "Homepage, Shop, checkout and Gift Cards respond normally",
+    "Checkout and customer email availability remain enabled"
+  ],
+  "noProductionDataOrOrdersPaymentsEmailsChanged": true,
+  "rollbackWorker": 124
+}

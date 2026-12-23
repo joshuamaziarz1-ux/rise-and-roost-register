@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Only the pure financial reporting engine and its two presentation assets changed",
+    "All other server code, mutation handlers and embedded assets remain byte-identical",
+    "No database migration, payment, gift accounting, customer data, email or scheduling changes",
+    "Exact intended patch applied to Worker 124 without rebuilding"
+  ],
+  "rollbackWorker": 124
+}
