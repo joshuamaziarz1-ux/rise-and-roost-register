@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Only shared effective preorder policy and baked pie classification changed on server",
+    "Saved Studio settings, weekly schedule, generated pickup dates/hours, capacities, approved weeks, closures and confirmed orders are untouched",
+    "All payment, checkout mutation, gift-card, email, inventory and financial-report code remains byte-identical",
+    "Three client assets update the same policy plus Calendar/help wording; customer cutoff messages use existing dynamic calculation"
+  ],
+  "rollbackWorker": 125
+}

@@ -13,12 +13,12 @@ function rrDeadlineTime(date,time){
  let wall=Date.parse(date+'T'+time+':00Z');
  for(let i=0;i<=180;i++,wall+=60000){const value=new Date(wall).toISOString(),cutoffDate=value.slice(0,10),cutoffTime=value.slice(11,16);try{return {cutoffDate,cutoffTime,cutoffAt:localInstant(cutoffDate,cutoffTime)}}catch(error){if(i===180)throw error}}
 }
-const rrPolicy=document=>rrDeadlineSettings({management:{settings:{orderingDeadlines:document.orderingDeadlines}}});
+const rrPolicy=document=>{const saved=rrDeadlineSettings({management:{settings:{orderingDeadlines:document.orderingDeadlines}}});return {...saved,other:{...saved.bread}};};
 function rrOrderingFamily(product,document={}){
  if(!product)return null;
  const category=String((document.productCategories||[]).find(c=>c.id===product.categoryId)?.name||'').trim();
  if(/^sourdough$/i.test(category))return 'bread';
- if(/cookies?|cinnamon\s+rolls?|coffee\s+cake|cakes?|brownies?|muffins?|pastr(?:y|ies)|scones?|baked\s+goods/i.test(category))return 'other';
+ if(/cookies?|cinnamon\s+rolls?|coffee\s+cake|cakes?|pies?|brownies?|muffins?|pastr(?:y|ies)|scones?|baked\s+goods/i.test(category))return 'other';
  return sellingMethod(product)==='preorder'||product.productType==='assortment'?'other':null;
 }
 export function rrOrderingDays(product,document={}){const family=rrOrderingFamily(product,document);return family?rrPolicy(document)[family].days:null;}

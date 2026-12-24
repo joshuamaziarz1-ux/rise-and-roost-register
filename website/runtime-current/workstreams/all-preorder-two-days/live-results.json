@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "productionPreorderProductsVerified": 13,
+  "productionPickupWindowsVerified": 13,
+  "checks": [
+    "Exact candidate live; existing secrets, configuration, bindings and assets preserved",
+    "Every live preorder pickup window closes two calendar days before pickup at Indiana noon",
+    "Saved Studio/weekly settings, approved dates, pickup hours, closures and capacity unchanged",
+    "Storefront, checkout and gift-card catalog respond normally; checkout and customer emails remain enabled"
+  ],
+  "noProductionTestOrdersPaymentsEmailsOrDataChanges": true,
+  "rollbackWorker": 125
+}

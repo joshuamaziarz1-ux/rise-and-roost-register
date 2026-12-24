@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    "All preorder categories and explicit custom preorders share the existing two-calendar-day noon rule across both DST changes; stocked products and gift cards retain existing behavior",
+    "Effective deadlines reuse the existing sourdough setting without rewriting saved settings",
+    "Existing and generated dates, mixed baskets, public availability and actual isolated order endpoint enforce the exact two-day noon boundary without writing orders or settings",
+    "Existing Sunday-midnight opening and Wednesday-noon closing remain unchanged; future dates cannot bypass weekly closure",
+    "desktop-chromium: Calendar and checkout show Monday noon, cookie basket revalidation and Add to Basket enforce the cutoff, existing basket and stocked-item ordering preserved",
+    "iphone-webkit: Calendar and checkout show Monday noon, cookie basket revalidation and Add to Basket enforce the cutoff, existing basket and stocked-item ordering preserved"
+  ],
+  "isolatedOnly": true,
+  "noProductionOrdersPaymentsEmailsOrSettingsChanged": true
+}
