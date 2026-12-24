@@ -1,0 +1,12 @@
+{
+  "worker": 127,
+  "versionId": "bdcf38e5-5aca-40b9-8057-25f82a25ed7a",
+  "deploymentId": "87ebb1bb-613f-4c15-875e-a6ca0dbbb643",
+  "sourceSHA256": "73784551f2bc97bb3b4281cc7e6f72b9335f1eeea825396140c7a1cdba58a583",
+  "rollbackWorker": 126,
+  "rollbackVersion": "41479a3e-1d3a-417e-8dda-520cb7d27a44",
+  "productionDataChanged": false,
+  "giftBalancesSchedulingEmailAndExistingRecordsPreserved": true,
+  "closedWindowBasketCorrection": true,
+  "savedSchedulesAndSettingsPreserved": true
+}

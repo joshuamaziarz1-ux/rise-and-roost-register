@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "Only read-only basket stock metadata and shared preorder classification changed on server",
+    "Order/payment/authentication mutations and reservations are byte-identical; existing weekly and two-day calculations unchanged",
+    "Kitchen popup wording, markup and appearance are byte-identical",
+    "Two client modules change basket guards/quantity bounds and consistent preorder classification; existing basket persistence unchanged",
+    "Pies and explicitly configured preorders use the existing weekly gate on both client and server"
+  ],
+  "rollbackWorker": 126
+}

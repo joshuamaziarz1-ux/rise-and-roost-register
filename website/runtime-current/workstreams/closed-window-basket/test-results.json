@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "Read-only basket stock is separate from pickup eligibility, including production stock with no eligible dates; existing inventory, dates, quantities and order-availability output are otherwise identical",
+    "Forged closed-window preorder and mixed-basket submissions are rejected server-side without orders, reservations, payment preparation or email changes",
+    "desktop-chromium: unchanged once-per-session popup, successful closed-window adds without brown warning, stock limits, quantity edits/removal, leave/return persistence, friendly disabled checkout, reopening and two-day deadline revalidation",
+    "iphone-webkit: unchanged once-per-session popup, successful closed-window adds without brown warning, stock limits, quantity edits/removal, leave/return persistence, friendly disabled checkout, reopening and two-day deadline revalidation"
+  ],
+  "isolatedOnly": true,
+  "noProductionOrdersPaymentsOrEmails": true
+}

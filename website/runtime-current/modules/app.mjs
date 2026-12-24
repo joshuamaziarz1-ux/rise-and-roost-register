@@ -235,7 +235,10 @@ if (!location.pathname.startsWith('/studio/preview/') && (
 
   const weeklyState=()=>rrWeeklyState(doc.weeklyOrdering,calendarNow());
   const weeklyText=(key,fallback)=>rrWeeklyWording(rrText('copy_weekly_ordering_'+key,fallback),doc.weeklyOrdering,calendarNow());
-  const pickupUnavailable=(p,qty=1)=> p.giftCard?false:!(rrWeeklyBaked(p,doc)&&!weeklyState().open)&&!!p?.orderingAvailability&&!p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=qty);
+  const browseAhead=p=>!doc.orderingPaused&&rrWeeklyBaked(p,doc)&&!weeklyState().open;
+  const basketQuantity=p=>p?.basketAvailability?.quantityAvailable??p?.stock??0;
+  const basketLineLimit=(p,line)=>Math.max(1,Math.min(99,basketQuantity(p)-cart.lines.filter(other=>other.productId===p.id&&!sameBasketLine(other,line)).reduce((n,other)=>n+other.qty,0)));
+  const pickupUnavailable=(p,qty=1)=> p.giftCard?false:browseAhead(p)?qty>basketQuantity(p):!!p?.orderingAvailability&&!p.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=qty);
   const breadDeadlinePassed=p=>false;
   function kitchenNote(){
     if(document.querySelector('[data-kitchen-note]'))return;
@@ -257,7 +260,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       notify(rrText("copy_ad965340aa1b",'This item is unavailable for online ordering.'), true);
       return;
     }
-    if(!product.giftCard&&product.orderingAvailability?.policy&&!product.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=quantity)){
+    if(!product.giftCard&&(browseAhead(product)?quantity>basketQuantity(product):product.orderingAvailability?.policy&&!product.orderingAvailability.windows.some(w=>w.startAt>calendarNow()&&w.cutoffAt>calendarNow()&&w.quantityAvailable>=quantity))){
       notify(rrText("copy_ad965340aa1b",'This item is unavailable for online ordering.'),true);return;
     }
     if (isFlight(product)) {
@@ -344,7 +347,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
   }
   const visibleProduct = p => !!p && p.active === true && !p.archived && !p.hidden;
   // Customer APIs already combine stock, per-date limits and reservations.
-  const soldOut = (p) => p.soldOut === true || !rrWeeklyBaked(p,doc)&&p.stock === 0;
+  const soldOut = (p) => p.soldOut === true || (browseAhead(p)?basketQuantity(p)<=0:!rrWeeklyBaked(p,doc)&&p.stock === 0);
   const availabilityLabel = (p) =>
     soldOut(p) ? rrText("copy_f9fdcb901b90",'Sold Out') : sellingMethod(p) === 'in-store' ? rrText("copy_49a9a11abae6",'Available in Store') : sellingMethod(p) === 'online' ? rrText("copy_a13cf1f337f9",'Available for Pickup') : doc.ui.preorder;
   document.head.append(h('style',{'data-home-header':true},".experience .site-header.rr-home-header{display:flex;justify-content:center}.experience .rr-home-header .brand{max-width:100%;justify-content:center}.experience .rr-home-header .brand img{width:75.6px;height:75.6px;flex-shrink:0}.experience .rr-home-header .brand span{font-size:29.9px}@media(max-width:760px){.experience .rr-home-header .brand img{width:52.8px;height:52.8px}.experience .rr-home-header .brand span{font-size:24.15px}}@media(max-width:360px){.experience .rr-home-header .brand img{width:43.2px;height:43.2px}.experience .rr-home-header .brand span{font-size:19.55px}}"));
@@ -1027,7 +1030,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
                       h("input", {
                         type: "number",
                         min: 1,
-                        max: 99,
+                        max: browseAhead(l.p)?basketLineLimit(l.p,l):99,
                         value: l.qty,
                         "aria-label": doc.ui.quantity + " " + l.p.name,
                         onchange: (e) => {
@@ -1035,7 +1038,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
                           const qty = Math.max(
                             1,
                             Math.min(
-                              99,
+                              browseAhead(l.p)?basketLineLimit(l.p,l):99,
                               Math.floor(Number(e.target.value) || 1),
                             ),
                           );

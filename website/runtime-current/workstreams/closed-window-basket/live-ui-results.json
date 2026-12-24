@@ -1,0 +1,6 @@
+{
+  "performed": false,
+  "reason": "The cloud execution browser could not resolve rise-and-roost.com (EAI_AGAIN) before opening any production page.",
+  "productionRequestsWritten": 0,
+  "verificationCompleted": "Desktop Chromium and iPhone WebKit passed against the isolated exact production candidate. Authenticated Cloudflare source/settings readback and public live storefront, checkout, basket metadata, gift catalog and deadline checks passed."
+}

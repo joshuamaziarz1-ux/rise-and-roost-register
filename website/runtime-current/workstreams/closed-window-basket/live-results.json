@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "productionPreorderProductsVerified": 13,
+  "productionPickupWindowsVerified": 13,
+  "checks": [
+    "Exact candidate live; existing secrets, configuration, bindings and assets preserved",
+    "Live basket stock metadata and corrected Add to Basket guard served; all preorder cutoff windows remain two calendar days at Indiana noon",
+    "Saved Studio/weekly settings, approved dates, pickup hours, closures and capacity unchanged",
+    "Storefront, checkout and gift-card catalog respond normally; checkout and customer emails remain enabled"
+  ],
+  "noProductionTestOrdersPaymentsEmailsOrDataChanges": true,
+  "rollbackWorker": 126
+}
