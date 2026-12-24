@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: full recipe/photo/category CRUD, draft recovery, seven-style calculator/counts, slider/direct/presets, print/copy, conversions/factors, unchanged recipe originals, incoming-update typing protection and both Bakers List entry points with correct quantities and no order changes",
+    "iphone-webkit: full recipe/photo/category CRUD, draft recovery, seven-style calculator/counts, slider/direct/presets, print/copy, conversions/factors, unchanged recipe originals, incoming-update typing protection and both Bakers List entry points with correct quantities and no order changes",
+    "macbook-webkit: readable saved-recipe/calculator layout and 28px ingredient checkboxes without horizontal overflow",
+    "ipad-webkit: readable saved-recipe/calculator layout and 28px ingredient checkboxes without horizontal overflow"
+  ],
+  "isolatedOnly": true
+}

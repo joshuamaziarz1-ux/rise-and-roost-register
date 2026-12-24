@@ -1,0 +1,17 @@
+{
+  "previewWorker": 29,
+  "previewVersionId": "28fc188a-d890-452c-9fba-8d7c1466ea1d",
+  "previewDeploymentId": "7ffcb740-ed03-400a-aa51-f3c08b5add0f",
+  "candidateSHA256": "a63390e050c43db03e48f85e89f361a83daf4a543f338627867c2dc72863fd33",
+  "hostedSHA256": "e0536d18df91f22b95dd947ae294e2a2eb181bcec848e78dac6070ef71cc6e6e",
+  "previewURL": "https://rise-roost-experience-preview.joshua-maziarz1.workers.dev/studio#Kitchen%20Tools",
+  "productionWorker": 127,
+  "productionVersionId": "bdcf38e5-5aca-40b9-8057-25f82a25ed7a",
+  "productionUnchanged": true,
+  "productionApprovalRequired": true,
+  "previewRollbackWorker": 26,
+  "previewRollbackVersion": "e5186137-0c69-45d3-b62b-697af6d23e63",
+  "previewSettingsSecretsAssetsPreserved": true,
+  "normalPreviewEmailsDisabled": true,
+  "productionDataCopied": false
+}

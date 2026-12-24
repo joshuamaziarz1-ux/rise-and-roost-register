@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "Recipe book starts empty without fictional content; all recipe, math-UI and photo endpoints require authenticated owner access, reject expired sessions and wrong workspaces",
+    "Create/read across independent owner sessions, unique categories, exact fractional strings and product links persist; repeated saves are idempotent; private recipes never enter the public site payload",
+    "Preferences/factors persist without changing original recipes; edits are versioned and stale or invalid fraction writes are rejected",
+    "Private photo upload uses separate owner/workspace storage, deduplicates retries, attaches persistently, denies public reads, disables caching and rejects executable image formats",
+    "Duplication preserves recipe/photo without stealing product links; concurrent writes use CAS; confirmed deletion and category removal retain unrelated records and photos",
+    "Workspace isolation, legacy My Library data/API, existing workspace business documents, empty gift balances and the single-flight change-probe integration are preserved"
+  ],
+  "isolatedOnly": true
+}

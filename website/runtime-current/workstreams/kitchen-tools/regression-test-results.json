@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "Public site, gift-card catalog, authorized existing Studio snapshot, all financial week data and legacy library response exactly match Worker 127",
+    "Unauthenticated Kitchen Tools requests cannot modify existing business documents",
+    "Existing scheduling, basket/payment/gift/customer assets and business mutation code are separately protected by exact source-delta checks"
+  ],
+  "isolatedOnly": true
+}

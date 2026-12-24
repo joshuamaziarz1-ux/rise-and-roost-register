@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Normal PIN unlock through the unchanged preview authentication controller grants private Kitchen Tools access",
+    "Authenticated existing-preview owner identity can save/read recipes under its own isolated workspace",
+    "Missing PIN session cannot read or forge recipe/preferences writes",
+    "Only synthetic local PIN/database/records used; no live PIN/secret/customer data accessed"
+  ],
+  "isolatedOnly": true
+}

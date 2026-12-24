@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "previewOnly": true,
+  "productionUnchanged": true,
+  "existingPreviewBusinessDataUnchanged": true,
+  "tablesAdded": [
+    "rr_kitchen_tools",
+    "rr_recipe_photos"
+  ],
+  "recipeBookEmpty": true,
+  "photoTableEmpty": true,
+  "noProductionMigration": true
+}

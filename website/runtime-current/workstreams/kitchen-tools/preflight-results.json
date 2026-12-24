@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "encryptedStableBackupHashVerified": true,
+  "recoveryKeyPresent": true,
+  "githubStableTagPresent": true,
+  "productionWorker": 127,
+  "worker126RollbackExists": true,
+  "production127IsReleaseRollback": true,
+  "previewDatabaseIsSeparate": true
+}

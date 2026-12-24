@@ -1,3 +1,4 @@
+import{kitchenTools}from'./studio/kitchen-tools.mjs';
 import{orderPaymentLabel,orderPaymentStatus,orderPaymentSummary}from'./order-payment-label.mjs';
 import{financialDashboard}from'./financial-report.mjs';
 import{giftStudio}from'./gifts-studio.mjs';
@@ -23,7 +24,7 @@ import { sellingMethod, inventoryMode } from './selling.mjs';
 import {rrDeadlineDocument,rrDeadlineSettings,rrFamilyDeadline,rrProductDeadline,rrPickupOrderingOpen} from './ordering-deadlines.mjs';
 
 const primary = ['Home', 'Orders', 'Products', 'Calendar', 'More'];
-const secondary = ['My Library', 'Marketing', 'The Roost', 'Website Content', 'Customer Comments', 'Gift Cards', 'Sales Reports', 'Settings'];
+const secondary = ['Kitchen Tools', 'Marketing', 'The Roost', 'Website Content', 'Customer Comments', 'Gift Cards', 'Sales Reports', 'Settings'];
 const id = () => crypto.randomUUID();
 const navigationIcon = kind => {
   const namespace = 'http://www.w3.org/2000/svg';
@@ -76,7 +77,7 @@ export async function start(root, initial, newAccessKey) {
   const readyList=()=>readyPickups({data,selected:pickupSelection,busy:busy||!!pending,notice:pickupNotice,toggle:(key,value)=>{if(value)pickupSelection.add(key);else pickupSelection.delete(key);render()},selectAll:value=>{pickupSelection.clear();if(value)for(const r of rrReadyClient())if(r.canCollect)pickupSelection.add(r.key);render()},complete:completePickups,undo:undoPickups,history:()=>go('Orders','','history'),openOrder:id=>go('Orders',id)});
   let weeklyContentPath='';
   let kitchenDate='',kitchenUnverified=false;
-  const kitchen=()=>kitchenChecklist({data,date:kitchenDate,setDate:date=>{kitchenDate=date;render()},unverified:kitchenUnverified,setUnverified:value=>{kitchenUnverified=value;render()},busy:busy||!!pending,onCheck:(item,complete)=>send('kitchen-check',{key:item.key,signature:item.signature,version:item.version,complete},{successMessage:'Checklist saved.'}),openOrder:id=>go('Orders',id)});
+  const kitchen=()=>kitchenChecklist({data,date:kitchenDate,setDate:date=>{kitchenDate=date;render()},unverified:kitchenUnverified,setUnverified:value=>{kitchenUnverified=value;render()},busy:busy||!!pending,calculateBatch:calculateRecipe,onCheck:(item,complete)=>send('kitchen-check',{key:item.key,signature:item.signature,version:item.version,complete},{successMessage:'Checklist saved.'}),openOrder:id=>go('Orders',id)});
   let emailDraft = null, marketingDraft = null, marketingProcessing = false;
   let editing = null, busy = false, pending = null, error = '', connected = navigator.onLine, checking = false, disposed = false, reauth = false;
   let connectionEpoch = 0, connectionError = '';
@@ -101,10 +102,11 @@ export async function start(root, initial, newAccessKey) {
   const route = () => ({ view, selection, filter, search, editing });
   const homeRoute = () => ({ view: 'Home', selection: '', filter: 'all', search: '', editing: null });
   function canLeave() {
-    if(!editing&&view!=='Gift Cards'&&(stability.dirty()||view==='Settings'&&settingsDirty())){if(!confirm('Leave this section and discard its unsaved fields?'))return false;if(view==='Settings')settingsDraft={};}
+    if(!editing&&view!=='Gift Cards'&&view!=='Kitchen Tools'&&(stability.dirty()||view==='Settings'&&settingsDirty())){if(!confirm('Leave this section and discard its unsaved fields?'))return false;if(view==='Settings')settingsDraft={};}
     if(view==='Gift Cards'&&giftNode&&!giftNode.canLeave())return false;
     if(view==='Sales Reports'&&financialNode&&!financialNode.canLeave())return false;
     if(view==='My Library'&&libraryNode&&!libraryNode.canLeave())return false;
+    if(view==='Kitchen Tools'&&toolsNode&&!toolsNode.canLeave())return false;
     if (busy || pending) return false;
     if(deadlineDirty()&&!confirm('Leave Calendar? Unsaved ordering deadlines are kept in this tab.'))return false;
     if(editing?.type==='content'&&editing.visualBusy){error='Please wait for the current photo or save to finish.';chrome();return false;}
@@ -179,11 +181,12 @@ export async function start(root, initial, newAccessKey) {
       const q = new URLSearchParams({ period }); if (period === 'custom') { q.set('start', from); q.set('end', through); }
       if(view==='Sales Reports'&&data.management&&!pending)q.set('financialOnly','1');
       if(background&&!pending){
-        const changes=await request('/api/manage/changes'+(view==='My Library'?'?library=1':''));
+        const changes=await request('/api/manage/changes'+(view==='My Library'?'?library=1':view==='Kitchen Tools'?'?kitchenTools=1':''));
         if(refreshEpoch!==connectionEpoch||busy)return;
         if(changes.id!==workspace||typeof changes.key!=='string')throw new Error('Studio could not confirm saved updates. Your work is kept.');
         connected=true;reauth=false;if(error===connectionError)error='';connectionError='';
         if(view==='My Library')await libraryNode?.refreshBackground(changes.libraryVersion);
+        if(view==='Kitchen Tools')await toolsNode?.refreshBackground(changes.kitchenToolsVersion);
         if(changes.key===(changeKey||snapshotKey(data))){
           if(queuedPaint)paintUpdates();else chrome();return;
         }
@@ -217,7 +220,7 @@ export async function start(root, initial, newAccessKey) {
     finally { checking = false; }
   }
   function paintUpdates(){
-    if(editing||view==='My Library'||view==='Settings/Help'||orderDrag||view==='Calendar'&&deadlineDirty()||view==='Marketing'&&marketingDraft||view==='Settings/Email'&&emailDraft||view==='Settings'&&settingsDirty()||stability.protected()){
+    if(editing||view==='My Library'||view==='Kitchen Tools'||view==='Settings/Help'||orderDrag||view==='Calendar'&&deadlineDirty()||view==='Marketing'&&marketingDraft||view==='Settings/Email'&&emailDraft||view==='Settings'&&settingsDirty()||stability.protected()){
       queuedPaint=true;chrome();return;
     }
     queuedPaint=false;backgroundPaint=true;try{render()}finally{backgroundPaint=false}chrome();
@@ -649,7 +652,7 @@ export async function start(root, initial, newAccessKey) {
     const upcoming = list.filter(p => futurePickup(p) && isOrderingPickup(p));
     const olderRecords = list.filter(p => futurePickup(p) && !isOrderingPickup(p));
     const orders = (data.management.scheduledOrders||data.orders).filter(o => o.pickup.date === date && !o.resolution && !['canceled', 'picked-up'].includes(o.status));
-    const totals = new Map(); for (const o of orders) for (const l of o.lines) { const k = l.productId + ':' + l.variantId + (l.assortment ? ':' + l.variant : ''); const v = totals.get(k) || { name: l.name, variant: l.variant, qty: 0 }; v.qty += l.qty; totals.set(k, v); }
+    const totals = new Map(); for (const o of orders) for (const l of o.lines) { const k = l.productId + ':' + l.variantId + (l.assortment ? ':' + l.variant : ''); const v = totals.get(k) || { name: l.name, variant: l.variant, productId:l.productId, variantId:l.variantId, qty: 0 }; v.qty += l.qty; totals.set(k, v); }
     const card = p => {
       const associated = pickupOrders(p), future = futurePickup(p);
       return h('article', { class: 'ms-panel','data-studio-key':'pickup:'+p.id }, h('div', { class: 'ms-row' }, h('strong', {}, pickupLabel(p)), pill(!future ? 'Past pickup' : p.closed || data.management.pickupClosedDates?.[p.date] ? 'Closed to new orders' : !isOrderingPickup(p) ? 'Legacy date — existing orders only' : !rrPickupOrderingOpen(p,data.published,Date.parse(data.now)) ? 'Ordering deadline passed' : data.management.pickupVisibility?.[p.date] === false ? 'Hidden at checkout' : data.management.pickupBooking?.weeks.find(w=>w.start<=p.date && w.end>=p.date)?.status !== 'approved' ? 'Week awaiting approval' : p.event || 'Open')), h('p', {}, 'All preorder products: ' + orderByLabel({...p,...rrFamilyDeadline(p,'bread',data.published)})), h('p', {}, p.capacity + ' order limit'),
@@ -672,7 +675,7 @@ export async function start(root, initial, newAccessKey) {
         h('p', { class: 'ms-note' }, 'These older dates are excluded from customer ordering. Records and any existing customer commitments are kept for reference.'), olderRecords.map(card)) : null,
       list.some(p => !futurePickup(p)) ? h('details', { class: 'ms-panel' }, h('summary', {}, 'Past pickup dates'), list.filter(p => !futurePickup(p)).map(card)) : null,
       panel('Pickup & production lists', field('List date', date, v => { selection = v; render(); }, { type: 'date' }),
-        h('div', { class: 'ms-print-list' }, h('h3', {}, date), h('h3', {}, 'Production totals'), [...totals.values()].map(v => h('p', {}, v.qty + ' × ' + v.name + ' · ' + v.variant)),
+        h('div', { class: 'ms-print-list' }, h('h3', {}, date), h('h3', {}, 'Production totals'), [...totals.values()].map(v => h('div', {class:'ms-row'}, h('p',{},v.qty + ' × ' + v.name + ' · ' + v.variant),button('Calculate Batch',()=>calculateRecipe(v.productId,v.variantId,v.qty),{class:'ms-secondary'}))),
           h('h3', {}, 'Pickup list'), orders.map(o => h('div', { class: 'ms-audit' }, h('strong', {}, o.customer?.name || 'Guest'), button(o.orderNumber, () => go('Orders', o.id), { class: 'ms-text' }), h('span', {}, pickupArrangement(o)), h('span', {}, o.lines.map(l => l.qty + ' × ' + l.name + ' (' + l.variant + ')').join(', ')))),
         !orders.length ? empty('No outstanding pickups on this day.') : null,
         button('Print pickup & production lists', () => window.print(), { class: 'ms-primary' }))));
@@ -741,6 +744,9 @@ export async function start(root, initial, newAccessKey) {
     const saved=data.management.settings.commentModeration||{enabled:true,requireApproval:true,spamProtection:true,flagLinksPhones:true,membersOnly:false,version:0,protectionReady:false},values=settingsDraft.commentModeration||clone(saved);
     const section=panel('Comment Moderation',check('Enable customer comments',values,'enabled'),check('Require approval before publishing',values,'requireApproval'),check('Enable automatic spam protection',values,'spamProtection'),check('Flag comments containing links or phone numbers',values,'flagLinksPhones'),check('Restrict comments to authenticated members of The Roost',values,'membersOnly'),h('p',{class:'ms-note'},saved.protectionReady?'Turnstile is configured.': 'Turnstile credentials are not configured. Protected submissions remain unavailable until the operator adds the site key and Worker secret.'),button('Save comment settings',async()=>{if(await send('comment-settings',{settings:values,settingsVersion:saved.version,ledgerVersion:data.ledgerVersion})){delete settingsDraft.commentModeration;render();}},{class:'ms-primary',disabled:busy}));section.addEventListener('change',()=>{settingsDraft.commentModeration=values;});return section;
   }
+  let toolsNode=null;
+  function tools(){return toolsNode||=kitchenTools({request,workspace,apiPrefix:initial.productionOwnerAccess?'/studio':'',getProducts:()=>data.published.products});}
+  async function calculateRecipe(productId,variantId,qty){go('Kitchen Tools');if(view!=='Kitchen Tools')return;await tools().calculateProduct(productId,variantId,qty);}
   let financialNode=null;
   function reports(){if(!financialNode)financialNode=financialDashboard({request,apiPrefix:initial.productionOwnerAccess?'/studio':''});else financialNode.refresh(data.ledgerVersion);return financialNode;}
   let giftNode=null,giftTarget=null;
@@ -1007,7 +1013,7 @@ export async function start(root, initial, newAccessKey) {
   function render() {
     if(!backgroundPaint)queuedPaint=false;
     if (!data.management) { root.replaceChildren(h('main', { class: 'ms-loading' }, 'Opening Rise & Roost Website Studio…')); return; }
-    const page = editing ? editForm() : view === 'Gift Cards' ? gifts() : view === 'My Library' ? library() : view === 'Marketing' ? marketing() : view === 'Home' ? home() : view === 'Deleted Orders' ? deletedOrders() : view === 'Orders/Ready' ? readyList() : view === 'Orders/Kitchen' ? kitchen() : view === 'Orders' ? orders() : view === 'Products' ? products() : view === 'Products/Rearrange' ? rearrangeProducts() : view === 'Calendar/Weeks' ? pickupWeeks() : view === 'Calendar/Changes' ? scheduleChanges() : view === 'Calendar' ? calendar() : view === 'The Roost/Return Credits' ? returnCredits() : view === 'The Roost' ? members() : view === 'Website Content' ? content() : view === 'Customer Comments' ? comments() : view === 'Sales Reports' ? reports() : view === 'Settings/Email' ? emailSettings() : view === 'Settings/Help' ? helpGuide() : view === 'Settings/Payments' ? payments() : view === 'Settings' ? settings() : h('div', {}, h('h1', {}, 'More'), secondary.map(label => menu(label, label)));
+    const page = editing ? editForm() : view === 'Gift Cards' ? gifts() : view === 'Kitchen Tools' ? tools() : view === 'My Library' ? library() : view === 'Marketing' ? marketing() : view === 'Home' ? home() : view === 'Deleted Orders' ? deletedOrders() : view === 'Orders/Ready' ? readyList() : view === 'Orders/Kitchen' ? kitchen() : view === 'Orders' ? orders() : view === 'Products' ? products() : view === 'Products/Rearrange' ? rearrangeProducts() : view === 'Calendar/Weeks' ? pickupWeeks() : view === 'Calendar/Changes' ? scheduleChanges() : view === 'Calendar' ? calendar() : view === 'The Roost/Return Credits' ? returnCredits() : view === 'The Roost' ? members() : view === 'Website Content' ? content() : view === 'Customer Comments' ? comments() : view === 'Sales Reports' ? reports() : view === 'Settings/Email' ? emailSettings() : view === 'Settings/Help' ? helpGuide() : view === 'Settings/Payments' ? payments() : view === 'Settings' ? settings() : h('div', {}, h('h1', {}, 'More'), secondary.map(label => menu(label, label)));
     if(page instanceof Element)page.dataset.studioKey='view:'+view+'|'+selection;
     stability.paint(h('div', { class: 'management' },
       h('aside', { class: 'ms-sidebar' }, h('a', { href: initial.studioPath, class: 'ms-brand' }, h('img', { src: '/assets/logo.webp', alt: 'Rise & Roost' }), h('span', {}, 'Rise & Roost', h('small', {}, 'Website Studio'))),

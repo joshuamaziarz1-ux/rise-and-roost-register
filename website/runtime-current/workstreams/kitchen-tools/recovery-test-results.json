@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "Failed initial read can be retried without reopening or losing the recipe book",
+    "A 5xx response after server commit keeps controls/draft protected and persists the exact pending save across reload",
+    "Retry confirms the same idempotent operation without duplicate recipes or extra version changes",
+    "A concurrent edit preserves the local draft; Save as new keeps both owners’ versions instead of overwriting",
+    "Switching items/dozens/batches preserves the actual target and checkmarks; presets relabel correctly and slider bounds follow direct quantities",
+    "Retrying a measurement-preference save preserves the calculator tab and current production quantity"
+  ],
+  "isolatedOnly": true
+}

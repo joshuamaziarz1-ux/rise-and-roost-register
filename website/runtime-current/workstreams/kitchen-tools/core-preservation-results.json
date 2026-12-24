@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "checks": [
+    "Exact intended delta from production Worker 127; public modules and scheduling/payment/gift/customer code byte-identical",
+    "Existing My Library module, private endpoint and stored table retained; only navigation entry removed",
+    "Private authenticated helpers and two additive workspace-scoped tables; no business-data migration",
+    "Calendar and Kitchen Checklist add read-only Calculate Batch actions; no order or inventory mutation",
+    "Existing stability controller and one versioned change probe used; no new poll loop"
+  ],
+  "changedExistingAssets": [
+    "/kitchen.mjs",
+    "/management.mjs"
+  ],
+  "newPrivateAssets": [
+    "/studio/kitchen-measures.mjs",
+    "/studio/kitchen-tools.css",
+    "/studio/kitchen-tools.mjs"
+  ],
+  "productionWorkerStill": 127,
+  "stableBackupVerified": true
+}

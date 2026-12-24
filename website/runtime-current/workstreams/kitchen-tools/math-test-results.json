@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Unicode/mixed/decimal fractions parse exactly; repeating fractional scaling retains rational precision; malformed fractions rejected",
+    "Cups & Spoons matches all four approved examples, common cup fractions and tiny measurements without decimal cups",
+    "Ingredient-specific defaults, owner factors and recipe overrides are respected; unknown density retains original units; count ingredients remain quantities in all seven styles",
+    "International ounce/pound/kilogram and US volume constants, mixed pounds/ounces and Fahrenheit/Celsius conversions agree with independent reference values",
+    "Items/dozens/batches use original yield correctly with fractional and bounded production targets"
+  ]
+}
