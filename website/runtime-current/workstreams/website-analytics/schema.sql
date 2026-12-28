@@ -7,3 +7,4 @@ CREATE INDEX IF NOT EXISTS rr_analytics_events_time ON rr_analytics_events(works
 CREATE TABLE IF NOT EXISTS rr_analytics_baskets(workspace_id TEXT NOT NULL, id TEXT NOT NULL, session_id TEXT NOT NULL, created_at INTEGER NOT NULL, last_at INTEGER NOT NULL, quantity INTEGER NOT NULL DEFAULT 0, ordered INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(workspace_id,id));
 CREATE INDEX IF NOT EXISTS rr_analytics_baskets_time ON rr_analytics_baskets(workspace_id,created_at);
 CREATE TABLE IF NOT EXISTS rr_analytics_meta(workspace_id TEXT PRIMARY KEY, started_at INTEGER NOT NULL, cleanup_at INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS rr_analytics_events_session ON rr_analytics_events(workspace_id,session_id,at);
