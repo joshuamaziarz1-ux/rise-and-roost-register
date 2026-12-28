@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "isolatedOnly": true,
+  "checks": [
+    "Facebook, Google, direct, unrelated sites and UTM sources classified correctly; Instagram is not mislabeled as Facebook"
+  ]
+}
