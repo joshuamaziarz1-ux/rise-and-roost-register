@@ -1,3 +1,4 @@
+import{websiteAnalyticsDashboard}from'./studio/analytics.mjs';
 import{orderPaymentLabel,orderPaymentStatus,orderPaymentSummary}from'./order-payment-label.mjs';
 import{financialDashboard}from'./financial-report.mjs';
 import{giftStudio}from'./gifts-studio.mjs';
@@ -23,7 +24,7 @@ import { sellingMethod, inventoryMode } from './selling.mjs';
 import {rrDeadlineDocument,rrDeadlineSettings,rrFamilyDeadline,rrProductDeadline,rrPickupOrderingOpen} from './ordering-deadlines.mjs';
 
 const primary = ['Home', 'Orders', 'Products', 'Calendar', 'More'];
-const secondary = ['My Library', 'Marketing', 'The Roost', 'Website Content', 'Customer Comments', 'Gift Cards', 'Sales Reports', 'Settings'];
+const secondary = ['Website Analytics', 'My Library', 'Marketing', 'The Roost', 'Website Content', 'Customer Comments', 'Gift Cards', 'Sales Reports', 'Settings'];
 const id = () => crypto.randomUUID();
 const navigationIcon = kind => {
   const namespace = 'http://www.w3.org/2000/svg';
@@ -101,7 +102,7 @@ export async function start(root, initial, newAccessKey) {
   const route = () => ({ view, selection, filter, search, editing });
   const homeRoute = () => ({ view: 'Home', selection: '', filter: 'all', search: '', editing: null });
   function canLeave() {
-    if(!editing&&view!=='Gift Cards'&&(stability.dirty()||view==='Settings'&&settingsDirty())){if(!confirm('Leave this section and discard its unsaved fields?'))return false;if(view==='Settings')settingsDraft={};}
+    if(!editing&&view!=='Website Analytics'&&view!=='Gift Cards'&&(stability.dirty()||view==='Settings'&&settingsDirty())){if(!confirm('Leave this section and discard its unsaved fields?'))return false;if(view==='Settings')settingsDraft={};}
     if(view==='Gift Cards'&&giftNode&&!giftNode.canLeave())return false;
     if(view==='Sales Reports'&&financialNode&&!financialNode.canLeave())return false;
     if(view==='My Library'&&libraryNode&&!libraryNode.canLeave())return false;
@@ -217,7 +218,7 @@ export async function start(root, initial, newAccessKey) {
     finally { checking = false; }
   }
   function paintUpdates(){
-    if(editing||view==='My Library'||view==='Settings/Help'||orderDrag||view==='Calendar'&&deadlineDirty()||view==='Marketing'&&marketingDraft||view==='Settings/Email'&&emailDraft||view==='Settings'&&settingsDirty()||stability.protected()){
+    if(editing||view==='Website Analytics'||view==='My Library'||view==='Settings/Help'||orderDrag||view==='Calendar'&&deadlineDirty()||view==='Marketing'&&marketingDraft||view==='Settings/Email'&&emailDraft||view==='Settings'&&settingsDirty()||stability.protected()){
       queuedPaint=true;chrome();return;
     }
     queuedPaint=false;backgroundPaint=true;try{render()}finally{backgroundPaint=false}chrome();
@@ -741,6 +742,8 @@ export async function start(root, initial, newAccessKey) {
     const saved=data.management.settings.commentModeration||{enabled:true,requireApproval:true,spamProtection:true,flagLinksPhones:true,membersOnly:false,version:0,protectionReady:false},values=settingsDraft.commentModeration||clone(saved);
     const section=panel('Comment Moderation',check('Enable customer comments',values,'enabled'),check('Require approval before publishing',values,'requireApproval'),check('Enable automatic spam protection',values,'spamProtection'),check('Flag comments containing links or phone numbers',values,'flagLinksPhones'),check('Restrict comments to authenticated members of The Roost',values,'membersOnly'),h('p',{class:'ms-note'},saved.protectionReady?'Turnstile is configured.': 'Turnstile credentials are not configured. Protected submissions remain unavailable until the operator adds the site key and Worker secret.'),button('Save comment settings',async()=>{if(await send('comment-settings',{settings:values,settingsVersion:saved.version,ledgerVersion:data.ledgerVersion})){delete settingsDraft.commentModeration;render();}},{class:'ms-primary',disabled:busy}));section.addEventListener('change',()=>{settingsDraft.commentModeration=values;});return section;
   }
+  let analyticsNode=null;
+  function analyticsPage(){if(analyticsNode){analyticsNode.refresh();return analyticsNode}return analyticsNode=websiteAnalyticsDashboard({request});}
   let financialNode=null;
   function reports(){if(!financialNode)financialNode=financialDashboard({request,apiPrefix:initial.productionOwnerAccess?'/studio':''});else financialNode.refresh(data.ledgerVersion);return financialNode;}
   let giftNode=null,giftTarget=null;
@@ -1007,7 +1010,7 @@ export async function start(root, initial, newAccessKey) {
   function render() {
     if(!backgroundPaint)queuedPaint=false;
     if (!data.management) { root.replaceChildren(h('main', { class: 'ms-loading' }, 'Opening Rise & Roost Website Studio…')); return; }
-    const page = editing ? editForm() : view === 'Gift Cards' ? gifts() : view === 'My Library' ? library() : view === 'Marketing' ? marketing() : view === 'Home' ? home() : view === 'Deleted Orders' ? deletedOrders() : view === 'Orders/Ready' ? readyList() : view === 'Orders/Kitchen' ? kitchen() : view === 'Orders' ? orders() : view === 'Products' ? products() : view === 'Products/Rearrange' ? rearrangeProducts() : view === 'Calendar/Weeks' ? pickupWeeks() : view === 'Calendar/Changes' ? scheduleChanges() : view === 'Calendar' ? calendar() : view === 'The Roost/Return Credits' ? returnCredits() : view === 'The Roost' ? members() : view === 'Website Content' ? content() : view === 'Customer Comments' ? comments() : view === 'Sales Reports' ? reports() : view === 'Settings/Email' ? emailSettings() : view === 'Settings/Help' ? helpGuide() : view === 'Settings/Payments' ? payments() : view === 'Settings' ? settings() : h('div', {}, h('h1', {}, 'More'), secondary.map(label => menu(label, label)));
+    const page = editing ? editForm() : view === 'Website Analytics' ? analyticsPage() : view === 'Gift Cards' ? gifts() : view === 'My Library' ? library() : view === 'Marketing' ? marketing() : view === 'Home' ? home() : view === 'Deleted Orders' ? deletedOrders() : view === 'Orders/Ready' ? readyList() : view === 'Orders/Kitchen' ? kitchen() : view === 'Orders' ? orders() : view === 'Products' ? products() : view === 'Products/Rearrange' ? rearrangeProducts() : view === 'Calendar/Weeks' ? pickupWeeks() : view === 'Calendar/Changes' ? scheduleChanges() : view === 'Calendar' ? calendar() : view === 'The Roost/Return Credits' ? returnCredits() : view === 'The Roost' ? members() : view === 'Website Content' ? content() : view === 'Customer Comments' ? comments() : view === 'Sales Reports' ? reports() : view === 'Settings/Email' ? emailSettings() : view === 'Settings/Help' ? helpGuide() : view === 'Settings/Payments' ? payments() : view === 'Settings' ? settings() : h('div', {}, h('h1', {}, 'More'), secondary.map(label => menu(label, label)));
     if(page instanceof Element)page.dataset.studioKey='view:'+view+'|'+selection;
     stability.paint(h('div', { class: 'management' },
       h('aside', { class: 'ms-sidebar' }, h('a', { href: initial.studioPath, class: 'ms-brand' }, h('img', { src: '/assets/logo.webp', alt: 'Rise & Roost' }), h('span', {}, 'Rise & Roost', h('small', {}, 'Website Studio'))),

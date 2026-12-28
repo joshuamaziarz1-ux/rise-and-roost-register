@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "productionWorker": 127,
+  "rollbackVersionId": "bdcf38e5-5aca-40b9-8057-25f82a25ed7a",
+  "currentDatabaseBookmarkSaved": true,
+  "stableBackupHashVerified": true,
+  "separateRecoveryKeyPresent": true,
+  "existingKitchenToolsPreview29Unchanged": true,
+  "cloudflareHistoricalAnalyticsPermission": false,
+  "paidServicesAdded": false
+}

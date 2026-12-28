@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: final dashboard responsive layout, date-field visibility, chart/filter/disclosure preservation",
+    "iphone-webkit: final dashboard responsive layout, date-field visibility, chart/filter/disclosure preservation"
+  ],
+  "isolatedOnly": true
+}

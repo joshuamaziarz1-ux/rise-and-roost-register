@@ -1,3 +1,4 @@
+if(location.pathname==='/studio'||location.pathname.startsWith('/studio/'))try{sessionStorage.setItem('rr-analytics-studio','1')}catch{}
 import{giftPage,giftView,giftProducts,giftCheckout}from'./gifts-public.mjs';
 import{rrNavDecorate}from'./navigation-appearance.mjs';
 import{rrWeeklyState,rrWeeklyBaked,rrWeeklyRestricted,rrWeeklyWording}from'./weekly-ordering.mjs';
@@ -89,7 +90,10 @@ if (!location.pathname.startsWith('/studio/preview/') && (
   if(cart.checkoutDetails){const saved=cart.checkoutDetails;checkoutProfile=saved.profile||checkoutProfile;checkoutTouched=new Set(Object.keys(checkoutProfile).filter(k=>checkoutProfile[k]));policyAccepted=saved.policyAccepted===true;checkoutMode=saved.mode||'guest';checkoutGuestChosen=checkoutMode==='guest';creditChoice=saved.creditChoice||0;}
   if(cart.checkout)cart.checkout.busy=false;
   let paymentDestinations={},cashPickupEnabled=false,checkoutRefreshing=false;
+  let analytics={page(){},basket(){},add(){},context(){}};
+  if(!isPreview&&!editing)import('./website-analytics.mjs').then(m=>{analytics=m.websiteAnalytics();if(doc){analytics.page({path,cart,receipt});if(cart.lines.length)saveCart();}}).catch(()=>{});
   const saveCart = () => {
+    analytics.basket(cart);
     cart.checkoutDetails={profile:checkoutProfile,policyAccepted,mode:checkoutMode,creditChoice};
     try {
       localStorage.setItem("rr-beta-cart:" + prefix, JSON.stringify(cart)); return true;
@@ -268,6 +272,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
       const issue = flightIssue(product, selections); if (issue) { notify(issue, true); return; }
     }
     const candidate = { productId: product.id, variantId: variant.id, ...(isFlight(product) ? { selections: flightItems(product, selections) } : {}) };
+    const rrAnalyticsBefore=cart.lines.reduce((n,l)=>n+l.qty,0);
     const prior = cart.lines.find(l => sameBasketLine(l, candidate));
     if (prior && isFlight(product) && prior.qty + qty > 99) { notify(rrText("copy_ccc08257b458",'Use no more than 99 flights with the same selection.'), true); return; }
     if (isFlight(product)) flightDrafts.delete(product.id);
@@ -275,6 +280,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     else cart.lines.push({ ...candidate, qty, ...(isFlight(product) ? { lineId: crypto.randomUUID() } : {}) });
     cart.requestId = crypto.randomUUID();
     saveCart();
+    if(cart.lines.reduce((n,l)=>n+l.qty,0)>rrAnalyticsBefore)analytics.add(product.id,cart.lines.reduce((n,l)=>n+l.qty,0)-rrAnalyticsBefore);
     notify(rrFormat("copy_a1ac2bc96d41","{value1} added to your basket.",[product.name]));
     render();
   };
@@ -857,7 +863,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
     const pickupModeChoices=canSeparate?h('div',{class:'checkout-mode','aria-label':'Pickup options'},[['together','Pick up everything together'],['separate','Pick up items as they become available']].map(([mode,label])=>button(label,()=>{if(orderSubmitting||checkoutLocked)return;cart.pickupMode=mode;cart.requestId=crypto.randomUUID();pickupSelectionNotice=false;saveCart();render();},{class:cart.pickupMode===mode?'active':'','aria-pressed':cart.pickupMode===mode,disabled:orderSubmitting}))):null;
     const separateChoices=separatePickups?pickupOptions.groups.map(group=>h('section',{'data-checkout-pickup-group':group.id},h('h3',{},group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)?.name).filter(Boolean).join(', ')),pickupButtons(group.pickups,group),group.pickups.some(p=>p.id===cart.pickupSelections[group.id])?h('p',{class:'small-note'},'Order by '+orderByLabel({...group.pickups.find(p=>p.id===cart.pickupSelections[group.id]),...rrBasketDeadline(group.pickups.find(p=>p.id===cart.pickupSelections[group.id]),group.productIds.map(id=>checkoutProducts.find(p=>p.id===id)),doc)})):null)):null;
     const checkoutBody=()=>cart.checkout?.ref&&cart.checkout.server?.state==='pending'?{...cart.checkout.server.snapshot,workspaceId:workspace,storefront:'main'}:({
-      storefront:prefix.startsWith('/demo/')?'demo':'main',workspaceId:workspace,revision,requestId:cart.requestId,pickupId:cart.pickupId,...(separatePickups?{pickupMode:'separate',pickupSelections:{...cart.pickupSelections}}:{}),customerDetails:structuredClone(checkoutProfile),total,
+      analytics:analytics.context(cart),storefront:prefix.startsWith('/demo/')?'demo':'main',workspaceId:workspace,revision,requestId:cart.requestId,pickupId:cart.pickupId,...(separatePickups?{pickupMode:'separate',pickupSelections:{...cart.pickupSelections}}:{}),customerDetails:structuredClone(checkoutProfile),total,
       ...(cart.lines.some(l=>l.productId.startsWith("gift-"))?{giftTurnstileToken:giftPanel?.token()||""}:{}),
       ...(commerceEnabled?{policyAccepted,policyVersion:rrPolicy(doc).version}:{}),...(experience?{checkoutMode,creditCents:appliedCredit}:{}),
       lines:lines.map(l=>({productId:l.productId,variantId:l.variantId,qty:l.qty,unitPrice:flightPrice(l.p,l.v),...(l.p.giftCard?{giftReference:{key:cart.giftItems?.[l.productId]?.key}}:{}),...(isFlight(l.p)?{selections:l.selections.map(({optionId,qty})=>({optionId,qty}))}:{})}))});
@@ -1257,6 +1263,7 @@ if (!location.pathname.startsWith('/studio/preview/') && (
         ),
       ),
     );
+    analytics.page({path,cart,receipt});
     // Keep the mandatory beta notice outside the editable/scoped theme.
     const betaNotice = site.querySelector(".demo-bar");
     if (productionMode && (!isPreview || visualPreview)) { betaNotice?.remove(); root.replaceChildren(site); }

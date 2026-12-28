@@ -1,0 +1,22 @@
+// Optional, first-party only. Every entry point and network/storage failure is isolated.
+export function websiteAnalytics(){
+ const noop={page(){},basket(){},add(){},context(){}};
+ try{
+  const host=['rise-and-roost.com','www.rise-and-roost.com'].includes(location.hostname),blocked=/^\/(studio|preview|demo|orders|gift-cards\/view)(\/|$)/.test(location.pathname)||location.search.includes('studio-preview')||window.top!==window||sessionStorage.getItem('rr-analytics-studio')||navigator.doNotTrack==='1'||navigator.globalPrivacyControl||navigator.webdriver;
+  if(!host||blocked)return noop;
+  const key='rr-analytics-v1',now=Date.now();let saved=JSON.parse(localStorage.getItem(key)||'null');
+  if(!saved||saved.expires<now)saved={visitor:crypto.randomUUID(),expires:now+90*86400000};
+  const ref=()=>{try{const h=new URL(document.referrer).hostname.toLowerCase();if(h===location.hostname||h==='www.rise-and-roost.com'||h==='rise-and-roost.com')return'Direct';if(/(^|\.)facebook\.com$|(^|\.)fb\.com$|(^|\.)instagram\.com$/.test(h))return'Facebook';if(/(^|\.)google\.[a-z.]+$/.test(h))return'Google';return h}catch{return'Direct'}};
+  const params=new URLSearchParams(location.search),clean=s=>/^[a-zA-Z0-9 _.,-]{0,64}$/.test(s||'')?(s||''):'';let pending=[],timer,lastPage='',lastBasket='',checkoutSeen=new Set(),lastActive=0,stopped=false,sending=false;
+  const session=()=>{const t=Date.now(),latest=JSON.parse(localStorage.getItem(key)||'null');if(latest?.visitor===saved.visitor)saved=latest;if(!saved.session||saved.at<t-30*60000){const utm=clean(params.get('utm_source')).toLowerCase();Object.assign(saved,{session:crypto.randomUUID(),source:/facebook|^fb$|instagram/.test(utm)?'Facebook':/google/.test(utm)?'Google':utm?'Other websites':ref(),utmSource:clean(params.get('utm_source')),campaign:clean(params.get('utm_campaign')),medium:clean(params.get('utm_medium'))})}saved.at=t;localStorage.setItem(key,JSON.stringify(saved));return saved};session();
+  const safe=fn=>(...args)=>{try{return fn(...args)}catch{return undefined}};
+  const flush=safe(async()=>{clearTimeout(timer);timer=null;if(!pending.length||stopped||sending)return;sending=true;const batch=pending.splice(0,20),s=batch[0].session,events=batch.map(({session,...e})=>e);try{await fetch('/api/analytics/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...s,events}),credentials:'omit',keepalive:true,signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined})}catch{}finally{sending=false}if(pending.length)timer=setTimeout(flush,10000)});
+  const emit=safe((kind,fields={})=>{const s=session();pending.push({id:crypto.randomUUID(),kind,page:lastPage||'/',...fields,session:{visitor:s.visitor,session:s.session,source:s.source,campaign:s.campaign,medium:s.medium,utmSource:s.utmSource}});if(pending.length>40)pending.shift();if(!timer)timer=setTimeout(flush,10000)});
+  const basket=safe(cart=>{if(!Array.isArray(cart?.lines))return;const qty=cart.lines.reduce((n,l)=>n+Math.max(0,Number(l.qty)||0),0);if(!qty&&!cart.analyticsBasketId)return;if(!cart.analyticsBasketId)cart.analyticsBasketId=crypto.randomUUID();const fingerprint=cart.analyticsBasketId+':'+cart.lines.map(l=>l.productId+':'+l.variantId+':'+l.qty).sort().join('|');if(lastBasket!==fingerprint){lastBasket=fingerprint;emit('basket',{basket:cart.analyticsBasketId,quantity:qty})}});
+  const page=safe(({path,cart,receipt})=>{if(receipt||!/^\/(?:$|shop(?:\/|$)|product\/|cart$|gift-cards$|comments$|about$|visit$|terms$|roost$)/.test(path))return;basket(cart);if(path!==lastPage){lastPage=path;emit('page');const match=/^\/product\/([a-zA-Z0-9_-]+)$/.exec(path);if(match)emit('product',{product:match[1]})}if(path==='/cart'&&cart?.lines?.length&&!checkoutSeen.has(cart.analyticsBasketId)){checkoutSeen.add(cart.analyticsBasketId);emit('checkout',{basket:cart.analyticsBasketId})}});
+  document.addEventListener('visibilitychange',safe(()=>{if(document.visibilityState==='hidden')void flush()}));window.addEventListener('pagehide',()=>void flush());
+  // A visible page counts as recently active; one batched heartbeat at most every 2 minutes.
+  setInterval(safe(()=>{if(!lastPage||document.visibilityState!=='visible'||Date.now()-lastActive<120000)return;lastActive=Date.now();emit('active')}),120000);
+  return {page,basket,add:safe((product,quantity)=>{emit('add',{product,quantity});void flush()}),context:safe(cart=>{basket(cart);void flush();const s=session();return{visitor:s.visitor,session:s.session,basket:cart.analyticsBasketId}})};
+ }catch{return noop}
+}

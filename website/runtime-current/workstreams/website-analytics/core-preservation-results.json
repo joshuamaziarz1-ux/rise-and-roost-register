@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "baselineWorker": 127,
+  "changedAssets": [
+    "/app.mjs",
+    "/management.mjs"
+  ],
+  "addedAssets": [
+    "/studio/analytics.css",
+    "/studio/analytics.mjs",
+    "/website-analytics.mjs"
+  ],
+  "businessFunctionsUnchanged": true,
+  "analyticsOnlyAdditiveSchema": true,
+  "kitchenToolsPreview29Unchanged": true
+}

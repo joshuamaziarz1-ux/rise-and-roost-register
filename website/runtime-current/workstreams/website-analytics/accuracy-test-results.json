@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "Actual saved weekly schedule marks closed-window browsing/additions; country grouping suppresses groups below five and never stores precise Cloudflare location fields",
+    "A returning browser adds visits, not duplicate unique visitors; new/returning counts, source attribution and UTM campaign dimensions are consistent",
+    "Bounded batches and per-visit rate cap reject excess events; future dates fail validation and missing comparison/Cloudflare history is explicitly unavailable"
+  ],
+  "isolatedOnly": true
+}

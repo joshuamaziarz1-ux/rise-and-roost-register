@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "Empty states are honest; private analytics requires existing owner authentication and rejects expired/anonymous writes",
+    "First-party page/product/add/basket/checkout counts are exact, retries deduplicate, client-forged order events are ignored, business data and personal fields stay untouched",
+    "Checkout starts deduplicate across reloads; replayed old batches cannot resurrect emptied baskets",
+    "Cross-origin submissions, bots, automated health checks, Studio/preview, privacy signals, invalid IDs and oversized batches are excluded; private paths and query strings never stored",
+    "Abandonment requires 24-hour inactivity, nonempty basket and no completed order; no inventory/capacity reservation is created",
+    "Server-confirmed conversions deduplicate by saved order ID; saved orders and ordered quantities exclude deleted/canceled records; no revenue/payment mutation or anonymous identifiers exposed to dashboard",
+    "All date filters, custom validation, Eastern midnight/year boundaries and 23/25-hour daylight-saving dates are correct",
+    "Analytics database failure is fail-open for tracking and cannot stop normal isolated order creation or weaken invalid-order validation"
+  ],
+  "isolatedOnly": true
+}

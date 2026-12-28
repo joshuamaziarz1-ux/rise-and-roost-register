@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: responsive private dashboard, chart, filters/disclosure state through refresh cycles; real basket/add/checkout tracking, campaign attribution, reload deduplication, persistent quantities and fail-open tracking",
+    "iphone-webkit: responsive private dashboard, chart, filters/disclosure state through refresh cycles; real basket/add/checkout tracking, campaign attribution, reload deduplication, persistent quantities and fail-open tracking"
+  ],
+  "isolatedOnly": true
+}
