@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "worker129RollbackCaptured": true,
+  "databaseBookmarkSaved": true,
+  "stableBackupHashVerified": true,
+  "newVapidKeyBackupEncryptedAndRoundTripVerified": true,
+  "newVapidBackupPath": "/workspace/backups/delivery/StudioPush-VAPID-2026-12-28.encrypted.json",
+  "existingSecretsNotReadRotatedOrReplaced": true,
+  "cronUnchanged": "*/5 * * * *",
+  "paidServicesAdded": false
+}

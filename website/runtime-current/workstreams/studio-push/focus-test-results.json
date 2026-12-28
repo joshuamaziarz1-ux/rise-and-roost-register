@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Real Chromium service worker registers with protected script and /studio scope; no fetch/offline cache interception",
+    "desktop-chromium: final focus/blur presence transitions, foreground lease renewal, permission gesture and iPhone setup controls",
+    "iphone-webkit: final focus/blur presence transitions, foreground lease renewal, permission gesture and iPhone setup controls"
+  ],
+  "isolatedOnly": true,
+  "realAppleOrGoogleDelivery": false
+}

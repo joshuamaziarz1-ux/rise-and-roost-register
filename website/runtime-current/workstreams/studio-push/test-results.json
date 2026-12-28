@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": [
+    "Existing owner authentication and expiration enforced; no private VAPID key returned; unconfigured environments disabled",
+    "Device subscriptions validate HTTPS provider allowlist and public keys, reject SSRF, deduplicate and cannot be removed by another owner",
+    "Actual RFC8291 encrypted transport decrypts independently; VAPID audience/signature verifies; concurrent/repeated sends produce one notification per order/device",
+    "Visible-device lease defers transport, shared Studio probe confirms foreground suppression, and hidden/closed presence resumes new-order delivery",
+    "Transient provider failures retry durably; expired endpoints removed; all push operations leave saved orders, public content, payments and emails unchanged",
+    "Enabling notifications does not replay older orders; preview traffic cannot send push; revoked owners lose subscriptions",
+    "Successful isolated checkout survives total notification storage failure; order receipt and original server validation remain independent"
+  ],
+  "isolatedOnly": true,
+  "realPushServicesContacted": false,
+  "independentWebPushDecryptionPassed": true
+}

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checks": [
+    "Persistent IndexedDB and native notification tags suppress concurrent/repeated pushes",
+    "Visible Studio suppresses native notification; public Shop does not; suppressed order never reappears later",
+    "Exact title, order number and USD total; no additional notification types or in-app messages",
+    "Taps open the corresponding private Studio order, focus an existing compatible tab, and safely fall back for old tabs",
+    "Multiple visible Studio windows and closing-window presence are handled; invalid IDs cannot navigate elsewhere"
+  ],
+  "isolatedOnly": true,
+  "physicalApplePushTested": false
+}

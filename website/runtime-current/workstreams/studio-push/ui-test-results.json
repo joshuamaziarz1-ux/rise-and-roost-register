@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Real Chromium service worker registers with protected script and /studio scope; no fetch/offline cache interception",
+    "desktop-chromium: permission only after tap, iPhone Home Screen guidance, persistent device registration, readable layout, deep-linked order, and unsaved editor/focus/caret/scroll protected across two refresh cycles and reload",
+    "iphone-webkit: permission only after tap, iPhone Home Screen guidance, persistent device registration, readable layout, deep-linked order, and unsaved editor/focus/caret/scroll protected across two refresh cycles and reload"
+  ],
+  "isolatedOnly": true,
+  "realAppleOrGoogleDelivery": false
+}

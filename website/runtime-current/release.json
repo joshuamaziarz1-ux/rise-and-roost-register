@@ -1,19 +1,20 @@
 {
-  "release": "website-analytics",
+  "release": "studio-new-order-push",
   "status": "tested-production-candidate",
-  "productionFoundationWorker": 127,
-  "productionFoundationVersionId": "bdcf38e5-5aca-40b9-8057-25f82a25ed7a",
-  "productionFoundationCommit": "26182c13e23c6fcbb859c1581d86e869dca02cfa",
-  "candidateSHA256": "1c0767460ca14f5a7bcff675b947ef3800ce917f5d73276bc5df77682126c88f",
-  "candidateBytes": 3497756,
-  "rollbackWorker": 127,
-  "rollbackVersionId": "bdcf38e5-5aca-40b9-8057-25f82a25ed7a",
-  "databaseChanges": "Five additive analytics tables and indexes only",
-  "existingBindingsSecretsAssetsAndSettings": "inherit unchanged",
+  "productionFoundationWorker": 129,
+  "productionFoundationCommit": "ce996e83f579959d99ecd17d1d4f479a377859d7",
+  "candidateSHA256": "bc81d3c54389f242cc6febd239b9245f38d9fc8d73440f8753bc3fd7604a53fe",
+  "candidateBytes": 3527328,
+  "rollbackWorker": 129,
+  "rollbackVersionId": "10f252ea-82e2-415b-a865-a1eeb17a4907",
+  "newSecretNames": [
+    "STUDIO_PUSH_VAPID_PRIVATE_KEY"
+  ],
+  "newPublicVariables": [
+    "STUDIO_PUSH_VAPID_PUBLIC_KEY"
+  ],
+  "cronUnchanged": "*/5 * * * *",
   "kitchenToolsPreviewWorker": 29,
-  "kitchenToolsPreviewCommit": "db139aa9c58ba41c8e293c544056b80672a4dc2f",
-  "kitchenToolsPreviewUnchanged": true,
-  "historicalCloudflareAnalyticsAvailable": false,
-  "tests": "Focused isolated API, accuracy/privacy, desktop/iPhone WebKit, final responsive/race checks, exact production API parity and source reproduction passed",
-  "productionDeploymentAuthorized": true
+  "productionDeploymentAuthorized": true,
+  "physicalDeviceActivationAndVerificationRequired": true
 }

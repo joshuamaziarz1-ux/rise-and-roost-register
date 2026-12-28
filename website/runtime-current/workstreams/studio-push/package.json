@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@block65/webcrypto-web-push": "2.0.0",
+    "esbuild": "0.25.12"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.4",
+    "web-push": "4.0.0"
+  }
+}

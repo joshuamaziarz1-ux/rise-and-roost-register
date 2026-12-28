@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "changedExistingAssets": [
+    "/management.mjs"
+  ],
+  "newPrivateAssets": [
+    "/studio/notifications-sw.js",
+    "/studio/push-client.mjs"
+  ],
+  "allPublicAssetsUnchanged": true,
+  "businessMutationCodeUnchanged": true,
+  "newTablesOnly": true,
+  "noCronChange": true,
+  "noPreviewChange": true
+}

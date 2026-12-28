@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS rr_push_subscriptions(workspace_id TEXT NOT NULL,id TEXT NOT NULL,owner_id TEXT NOT NULL,subscription_json TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,last_visible_at INTEGER NOT NULL DEFAULT 0,visible_until INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(workspace_id,id));
+CREATE TABLE IF NOT EXISTS rr_push_delivery(workspace_id TEXT NOT NULL,subscription_id TEXT NOT NULL,order_id TEXT NOT NULL,order_at INTEGER NOT NULL,payload_json TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',next_at INTEGER NOT NULL,lease_until INTEGER NOT NULL DEFAULT 0,attempts INTEGER NOT NULL DEFAULT 0,result_code INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(workspace_id,subscription_id,order_id));
+CREATE INDEX IF NOT EXISTS rr_push_due ON rr_push_delivery(workspace_id,status,next_at,lease_until);
+CREATE INDEX IF NOT EXISTS rr_push_retention ON rr_push_delivery(workspace_id,order_at);
