@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "Actual isolated guest order requires approved/on date; succeeds before Monday noon and rejects Wednesday pickup at Monday noon, including cookies",
+    "Wednesday noon weekly closure blocks final submission even with an approved future pickup beyond its preparation cutoff",
+    "Closed-window baskets still allow available preorders, persist after refresh, and block checkout without creating reservations or additional orders"
+  ],
+  "isolatedOnly": true
+}

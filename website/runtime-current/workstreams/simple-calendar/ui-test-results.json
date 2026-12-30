@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: compact three-day week, year boundary/navigation, toggle persistence, one approval, non-approving copy, exceptional records/lists and unsaved settings/scroll/focus/disclosures protected across refresh cycles",
+    "iphone-webkit: compact three-day week, year boundary/navigation, toggle persistence, one approval, non-approving copy, exceptional records/lists and unsaved settings/scroll/focus/disclosures protected across refresh cycles"
+  ],
+  "isolatedOnly": true
+}

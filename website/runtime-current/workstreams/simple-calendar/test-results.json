@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "One Monday–Sunday week crosses month/year correctly; only Wednesday/Thursday/Friday cards, with existing exceptional Saturday retained separately",
+    "Copy previous week copies unconfigured regular-day availability only, preserves explicit target choices, times/limits/settings/confirmed orders and never approves or adds pickup records",
+    "Explicit week approval remains separate; day switches use existing saved visibility rules; approved copies, stale writes and unauthorized requests are rejected",
+    "All preorders, including cookies, retain Monday/Tuesday/Wednesday noon cutoffs for Wed/Thu/Fri; Sunday midnight and Wednesday noon Eastern boundaries and DST dates remain correct",
+    "Public product/pickup availability, gift cards, financial reports and existing Studio data exactly match Worker 130 apart from the additive private approval-status map"
+  ],
+  "isolatedOnly": true
+}

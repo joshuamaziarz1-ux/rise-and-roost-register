@@ -1,20 +1,13 @@
 {
-  "release": "studio-new-order-push",
+  "release": "simple-weekly-studio-calendar",
   "status": "tested-production-candidate",
-  "productionFoundationWorker": 129,
-  "productionFoundationCommit": "ce996e83f579959d99ecd17d1d4f479a377859d7",
-  "candidateSHA256": "bc81d3c54389f242cc6febd239b9245f38d9fc8d73440f8753bc3fd7604a53fe",
-  "candidateBytes": 3527328,
-  "rollbackWorker": 129,
-  "rollbackVersionId": "10f252ea-82e2-415b-a865-a1eeb17a4907",
-  "newSecretNames": [
-    "STUDIO_PUSH_VAPID_PRIVATE_KEY"
-  ],
-  "newPublicVariables": [
-    "STUDIO_PUSH_VAPID_PUBLIC_KEY"
-  ],
-  "cronUnchanged": "*/5 * * * *",
-  "kitchenToolsPreviewWorker": 29,
-  "productionDeploymentAuthorized": true,
-  "physicalDeviceActivationAndVerificationRequired": true
+  "productionFoundationWorker": 130,
+  "productionFoundationCommit": "33b411cdb3809473e96b07030e20afd6b5fd17f9",
+  "candidateSHA256": "372687b8d64da9b2a1b3491766c12ec936886ecd4451cb2c3ffb5dc8a7c9ae02",
+  "candidateBytes": 3533551,
+  "rollbackWorker": 130,
+  "rollbackVersionId": "5e5c37df-97bf-4886-9cbc-6af931ea66af",
+  "migrations": [],
+  "configurationChanges": [],
+  "productionDeploymentAuthorized": true
 }

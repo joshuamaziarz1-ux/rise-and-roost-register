@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "changedExistingAssets": [
+    "/management.mjs"
+  ],
+  "newAssets": [
+    "/calendar-week.mjs"
+  ],
+  "allPublicBusinessAssetsUnchanged": true,
+  "schedulingEngineUnchanged": true,
+  "noMigrationsOrSettingsChanges": true,
+  "previewUntouched": true
+}

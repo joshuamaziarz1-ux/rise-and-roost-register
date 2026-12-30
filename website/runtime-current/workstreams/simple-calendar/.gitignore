@@ -1,0 +1,4 @@
+*.private*
+*test-runtime.mjs
+week-model-test.mjs
+*.png

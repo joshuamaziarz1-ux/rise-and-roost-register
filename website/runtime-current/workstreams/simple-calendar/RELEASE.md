@@ -1,0 +1,13 @@
+# Compact weekly Studio Calendar
+
+Foundation and rollback: production Worker 130, version 5e5c37df-97bf-4886-9cbc-6af931ea66af, GitHub 33b411cdb3809473e96b07030e20afd6b5fd17f9. Existing stable backup verified before implementation. Kitchen Tools preview remains untouched.
+
+Show one Monday–Sunday week with only Wednesday, Thursday and Friday regular pickup cards. Previous/next navigation handles month/year boundaries. Existing saved times, limits and multi-window records are displayed without alteration. Day switches use existing availability actions; closed/deleted dates require review in Advanced rather than accidental reopening. One explicit approval button uses the existing approval action. Home reminds the owner about unapproved eligible weeks and warns when ordering is open without bookable dates.
+
+Copy Previous Week copies availability choices into unconfigured target dates only. It preserves existing explicit choices, times, capacities, closures, deleted dates and confirmed orders, creates no pickup records and never approves a week. Approved target weeks reject copying. All historical/exceptional records remain accessible through week navigation and Advanced pickup settings. Pickup & Baking Lists and saved settings remain available. Expanded details, week/list selections, focus, drafts and scroll survive background refresh using existing protections.
+
+No database migrations, new secrets, bindings, cron changes or production data initialization. Only management.mjs changes, calendar-week.mjs is added, and private snapshot approval status plus a guarded copy action are added server-side. All public assets, checkout, basket, payments, gift cards, weekly window and effective two-day/noon preorder logic remain byte-identical. The unused legacy other deadline setting is preserved without presenting it as an active separate deadline.
+
+Focused isolated tests passed: weekly/year/DST boundaries, two-day cutoffs, copy/approval/visibility preservation and authorization/CAS, public/financial response parity; desktop Chromium and iPhone WebKit controls, mobile overflow and two background cycles with unsaved work; actual synthetic guest checkout approval/cutoff gates and closed-window basket persistence. No production test orders, payments, emails, notifications or schedule changes. Results are adjacent JSON files. Test fixtures are synthetic only.
+
+Deployment: publish exact candidate and verification evidence to GitHub, stage with all production bindings/assets/secrets inherited, read back exact bytes and activate only after guards pass. Non-destructive smoke checks follow. Critical failure: reactivate Worker 130 without restoring business data over newer customer records.
