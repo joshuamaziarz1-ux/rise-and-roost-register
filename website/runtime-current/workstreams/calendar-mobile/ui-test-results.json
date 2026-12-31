@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "desktop-chromium: responsive Calendar, no overflow or split words, consistent touch targets, deadline reference and collapsed editor; mobile 320/360/375/390/430 portrait and 667/844 landscape tested",
+    "iphone-webkit: responsive Calendar, no overflow or split words, consistent touch targets, deadline reference and collapsed editor; mobile 320/360/375/390/430 portrait and 667/844 landscape tested",
+    "No schedule, approval, pickup, settings, order or other business data changed by view interactions; draft/focus/scroll/disclosure survive two refresh cycles"
+  ],
+  "isolatedOnly": true
+}

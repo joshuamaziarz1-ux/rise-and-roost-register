@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "onlyChangedAsset": "/management.mjs",
+  "allServerCodeUnchanged": true,
+  "schedulingAndCheckoutModulesUnchanged": true,
+  "noDatabaseMigrationsOrConfigurationChanges": true,
+  "rollbackWorker": 131
+}
